@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-// Active contract assertions (Story 25.1, unskipped by Story 25.2): the
-// top-level `.dms-header-cell` and `.dms-body-cell` rules must declare
+// TDD contract tests: Story 25.1 - column spread (flex-grow) in dms-base-table.
+// These tests define the contract that Story 25.3 satisfies when it changes
+// `.dms-header-cell` and `.dms-body-cell` from `flex: 0 1 auto` to
 // `flex: 1 1 auto` so columns spread over the full row width while configured
-// widths still render as their flex-basis. Red against the current SCSS, which
-// still says `flex: 0 1 auto`; Story 25.2 turns them green by changing those
-// two declarations only.
+// widths still render as their flex-basis. They were red against the old SCSS
+// (skipped until implementation); now that Story 25.3 has flipped both rules,
+// they are unskipped and must stay green.
 
 // The component's declared styles. This test environment does not inject
 // component SCSS into the DOM (computed styles resolve empty on a rendered
@@ -84,8 +85,8 @@ describe('BaseTableComponent - column spread (flex-grow)', () => {
 
   // Task 1.2 (AC #1) - the top-level header cell rule declares a flex shorthand
   // with grow = 1 and basis `auto` so columns spread to fill the row width while
-  // configured widths render as their flex-basis. Red against the current SCSS,
-  // which still says `flex: 0 1 auto`.
+  // configured widths render as their flex-basis. Green since Story 25.3 flipped
+  // `.dms-header-cell` from `flex: 0 1 auto` to `flex: 1 1 auto`.
   it('should declare flex: 1 1 auto on .dms-header-cell', () => {
     const body = headerCellRuleBody();
     expect(/flex:\s*1\s+1\s+auto/.test(body)).toBe(true);
@@ -93,8 +94,8 @@ describe('BaseTableComponent - column spread (flex-grow)', () => {
 
   // Task 2.1 (AC #2) - the top-level body cell rule declares a flex shorthand
   // with grow = 1 and basis `auto` so columns spread to fill the row width while
-  // configured widths render as their flex-basis. Red against the current SCSS,
-  // which still says `flex: 0 1 auto`.
+  // configured widths render as their flex-basis. Green since Story 25.3 flipped
+  // `.dms-body-cell` from `flex: 0 1 auto` to `flex: 1 1 auto`.
   it('should declare flex: 1 1 auto on .dms-body-cell', () => {
     const body = bodyCellRuleBody();
     expect(/flex:\s*1\s+1\s+auto/.test(body)).toBe(true);
