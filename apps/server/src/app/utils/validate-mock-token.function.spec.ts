@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { validateMockToken } from './validate-mock-token.function';
 
 function makeMockJwt(overrides: Record<string, unknown> = {}): string {
-  const header = Buffer.from(JSON.stringify({ alg: 'MOCK', typ: 'JWT' })).toString(
-    'base64url',
-  );
+  const header = Buffer.from(
+    JSON.stringify({ alg: 'MOCK', typ: 'JWT' }),
+  ).toString('base64url');
   const payload = Buffer.from(
     JSON.stringify({
       email: 'user@example.com',
@@ -36,14 +36,16 @@ describe('validateMockToken', () => {
   });
 
   it('rejects a token with the wrong issuer', () => {
-    expect(() => validateMockToken(makeMockJwt({ iss: 'evil-issuer' }))).toThrow(
-      /issuer/i,
-    );
+    expect(() =>
+      validateMockToken(makeMockJwt({ iss: 'evil-issuer' })),
+    ).toThrow(/issuer/i);
   });
 
   it('rejects an expired token', () => {
     expect(() =>
-      validateMockToken(makeMockJwt({ exp: Math.floor(Date.now() / 1000) - 10 })),
+      validateMockToken(
+        makeMockJwt({ exp: Math.floor(Date.now() / 1000) - 10 }),
+      ),
     ).toThrow(/expired/i);
   });
 
@@ -53,8 +55,16 @@ describe('validateMockToken', () => {
 
   it('rejects a token with an undecodable payload', () => {
     const header = Buffer.from('{}').toString('base64url');
-    expect(() => validateMockToken(`${header}.!!!.sig`)).toThrow(
-      /payload/i,
+    expect(() => validateMockToken(`${header}.!!!.sig`)).toThrow(/payload/i);
+  });
+
+  it('falls back to empty email/username when the payload omits them', () => {
+    // JSON.stringify drops undefined values, so these keys are absent from the payload.
+    const user = validateMockToken(
+      makeMockJwt({ email: undefined, username: undefined }),
     );
+    expect(user.email).toBe('');
+    expect(user.username).toBe('');
+    expect(user.sub).toBe('mock-');
   });
 });
