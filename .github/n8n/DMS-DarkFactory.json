@@ -621,7 +621,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.4,
       "position": [
-        5392,
+        5328,
         1376
       ],
       "id": "5519abe1-d181-4767-9b9f-d07281f5da99",
@@ -1318,7 +1318,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "d957d88f-5b73-4796-a48d-7135c42d2c66",
+  "versionId": "3974ab7a-a112-4ac3-af66-c627a2ed4116",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "efe7529a89851410cd052ec9508b6ab889cd60c3aa7db04a996939ffa07fd21d"
