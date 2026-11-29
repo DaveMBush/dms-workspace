@@ -26,7 +26,7 @@ function readReviewStory(): string {
 }
 
 /** Red-phase guard (NOT test.skip — that trips the no-skipped-tests gate). Flipped by Story 26.2. */
-const STORY_26_2_IMPLEMENTED = false;
+const STORY_26_2_IMPLEMENTED = true;
 
 describe('review-story.md standards integration (Story 26.1)', () => {
   it('references code-review.md', () => {

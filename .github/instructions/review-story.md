@@ -24,23 +24,165 @@ is NOT run here — the pipeline runs its own verification step after fixes.
 
 ## Inputs
 
-| Input                                    | Location                                                                        |
-| ---------------------------------------- | ------------------------------------------------------------------------------- |
+| Input                                    | Location                                                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Story file path (provided at invocation) | `.github/workflow-output/implementation-artifacts/stories/epic-{N}/{N}.{M}-kebab-title.md` |
-| Paired unit-test story (if any)          | same epic directory, number `{N}.{M-1}`, status `review` or `done`              |
-| Story File List section                  | inside the story file — authoritative list of files this implementation touched |
+| Paired unit-test story (if any)          | same epic directory, number `{N}.{M-1}`, status `review` or `done`                         |
+| Story File List section                  | inside the story file — authoritative list of files this implementation touched            |
 
 ## Outputs
 
-| Output                                 | Location                                                                                                                                    |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Review log (every non-skipped verdict) | same epic directory: `{N}.{M}-review-findings.md` — append-only; each run adds one section, earlier sections are never rewritten or deleted |
+| Output                                 | Location                                                                                                                                             |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Review log (every non-skipped verdict) | same epic directory: `{N}.{M}-review-findings.md` — append-only; each run adds one section, earlier sections are never rewritten or deleted          |
 | Status update                          | none — this run never sets `done`; merge-story-pr.mjs owns the final flip to `done` (main story + paired unit-test story) after CodeRabbit + CI pass |
 
 Permitted story-file edits: **none.** This run never touches a story file's
 `Status:` line in any verdict. Never rewrite ACs, Tasks, Dev Notes, or Dev Agent Record. The
 review log is shared with fix passes (they append their own sections) — this
 run may only add a new section at the end.
+
+## Review Standards
+
+Findings from Layers 1 and 3 are judged against the condensed standards below,
+condensed from `code-review.md` (the full generic review instructions). Use the
+severity taxonomy to classify each finding before triage.
+
+**Severity taxonomy.**
+
+| Severity             | Meaning             | Examples                                                                                                                                                               | Action                                         |
+| -------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| **Critical**         | Block merge         | Security vulnerabilities, exposed secrets/auth issues; correctness logic errors, data corruption, race conditions; breaking changes without versioning; data-loss risk | Fix in place (patch) or spec a follow-up story |
+| **Important**        | Requires discussion | Severe SOLID violations / duplication; missing tests for critical paths; obvious performance bottlenecks (N+1, memory leaks); significant architecture deviations      | Fix in place (patch) or spec a follow-up story |
+| **Suggestion/Minor** | Non-blocking        | Readability/naming; optimization without functional impact; minor convention deviations; missing/incomplete documentation                                              | Deferred — recorded, non-blocking              |
+
+**Condensed checklists.** Each checklist carries one ❌/✅ example pair.
+Pairs marked "transcribed" are carried over near-verbatim from `code-review.md`
+(the Architecture & Design pair is transcribed from its Performance
+Considerations section, which illustrates the dependency-direction concern).
+The Documentation pair is illustrative — the source file defines documentation
+standards without an example pair.
+
+- **Clean Code**: descriptive names; single responsibility per function/class; no duplication (DRY); small focused functions (<50 lines); max 2 nesting levels; no magic numbers/strings; named functions only (anonymous forbidden by `@smarttools/no-anonymous-functions`).
+  ```typescript
+  // ❌ BAD: Poor naming, magic numbers, and anonymous function (transcribed)
+  const calc = (x: number, y: number) => (x > 100 ? y * 0.15 : y * 0.1);
+
+  // ✅ GOOD: Clear naming, constants, and named function (transcribed)
+  const PREMIUM_THRESHOLD = 100;
+  const PREMIUM_DISCOUNT_RATE = 0.15;
+  const STANDARD_DISCOUNT_RATE = 0.1;
+
+  function calculateDiscount(orderTotal: number, itemPrice: number): number {
+    const isPremiumOrder = orderTotal > PREMIUM_THRESHOLD;
+    const discountRate = isPremiumOrder ? PREMIUM_DISCOUNT_RATE : STANDARD_DISCOUNT_RATE;
+    return itemPrice * discountRate;
+  }
+  ```
+- **Error Handling**: handled at the appropriate level with meaningful messages and typed errors; no silent failures or swallowed exceptions; fail fast on input validation.
+  ```typescript
+  // ❌ BAD: Silent failure and generic error (transcribed)
+  function processSymbol(symbolId: string): void {
+    try {
+      const symbol = db.get(symbolId);
+      symbol.process();
+    } catch (_e) {
+      // swallowed
+    }
+  }
+
+  // ✅ GOOD: Explicit error handling with typed errors (transcribed)
+  function processSymbol(symbolId: string): ProcessedSymbol {
+    if (!symbolId || symbolId.trim().length === 0) {
+      throw new Error(`Invalid symbolId: "${symbolId}"`);
+    }
+
+    const symbol = db.get(symbolId);
+    if (!symbol) {
+      throw new Error(`Symbol "${symbolId}" not found in database`);
+    }
+
+    return symbol.process();
+  }
+  ```
+- **Security**: no secrets, API keys, tokens, or PII in code or logs; validate and sanitize all user inputs; parameterized queries only (no string concatenation); authentication before resource access plus authorization verification; established crypto libraries only; check dependencies for known vulnerabilities.
+  ```typescript
+  // ❌ BAD: Raw query with string interpolation — injection risk (transcribed)
+  const result = await prisma.$queryRaw(`SELECT * FROM universe WHERE symbol = '${symbol}'`);
+
+  // ✅ GOOD: Prisma parameterized query (transcribed)
+  const result = await prisma.universe.findFirst({
+    where: { symbol },
+  });
+  ```
+- **Testing**: critical paths and new functionality covered; descriptive test names with clear Arrange-Act-Assert structure; independent tests with specific assertions; edge cases (boundaries, nulls, empty collections) tested; mock external dependencies, not domain logic.
+  ```typescript
+  // ❌ BAD: Vague name, no structure, generic assertion (transcribed)
+  test('test1', () => {
+    const result = calculateDiscount(50, 20);
+    expect(result).toBeTruthy();
+  });
+
+  // ✅ GOOD: Descriptive name, Arrange-Act-Assert, specific assertion (transcribed)
+  describe('calculateDiscount', () => {
+    it('should apply 10% discount for orders under $100', () => {
+      const orderTotal = 50;
+      const itemPrice = 20;
+
+      const discount = calculateDiscount(orderTotal, itemPrice);
+
+      expect(discount).toBe(2.0);
+    });
+  });
+  ```
+- **Architecture & Design**: clear separation of concerns between layers/modules; high-level modules never depend on low-level details; small focused interfaces; loose coupling so components are independently testable; high cohesion; consistent with established codebase patterns.
+  ```typescript
+  // ❌ BAD: High-level service reaches into a low-level repository detail (transcribed)
+  const rows = await prisma.riskGroup.findMany();
+  for (const group of rows) {
+    group.universe = await prisma.universe.findMany({ where: { riskGroupId: group.id } }); // N+1, leaks persistence into the service
+  }
+
+  // ✅ GOOD: Single query with include; service stays decoupled from query shape (transcribed)
+  const groups = await prisma.riskGroup.findMany({ include: { universe: true } });
+  ```
+- **Documentation**: public APIs documented (purpose, parameters, returns); comments for non-obvious logic only; README updated when features or setup change; breaking changes clearly documented; usage examples for complex features.
+  ```typescript
+  // ❌ BAD: Public API with no doc comment; behavior changed silently (illustrative)
+  function calculateDiscount(orderTotal: number, itemPrice: number): number { ... }
+
+  // ✅ GOOD: Purpose, parameters, and return documented (illustrative)
+  /**
+   * Calculate the discount for an order line.
+   * @param orderTotal - Total order value in cents; premium threshold applies above it.
+   * @param itemPrice - Unit price of the item in cents.
+   * @returns Discount amount in cents.
+   */
+  function calculateDiscount(orderTotal: number, itemPrice: number): number { ... }
+  ```
+
+**Epics-2026-11-13 review aspects.** In addition to the checklists above,
+review each diff against these nine project-specific aspects — each with what
+the reviewer checks:
+
+- **architectural alignment (to spine ADs)** — does the change conform to the architecture decision records?
+- **domain modeling consistency** — do entities, relations, and invariants match the established domain model?
+- **error-handling uniformity** — are errors raised, propagated, and surfaced consistently with project conventions?
+- **data integrity** — are constraints, migrations, and transactional boundaries preserved?
+- **security posture** — authentication, authorization, secrets handling, and input validation intact?
+- **test coverage depth** — new and critical paths covered; edge cases exercised?
+- **dependency hygiene** — no unvetted dependencies added; versions pinned; no known vulnerabilities introduced?
+- **documentation freshness** — README, API docs, and comments reflect the change?
+- **refactor opportunities** — duplication or complexity worth a follow-up story (Minor bucket)?
+
+**Severity → triage mapping.** Critical and Important findings route to the
+`patch` or `spec` bucket — fix in place with a bounded code edit, or spec a
+follow-up story when out of scope for this change. Minor/Suggestion findings
+are deferred: recorded in the review log but non-blocking (they never force a
+fail-rework). Severity calibrates urgency and priority only — it does not
+override the triage classification, which still decides the bucket. Carve-out:
+Layer 2 (Edge Case Hunter) does NOT apply this severity rubric — it audits
+guard coverage only, never judging quality; the rubric governs Layers 1 and 3.
 
 ## Workflow
 
@@ -80,7 +222,9 @@ run may only add a new section at the end.
    access, no knowledge of which story produced it. Role: cynical, jaded
    reviewer with zero patience for sloppy work; assume problems exist and look
    for what is missing, not just what is wrong. Output: markdown list of
-   findings (one-line title + description + location if visible in the diff).
+   findings (one-line title + description + location if visible in the diff);
+   classify each finding using the Review Standards severity taxonomy
+   (Critical / Important / Suggestion).
 
    **Layer 2 — Edge Case Hunter.** Input: the diff plus read access to project
    files (to check whether a guard exists elsewhere that the diff omits). Role:
@@ -96,8 +240,9 @@ run may only add a new section at the end.
    criteria, deviations from spec intent, missing implementation of specified
    behavior, contradictions between Dev Notes/References constraints and actual
    code, and test coverage gaps against the ACs (an AC with no corresponding
-   passing test is a finding). Output: markdown list; each finding has a
-   one-line title, which AC/constraint it violates, and evidence from the diff.
+   passing test is a finding). It also applies the Review Standards rubric to
+   the diff itself. Output: markdown list; each finding has a one-line title,
+   which AC/constraint it violates, and evidence from the diff.
 
 6. **Triage.** Normalize all findings into a common shape (`id`, `source` =
    blind/edge/auditor or merged, `title`, `detail`, `location`). Deduplicate:
