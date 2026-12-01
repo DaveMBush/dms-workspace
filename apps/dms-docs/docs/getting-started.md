@@ -15,7 +15,7 @@ DMS is a single-operator, self-hosted tool. You sign in with your own account, a
 
 Your session is validated continuously while you work, and it can expire:
 
-1. **Session Information card** — open your user menu (the person icon in the top-right toolbar) → **Profile**, then look at the *Session Information* card. It shows your login time, current session duration, token expiry time, and live session status.
+1. **Session Information card** — open your user menu (the person icon in the top-right toolbar) → **Profile**, then look at the _Session Information_ card. It shows your login time, current session duration, token expiry time, and live session status.
 2. **Expiry warning** — as your session nears its end, a **"Session Expiring Soon"** dialog appears with a countdown and progress bar. You have two choices:
    - **Extend Session** — refresh the token and keep working without losing anything you've typed.
    - **Logout Now** — sign out immediately.
@@ -26,7 +26,7 @@ The warning exists so an expiring session prompts you to extend or log out rathe
 
 Once signed in, the app is split into two panes (draggable divider between them):
 
-- **Left pane — Global + Accounts.** The top section lists global pages: **Universe**, **Screener**, **Summary**, **Error Logs**, and **CUSIP Cache**. Below a divider, the *Accounts* section lists your brokerage accounts with an add button. Clicking an account opens its panel on the right.
+- **Left pane — Global + Accounts.** The top section lists global pages: **Universe**, **Screener**, **Summary**, **Error Logs**, and **CUSIP Cache**. Below a divider, the _Accounts_ section lists your brokerage accounts with an add button. Clicking an account opens its panel on the right.
 - **Right pane — Content.** Shows whatever you selected: the dashboard (default), an account's tabs (**Summary**, **Open Positions**, **Sold Positions**, **Dividend Deposits**), or a global page.
 
 ![Main shell after sign-in](/images/dashboard.png)
@@ -35,7 +35,7 @@ The top toolbar also has a theme toggle (light/dark icon) and your user menu wit
 
 ## Tips & Best Practices
 
-- **Extend, don't restart.** If the expiry dialog appears while you're mid-entry, click *Extend Session* — your in-progress edits are not lost.
+- **Extend, don't restart.** If the expiry dialog appears while you're mid-entry, click _Extend Session_ — your in-progress edits are not lost.
 - **Create an account first.** Before recording any positions or deposits, add at least one brokerage account (see [Accounts](./accounts.md)) — everything is attributed to an account.
 - **Build your universe before trading.** Symbols you buy should exist in the [Universe](./universe.md) (or be auto-created by a Fidelity import).
 - **Use the theme toggle** for long evening sessions; it persists between visits.

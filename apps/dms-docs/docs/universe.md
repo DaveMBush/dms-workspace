@@ -8,18 +8,18 @@ Open it from the **GLOBAL** section in the left navigation → **Universe**.
 
 ## Columns
 
-| Column | Meaning |
-| --- | --- |
-| Symbol | Ticker (1–5 uppercase letters). Click a column header to sort. |
-| Risk Group | Category the symbol belongs to — e.g. Equities, Income, Tax Free Income. |
-| Distribution | How often it pays out (e.g. monthly, quarterly, annual). |
-| Dist/Year | Number of distributions per year. |
-| Yield % | Current yield as a percentage. |
-| Avg Purch Yield % | Your average purchase yield for the symbol across your positions. |
-| Last Price | Most recent market price. |
-| Ex-Date | Next/most recent ex-dividend date. |
-| Mst Rcnt Sll Dt / Mst Rcnt Sell $ | Date and price of the most recent sale (from imported transactions). |
-| Position | Your current position size for this symbol. |
+| Column                            | Meaning                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| Symbol                            | Ticker (1–5 uppercase letters). Click a column header to sort.           |
+| Risk Group                        | Category the symbol belongs to — e.g. Equities, Income, Tax Free Income. |
+| Distribution                      | How often it pays out (e.g. monthly, quarterly, annual).                 |
+| Dist/Year                         | Number of distributions per year.                                        |
+| Yield %                           | Current yield as a percentage.                                           |
+| Avg Purch Yield %                 | Your average purchase yield for the symbol across your positions.        |
+| Last Price                        | Most recent market price.                                                |
+| Ex-Date                           | Next/most recent ex-dividend date.                                       |
+| Mst Rcnt Sll Dt / Mst Rcnt Sell $ | Date and price of the most recent sale (from imported transactions).     |
+| Position                          | Your current position size for this symbol.                              |
 
 ## Toolbar actions
 

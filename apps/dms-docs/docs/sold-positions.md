@@ -8,17 +8,17 @@ Open this tab from an account's panel: select the account in the left list, then
 
 ## Columns
 
-| Column | Meaning | Editable? |
-| --- | --- | --- |
-| Symbol | Ticker of the sold holding. | No (search only) |
-| Buy | Original purchase price per share. | Yes |
-| Buy Date | Date you bought the shares. | Yes |
-| Quantity | Number of shares traded. | Yes |
-| Sell | Sale price per share. | Yes |
-| Sell Date | Date you sold the shares. | Yes |
-| Days Held | How long you held the position before selling. | No |
-| Cap Gains$ | Realized gain/loss in dollars: `(Sell − Buy) × Quantity`. Positive = profit, negative = loss. | No (computed) |
-| Cap Gains% | The same result as a percentage of your cost basis. | No (computed) |
+| Column     | Meaning                                                                                       | Editable?        |
+| ---------- | --------------------------------------------------------------------------------------------- | ---------------- |
+| Symbol     | Ticker of the sold holding.                                                                   | No (search only) |
+| Buy        | Original purchase price per share.                                                            | Yes              |
+| Buy Date   | Date you bought the shares.                                                                   | Yes              |
+| Quantity   | Number of shares traded.                                                                      | Yes              |
+| Sell       | Sale price per share.                                                                         | Yes              |
+| Sell Date  | Date you sold the shares.                                                                     | Yes              |
+| Days Held  | How long you held the position before selling.                                                | No               |
+| Cap Gains$ | Realized gain/loss in dollars: `(Sell − Buy) × Quantity`. Positive = profit, negative = loss. | No (computed)    |
+| Cap Gains% | The same result as a percentage of your cost basis.                                           | No (computed)    |
 
 ## How to: Read a realized gain or loss
 

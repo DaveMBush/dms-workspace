@@ -11,12 +11,12 @@ There are **two modes** of the same view:
 
 ## The four headline numbers
 
-| Metric | Meaning |
-| --- | --- |
-| Base | Your total cost basis — what you've invested across your holdings. |
-| Dividends | Dividend income received (for the selected month). |
-| Capital Gain | Realized capital gain/loss from closed trades (see [Sold Positions](./sold-positions.md)). |
-| % Increase | The combined growth as a percentage of your base — dividends plus capital gain relative to what you invested. |
+| Metric       | Meaning                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| Base         | Your total cost basis — what you've invested across your holdings.                                            |
+| Dividends    | Dividend income received (for the selected month).                                                            |
+| Capital Gain | Realized capital gain/loss from closed trades (see [Sold Positions](./sold-positions.md)).                    |
+| % Increase   | The combined growth as a percentage of your base — dividends plus capital gain relative to what you invested. |
 
 ## How to: Pick which month to view
 

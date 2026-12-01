@@ -1,19 +1,19 @@
 # Accounts
 
-An **account** is a brokerage account (a joint brokerage, an IRA, etc.) that holds positions and receives deposits. DMS keeps the accounts you create, lists them in the left panel, and lets every position and deposit be attributed to one of them. Removing an account *soft-deletes* it — it disappears from normal views but is recoverable, not hard-removed.
+An **account** is a brokerage account (a joint brokerage, an IRA, etc.) that holds positions and receives deposits. DMS keeps the accounts you create, lists them in the left panel, and lets every position and deposit be attributed to one of them. Removing an account _soft-deletes_ it — it disappears from normal views but is recoverable, not hard-removed.
 
 The **account panel** (right pane) is the hub for everything about one account: its summary, open positions, sold positions, and dividend deposits live behind four tabs.
 
 ## How to: Create an account
 
-1. In the left panel, find the *Accounts* section header.
+1. In the left panel, find the _Accounts_ section header.
 2. Click the **+** icon at the right of that header (the "Add account" button).
 3. A new editable row appears in the list — type the account name (e.g. `Joint Brokerage`, `Roth IRA`).
 4. Press **Enter** or click away to save; the account now appears as a clickable item.
 
 ## How to: Open an account's panel
 
-1. Click any account name in the *Accounts* list.
+1. Click any account name in the _Accounts_ list.
 2. The right pane switches to that account with four tabs across the top:
    - **Summary** — cost basis, dividends, capital gain, and charts for this account (see [Dashboard & Summary](./summary.md)).
    - **Open Positions** — positions you still hold (see [Open Positions](./positions.md)).

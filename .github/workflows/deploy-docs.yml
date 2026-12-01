@@ -1,0 +1,50 @@
+name: Deploy Docs
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  pages: write
+  id-token: write
+  contents: read
+
+jobs:
+  deploy-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.17.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^24.0.0
+          cache: 'pnpm'
+
+      # Prisma client is auto-generated via postinstall script
+      - run: pnpm i --frozen-lockfile
+
+      # Build the VitePress docs site into apps/dms-docs/dist/
+      - name: Build docs (VitePress)
+        run: pnpm run docs:build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/dms-docs/dist
+
+  deploy:
+    needs: deploy-pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -2,7 +2,7 @@
 
 **Import Fidelity Transactions** bulk-loads a Fidelity account export into DMS. Instead of retyping every dividend and trade by hand, you upload the CSV your brokerage produces and DMS turns it into [dividend deposits](./deposits.md), open/sold [positions](./positions.md), and new universe symbols — all in one pass.
 
-Open it from the **Universe** page: click the **Import Fidelity CSV** toolbar button (the upload icon). A dialog titled *Import Fidelity Transactions* opens.
+Open it from the **Universe** page: click the **Import Fidelity CSV** toolbar button (the upload icon). A dialog titled _Import Fidelity Transactions_ opens.
 
 ![Import Fidelity Transactions dialog](/images/import.png)
 
@@ -16,18 +16,18 @@ Open it from the **Universe** page: click the **Import Fidelity CSV** toolbar bu
 
 ## How Fidelity rows map to DMS records
 
-DMS reads the transaction *action* column and routes each row accordingly:
+DMS reads the transaction _action_ column and routes each row accordingly:
 
-| Fidelity action | Becomes in DMS | Notes |
-| --- | --- | --- |
-| `DIVIDEND RECEIVED` | A **dividend deposit** (type *Dividend*) | Attributed to the paying CEF — but only if that symbol already exists in your universe (money-market funds are auto-created). A dividend for an unknown non-MMF symbol is not recorded. |
-| `ELECTRONIC FUNDS TRANSFER` | A **deposit** (type *Deposit*) | No CEF attached — treated as a cash transfer in. |
-| `MONEY LINE RECEIVED` | A **deposit** (type *Deposit*) | No CEF attached — treated as a cash receipt. |
-| `BUY` | An open **trade/position** | Buy price, quantity, and buy date recorded; sell left empty so it stays open. The symbol is auto-created in your universe if missing. |
-| `SELL` | A closed **trade** | Only if the symbol already exists in your universe. Sell price, quantity, and sell date recorded — paired with the matching buy to realize gain/loss (see [Sold Positions](./sold-positions.md)). A sell for an unknown symbol is treated as a cash deposit instead. |
-| Split rows | Handled separately | Splits are processed on their own path rather than as a plain buy/sell. |
-| Money-market trade actions | **Skipped** | Treated as an implied cash sweep — not recorded as positions. |
-| Unrecognized actions | Collected, not dropped | Set aside and reported in the result panel so nothing is silently lost. |
+| Fidelity action             | Becomes in DMS                           | Notes                                                                                                                                                                                                                                                                |
+| --------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DIVIDEND RECEIVED`         | A **dividend deposit** (type _Dividend_) | Attributed to the paying CEF — but only if that symbol already exists in your universe (money-market funds are auto-created). A dividend for an unknown non-MMF symbol is not recorded.                                                                              |
+| `ELECTRONIC FUNDS TRANSFER` | A **deposit** (type _Deposit_)           | No CEF attached — treated as a cash transfer in.                                                                                                                                                                                                                     |
+| `MONEY LINE RECEIVED`       | A **deposit** (type _Deposit_)           | No CEF attached — treated as a cash receipt.                                                                                                                                                                                                                         |
+| `BUY`                       | An open **trade/position**               | Buy price, quantity, and buy date recorded; sell left empty so it stays open. The symbol is auto-created in your universe if missing.                                                                                                                                |
+| `SELL`                      | A closed **trade**                       | Only if the symbol already exists in your universe. Sell price, quantity, and sell date recorded — paired with the matching buy to realize gain/loss (see [Sold Positions](./sold-positions.md)). A sell for an unknown symbol is treated as a cash deposit instead. |
+| Split rows                  | Handled separately                       | Splits are processed on their own path rather than as a plain buy/sell.                                                                                                                                                                                              |
+| Money-market trade actions  | **Skipped**                              | Treated as an implied cash sweep — not recorded as positions.                                                                                                                                                                                                        |
+| Unrecognized actions        | Collected, not dropped                   | Set aside and reported in the result panel so nothing is silently lost.                                                                                                                                                                                              |
 
 Both Fidelity export layouts are accepted — the web format (a `Run Date` column in `MM/DD/YYYY`) and the desktop format (a `Date` column like `Dec-31-2025`, normalized to `MM/DD/YYYY`). Either way, dates are stored as ISO (`YYYY-MM-DD`) so they line up with the rest of DMS's date handling.
 

@@ -8,9 +8,9 @@ Open it from the **GLOBAL** section in the left navigation → **Screener**.
 
 ## Columns
 
-| Column | Meaning |
-| --- | --- |
-| Symbol | Ticker of the screened symbol. Click to sort. |
+| Column     | Meaning                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------ |
+| Symbol     | Ticker of the screened symbol. Click to sort.                                                                |
 | Risk Group | The category the symbol was screened into — **Equities**, **Income**, or **Tax Free Income**. Click to sort. |
 
 ## How to: Filter by risk group

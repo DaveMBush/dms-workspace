@@ -5,22 +5,22 @@ DMS is a personal, self-hosted portfolio manager for **High-Yield Closed-End Fun
 1. **How much money have I actually put in?** — cost basis of every position.
 2. **What income is that money actually paying me?** — dividends as they land, plus gains/losses from positions you close.
 
-DMS is a record of intent and a ledger of cash flow — not a broker terminal and not a buy/sell recommendation engine. It keeps your CEF watchlist (the *universe*) and the positions you actually hold across your brokerage accounts, records every dividend deposit as it lands, closes positions to capture gains/losses, and shows at a glance how much you have invested and what it pays monthly and yearly.
+DMS is a record of intent and a ledger of cash flow — not a broker terminal and not a buy/sell recommendation engine. It keeps your CEF watchlist (the _universe_) and the positions you actually hold across your brokerage accounts, records every dividend deposit as it lands, closes positions to capture gains/losses, and shows at a glance how much you have invested and what it pays monthly and yearly.
 
 ## Quick links
 
-| Section | What you'll do there |
-| --- | --- |
-| [Getting Started](./getting-started.md) | Sign in, understand session expiry, and get oriented to the main views. |
-| [Accounts](./accounts.md) | Create and manage the brokerage accounts that hold your positions. |
-| [Open Positions](./positions.md) | Record buys (quantity, price, date) and edit them inline. |
-| [Sold Positions](./sold-positions.md) | Close a position by recording its sell and see the gain/loss. |
-| [Dividend Deposits](./deposits.md) | Record income deposits and edit them in place. |
-| [Universe](./universe.md) | Manage your CEF watchlist, risk groups, symbol autocomplete, and screener sync. |
-| [Screener](./screener.md) | Browse cached cefconnect.com fundamentals and refresh the cache. |
-| [Dashboard & Summary](./summary.md) | Per-account and portfolio-wide summaries with income charts. |
-| [Profile Settings](./profile-settings.md) | Your account info, session management, and sign out. |
-| [Import (Fidelity CSV)](./import.md) | Bulk-import a Fidelity export into deposits and positions. |
+| Section                                   | What you'll do there                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------------------- |
+| [Getting Started](./getting-started.md)   | Sign in, understand session expiry, and get oriented to the main views.         |
+| [Accounts](./accounts.md)                 | Create and manage the brokerage accounts that hold your positions.              |
+| [Open Positions](./positions.md)          | Record buys (quantity, price, date) and edit them inline.                       |
+| [Sold Positions](./sold-positions.md)     | Close a position by recording its sell and see the gain/loss.                   |
+| [Dividend Deposits](./deposits.md)        | Record income deposits and edit them in place.                                  |
+| [Universe](./universe.md)                 | Manage your CEF watchlist, risk groups, symbol autocomplete, and screener sync. |
+| [Screener](./screener.md)                 | Browse cached cefconnect.com fundamentals and refresh the cache.                |
+| [Dashboard & Summary](./summary.md)       | Per-account and portfolio-wide summaries with income charts.                    |
+| [Profile Settings](./profile-settings.md) | Your account info, session management, and sign out.                            |
+| [Import (Fidelity CSV)](./import.md)      | Bulk-import a Fidelity export into deposits and positions.                      |
 
 ## How the pieces fit together
 

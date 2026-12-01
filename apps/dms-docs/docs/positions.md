@@ -1,6 +1,6 @@
 # Open Positions
 
-**Open Positions** is the table of shares you currently hold in an account. Each row is one position (a symbol bought at a price and quantity). Most cells are **editable inline** — click a cell, type, press Enter to save. A position becomes *closed* (and moves to [Sold Positions](./sold-positions.md)) the moment it has both a sell price and a sell date.
+**Open Positions** is the table of shares you currently hold in an account. Each row is one position (a symbol bought at a price and quantity). Most cells are **editable inline** — click a cell, type, press Enter to save. A position becomes _closed_ (and moves to [Sold Positions](./sold-positions.md)) the moment it has both a sell price and a sell date.
 
 Open this tab from an account's panel: select the account in the left list, then click **Open Positions**.
 
@@ -8,20 +8,20 @@ Open this tab from an account's panel: select the account in the left list, then
 
 ## Columns
 
-| Column | Meaning | Editable? |
-| --- | --- | --- |
-| Symbol | Ticker of the holding. Use the search box under this header to filter rows by symbol. | No (search only) |
-| Ex-Date | Most recent ex-dividend date for the symbol. | No |
-| Buy | Purchase price per share. | Yes |
-| Buy Date | Date you bought the shares. | Yes |
-| Quantity | Number of shares held. | Yes |
-| Expected $ | Dividend income expected from this position (based on its yield). | No |
-| Last $ | Most recent market price per share. | No |
-| Unrlz Gain % / Unrlz Gain$ | Unrealized gain/loss vs. your buy price, as a percentage and in dollars. | No |
-| Sell | Sale price per share — enter this to start closing the position. | Yes |
-| Sell Date | Date you sold — combined with a sell price, this closes the trade. | Yes |
-| Days Held | How long the position has been open. | No |
-| Target Gain / Target Sell | Your personal target gain and the price at which you'd hit it (planning aids). | No |
+| Column                     | Meaning                                                                               | Editable?        |
+| -------------------------- | ------------------------------------------------------------------------------------- | ---------------- |
+| Symbol                     | Ticker of the holding. Use the search box under this header to filter rows by symbol. | No (search only) |
+| Ex-Date                    | Most recent ex-dividend date for the symbol.                                          | No               |
+| Buy                        | Purchase price per share.                                                             | Yes              |
+| Buy Date                   | Date you bought the shares.                                                           | Yes              |
+| Quantity                   | Number of shares held.                                                                | Yes              |
+| Expected $                 | Dividend income expected from this position (based on its yield).                     | No               |
+| Last $                     | Most recent market price per share.                                                   | No               |
+| Unrlz Gain % / Unrlz Gain$ | Unrealized gain/loss vs. your buy price, as a percentage and in dollars.              | No               |
+| Sell                       | Sale price per share — enter this to start closing the position.                      | Yes              |
+| Sell Date                  | Date you sold — combined with a sell price, this closes the trade.                    | Yes              |
+| Days Held                  | How long the position has been open.                                                  | No               |
+| Target Gain / Target Sell  | Your personal target gain and the price at which you'd hit it (planning aids).        | No               |
 
 ## How to: Add a new position
 
@@ -41,7 +41,7 @@ Open this tab from an account's panel: select the account in the left list, then
 
 ## How to: Close a position (realize a gain or loss)
 
-A trade is considered *closed* once it has **both** a sell price and a sell date:
+A trade is considered _closed_ once it has **both** a sell price and a sell date:
 
 1. In the row for the position, enter a value in the **Sell** cell (price per share).
 2. Enter a value in the **Sell Date** cell.

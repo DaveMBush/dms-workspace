@@ -8,12 +8,12 @@ Open this tab from an account's panel: select the account in the left list, then
 
 ## Columns
 
-| Column | Meaning |
-| --- | --- |
-| Symbol | The security that paid the deposit. |
-| Date | When the deposit was credited to your account (use a date picker). |
-| Amount | Dollar amount received, shown with a `$` prefix. |
-| Type | Category of income — chosen from your configured deposit types (e.g. Dividend, Interest, Return of Capital). |
+| Column | Meaning                                                                                                      |
+| ------ | ------------------------------------------------------------------------------------------------------------ |
+| Symbol | The security that paid the deposit.                                                                          |
+| Date   | When the deposit was credited to your account (use a date picker).                                           |
+| Amount | Dollar amount received, shown with a `$` prefix.                                                             |
+| Type   | Category of income — chosen from your configured deposit types (e.g. Dividend, Interest, Return of Capital). |
 
 ## How to: Add a dividend deposit
 
