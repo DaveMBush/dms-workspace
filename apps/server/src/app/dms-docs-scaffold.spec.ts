@@ -67,8 +67,14 @@ describe('dms-docs VitePress scaffold (Story 27.1 red-phase)', () => {
 
   it.skip('all eleven page files exist and are non-empty', () => {
     for (const file of pageFiles) {
-      const content = readFileSync(repoRoot('apps/dms-docs/docs', file), 'utf-8');
-      expect(content.length, `expected ${file} to be non-empty`).toBeGreaterThan(0);
+      const content = readFileSync(
+        repoRoot('apps/dms-docs/docs', file),
+        'utf-8',
+      );
+      expect(
+        content.length,
+        `expected ${file} to be non-empty`,
+      ).toBeGreaterThan(0);
     }
   });
 
