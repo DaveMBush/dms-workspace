@@ -7,6 +7,7 @@
     "start:dms-material": "nx run dms-material:serve",
     "start:simulation": "nx run simulation:serve",
     "build:dms": "nx run dms:build",
+    "docs:build": "vitepress build apps/dms-docs/docs --outDir apps/dms-docs/dist",
     "all": "bash scripts/run-affected-quality.sh",
     "check:no-skipped-tests": "bash scripts/check-no-skipped-tests.sh",
     "bundle-analysis": "bash scripts/bundle-size-analysis.sh",

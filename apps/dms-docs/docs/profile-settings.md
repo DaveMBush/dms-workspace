@@ -4,7 +4,7 @@ The **User Profile** page is where you manage your account: who you are, how lon
 
 Open it from the top-right toolbar: click your user menu (the person icon) → **Profile**.
 
-![User Profile page](/dms-workspace/images/profile.png)
+![User Profile page](/images/profile.png)
 
 ## What's on the page
 

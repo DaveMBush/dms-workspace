@@ -4,7 +4,7 @@
 
 Open this tab from an account's panel: select the account in the left list, then click **Open Positions**.
 
-![Open Positions table](/dms-workspace/images/open-positions.png)
+![Open Positions table](/images/open-positions.png)
 
 ## Columns
 

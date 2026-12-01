@@ -20,7 +20,7 @@ The **account panel** (right pane) is the hub for everything about one account: 
    - **Sold Positions** — closed buy→sell pairs with gain/loss (see [Sold Positions](./sold-positions.md)).
    - **Dividend Deposits** — income recorded for this account (see [Dividend Deposits](./deposits.md)).
 
-![Account panel with tabs](/dms-workspace/images/account-panel.png)
+![Account panel with tabs](/images/account-panel.png)
 
 ## How to: Edit or delete an account
 

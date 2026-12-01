@@ -4,7 +4,7 @@
 
 Open this tab from an account's panel: select the account in the left list, then click **Sold Positions**. A trade appears here automatically once it has both a sell price and a sell date (see [Open Positions](./positions.md)).
 
-![Sold Positions table with realized gains](/dms-workspace/images/sold-positions.png)
+![Sold Positions table with realized gains](/images/sold-positions.png)
 
 ## Columns
 

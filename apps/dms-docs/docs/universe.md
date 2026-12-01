@@ -4,7 +4,7 @@ The **Universe** is the master list of every symbol DMS knows about — your wat
 
 Open it from the **GLOBAL** section in the left navigation → **Universe**.
 
-![Universe table with toolbar actions](/dms-workspace/images/universe.png)
+![Universe table with toolbar actions](/images/universe.png)
 
 ## Columns
 

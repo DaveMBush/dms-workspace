@@ -4,7 +4,7 @@
 
 Open this tab from an account's panel: select the account in the left list, then click **Dividend Deposits**.
 
-![Dividend Deposits table](/dms-workspace/images/deposits.png)
+![Dividend Deposits table](/images/deposits.png)
 
 ## Columns
 

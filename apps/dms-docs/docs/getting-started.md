@@ -9,7 +9,7 @@ DMS is a single-operator, self-hosted tool. You sign in with your own account, a
 3. Enter your email address and password, then click **Sign In**.
 4. On success you land on the main shell — the account panel on the left and the dashboard area on the right.
 
-![Login screen](/dms-workspace/images/login.png)
+![Login screen](/images/login.png)
 
 ## How to: Understand session validation and expiry
 
@@ -29,7 +29,7 @@ Once signed in, the app is split into two panes (draggable divider between them)
 - **Left pane — Global + Accounts.** The top section lists global pages: **Universe**, **Screener**, **Summary**, **Error Logs**, and **CUSIP Cache**. Below a divider, the *Accounts* section lists your brokerage accounts with an add button. Clicking an account opens its panel on the right.
 - **Right pane — Content.** Shows whatever you selected: the dashboard (default), an account's tabs (**Summary**, **Open Positions**, **Sold Positions**, **Dividend Deposits**), or a global page.
 
-![Main shell after sign-in](/dms-workspace/images/dashboard.png)
+![Main shell after sign-in](/images/dashboard.png)
 
 The top toolbar also has a theme toggle (light/dark icon) and your user menu with **Profile** and **Logout**.
 

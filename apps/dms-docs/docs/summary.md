@@ -7,7 +7,7 @@ There are **two modes** of the same view:
 - **Account Summary** — for one account. Open it from that account's panel (select the account in the left list, then click **Summary**, or land on the account's default tab).
 - **Global Summary** — across all your accounts combined. Open it from the **GLOBAL** section → **Summary**.
 
-![Account summary with stats and charts](/dms-workspace/images/global-summary.png)
+![Account summary with stats and charts](/images/global-summary.png)
 
 ## The four headline numbers
 

@@ -4,7 +4,7 @@
 
 Open it from the **Universe** page: click the **Import Fidelity CSV** toolbar button (the upload icon). A dialog titled *Import Fidelity Transactions* opens.
 
-![Import Fidelity Transactions dialog](/dms-workspace/images/import.png)
+![Import Fidelity Transactions dialog](/images/import.png)
 
 ## How to: Import a Fidelity export
 

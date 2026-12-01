@@ -4,7 +4,7 @@ The **Screener** is a curated list of symbols DMS tracks for you, grouped by ris
 
 Open it from the **GLOBAL** section in the left navigation → **Screener**.
 
-![Screener list with risk-group filter](/dms-workspace/images/screener.png)
+![Screener list with risk-group filter](/images/screener.png)
 
 ## Columns
 
