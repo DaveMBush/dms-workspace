@@ -6,7 +6,7 @@ for approval, never show menus**. Complete all steps in one run.
 ## Purpose
 
 Hand it a story file path whose status is `review` and which has a review log
-(`{N}.{M}-review-findings.md`) written by `review-story.md`. It evaluates each
+(`_{N}.{M}-review-findings.md`) written by `review-story.md`. It evaluates each
 actionable finding from the LATEST review run for validity against the actual
 codebase, fixes the ones that are real, rejects false positives with reasons,
 sanity-checks its changes with targeted tests, and emits a machine-readable

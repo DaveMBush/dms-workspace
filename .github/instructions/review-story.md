@@ -34,7 +34,7 @@ is NOT run here — the pipeline runs its own verification step after fixes.
 
 | Output                                 | Location                                                                                                                                             |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Review log (every non-skipped verdict) | same epic directory: `{N}.{M}-review-findings.md` — append-only; each run adds one section, earlier sections are never rewritten or deleted          |
+| Review log (every non-skipped verdict) | same epic directory: `_{N}.{M}-review-findings.md` — append-only; each run adds one section, earlier sections are never rewritten or deleted          |
 | Status update                          | none — this run never sets `done`; merge-story-pr.mjs owns the final flip to `done` (main story + paired unit-test story) after CodeRabbit + CI pass |
 
 Permitted story-file edits: **none.** This run never touches a story file's
