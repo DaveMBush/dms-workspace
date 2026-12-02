@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "esModuleInterop": true,
+    "lib": ["esnext"],
+    "ignoreDeprecations": "6.0"
+  },
+  // dms-docs has no app source — only the two VitePress config files are
+  // TypeScript (ESM-only; .mts for docs/.vitepress because vitepress is ESM).
+  // This tsconfig exists so type-aware ESLint (projectService) can resolve them.
+  "include": ["vitepress.config.ts", "docs/.vitepress/config.mts"],
+  "exclude": ["dist"]
+}
