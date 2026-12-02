@@ -22,9 +22,6 @@
  * only the skip markers move in this epic.
  */
 
-/* eslint-disable vitest/no-disabled-tests -- Story 27.1 AC #6 mandates it.skip red-phase markers (removed by Story 27.2), not an accidental disable */
-/* eslint-disable sonarjs/no-skipped-tests -- same as above: mandated red-phase skip, documented in the file header */
-
 import { readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -59,13 +56,13 @@ function readVitepressConfig(): string {
 }
 
 describe('dms-docs VitePress scaffold (Story 27.1 red-phase)', () => {
-  it.skip('vitepress.config.ts sets base to /dms-workspace/', () => {
+  it('vitepress.config.ts sets base to /dms-workspace/', () => {
     // GitHub Pages serves this repo at /dms-workspace/ (repo name), so the
     // VitePress base must be exactly that string.
     expect(readVitepressConfig()).toContain("'/dms-workspace/'");
   });
 
-  it.skip('all eleven page files exist and are non-empty', () => {
+  it('all eleven page files exist and are non-empty', () => {
     for (const file of pageFiles) {
       const content = readFileSync(
         repoRoot('apps/dms-docs/docs', file),
@@ -78,7 +75,7 @@ describe('dms-docs VitePress scaffold (Story 27.1 red-phase)', () => {
     }
   });
 
-  it.skip('sidebar links all ten feature pages plus index', () => {
+  it('sidebar links all ten feature pages plus index', () => {
     const config = readVitepressConfig();
     for (const file of pageFiles) {
       // Substring match on each slug — locks in that the sidebar references
@@ -87,7 +84,7 @@ describe('dms-docs VitePress scaffold (Story 27.1 red-phase)', () => {
     }
   });
 
-  it.skip('root package.json lists vitepress under devDependencies', () => {
+  it('root package.json lists vitepress under devDependencies', () => {
     const pkg = JSON.parse(readFileSync(rootPackageJsonPath, 'utf-8')) as {
       devDependencies?: Record<string, string>;
     };
@@ -95,7 +92,7 @@ describe('dms-docs VitePress scaffold (Story 27.1 red-phase)', () => {
     expect(Object.keys(pkg.devDependencies ?? {})).toContain('vitepress');
   });
 
-  it.skip('apps/dms-docs/project.json exists with name dms-docs and a build target', () => {
+  it('apps/dms-docs/project.json exists with name dms-docs and a build target', () => {
     const project = JSON.parse(readFileSync(projectJsonPath, 'utf-8')) as {
       name?: string;
       targets?: Record<string, unknown>;
@@ -104,7 +101,7 @@ describe('dms-docs VitePress scaffold (Story 27.1 red-phase)', () => {
     expect(Object.keys(project.targets ?? {})).toContain('build');
   });
 
-  it.skip('deploy-docs.yml triggers on push to main, builds VitePress, and uses actions/deploy-pages', () => {
+  it('deploy-docs.yml triggers on push to main, builds VitePress, and uses actions/deploy-pages', () => {
     const workflow = readFileSync(deployWorkflowPath, 'utf-8');
     // Push trigger scoped to the main branch.
     expect(workflow).toContain('push:');
