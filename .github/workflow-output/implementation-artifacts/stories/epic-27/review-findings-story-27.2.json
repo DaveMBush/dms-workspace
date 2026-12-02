@@ -1,0 +1,31 @@
+[
+  {
+    "id": "story-27.2-finding-001",
+    "severity": "minor",
+    "title": "Docs describe a functional 'dashboard' landing view that is actually an unimplemented placeholder; PRD has no dashboard concept.",
+    "description": "The new docs present a working 'dashboard' as the post-sign-in landing feature, but the app's default route renders only a placeholder and the PRD (source of truth) contains no dashboard requirement. After sign-in the shell redirects '/' -> 'dashboard', whose component template is literally '<div>Dashboard Component - To be implemented</div>'. A user following Getting Started would land on that blank placeholder while the docs call it 'the dashboard area' / 'the dashboard (default)' and index.md links a 'Dashboard & Summary' section. The rest of the documentation (accounts, positions, deposits, universe, screener, summary modes, import mapping) is accurate; only the 'dashboard' framing overstates an unimplemented view.",
+    "evidence": [
+      {
+        "file": "apps/dms-material/src/app/dashboard/dashboard.html",
+        "lines": "1-2",
+        "note": "Default landing route renders a placeholder, not a functional dashboard."
+      },
+      {
+        "file": "apps/dms-docs/docs/getting-started.md",
+        "lines": "10, 30",
+        "note": "'you land on the main shell ... and the dashboard area on the right' and 'the dashboard (default)' describe it as a real feature."
+      },
+      {
+        "file": "apps/dms-docs/docs/index.md",
+        "lines": "21",
+        "note": "Quick-links table lists '[Dashboard & Summary](./summary.md)' implying a dashboard view exists."
+      },
+      {
+        "file": ".github/workflow-output/planning-artifacts/prds/prd-dms-workspace-2026-08-20/prd.md",
+        "lines": "full file (grep 'dashboard' = 0 matches)",
+        "note": "PRD defines FR-14 per-account summary and FR-15 global summary; there is no dashboard requirement, so the docs document a feature outside the PRD scope."
+      }
+    ],
+    "recommendation": "Either (a) reword getting-started.md lines 10/30 and index.md line 21 to describe the actual landing state (account list on the left; select an account or a global page such as Summary for content on the right) without calling it a functional 'dashboard', or (b) if a dashboard is intended, track its implementation separately and do not document it as available. summary.md itself correctly documents only the real Account/Global Summary modes and needs no change."
+  }
+]
