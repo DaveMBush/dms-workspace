@@ -24,9 +24,7 @@ test.describe('DMS docs site', () => {
     await expect(sidebar).toBeVisible();
     // Spot-check a few entries from the configured 11-entry sidebar.
     for (const label of ['Getting Started', 'Dividend Deposits', 'Screener']) {
-      await expect(
-        sidebar.getByRole('link', { name: label }),
-      ).toBeVisible();
+      await expect(sidebar.getByRole('link', { name: label })).toBeVisible();
     }
   });
 
