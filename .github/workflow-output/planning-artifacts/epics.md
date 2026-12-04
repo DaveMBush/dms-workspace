@@ -1262,3 +1262,182 @@ So that a broken deployment (wrong base path, missing page, failed build artifac
 **Given** Story 27.2 has landed and the GitHub Pages site is deployed at `https://davembush.github.io/dms-workspace/` (the e2e test runs against the live URL, not a local server)
 **When** an e2e test navigates to the base URL and asserts: (a) the page title contains "DMS"; (b) the sidebar navigation is visible with links to all ten feature sections; (c) navigating to each of the ten section URLs (`/dms-workspace/getting-started.html`, `/dms-workspace/accounts.html`, `/dms-workspace/positions.html`, `/dms-workspace/sold-positions.html`, `/dms-workspace/deposits.html`, `/dms-workspace/universe.html`, `/dms-workspace/screener.html`, `/dms-workspace/summary.html`, `/dms-workspace/profile-settings.html`, `/dms-workspace/import.html`) renders a page whose main content contains the section's top-level heading
 **Then** all assertions pass on Chromium and Firefox with no `.skip`/`.only` markers, the test lives in a dedicated `apps/dms-docs-e2e` Playwright app (its own minimal config — no `webServer`, `baseURL` = the live GitHub Pages URL — because the existing `dms-material-e2e` config starts local servers and points at localhost), and a deployment failure (404 or empty page) causes the e2e run to fail
+
+## Epic 28: Reorder documentation to match feature-required order
+
+After this Epic, the DMS docs site presents its sections in the order a user actually needs them — **Home → Getting Started/Login → Screener → Universe → Accounts Panel → Open Positions (Add/Edit) → Sold Positions → Dividend Deposits → Dashboard & Summary → Profile Settings → Import (Fidelity CSV)**. Both the left-hand VitePress sidebar and the Quick links on the Home page follow this order, so a reader can walk the documentation top-to-bottom in the same sequence they would use the product.
+
+**ADs covered:** — (documentation; no spine AD)
+**FRs covered:** FR-1–FR-19 (reordered here, not re-implemented)
+
+### Story 28.1: Red-phase tests for docs sidebar and Home quick-link ordering
+
+As a developer,
+I want red-phase unit tests asserting that the VitePress sidebar in `apps/dms-docs/vitepress.config.ts` and the Quick links on `apps/dms-docs/docs/index.md` list the eleven sections (Home, Getting Started, Screener, Universe, Accounts, Open Positions, Sold Positions, Dividend Deposits, Dashboard & Summary, Profile Settings, Import) in that exact feature-required order,
+So that Story 28.2 has a defined, executable contract to make pass and the ordering is locked against future drift.
+
+**Acceptance Criteria:**
+
+**Given** the current sidebar/quick-link order (Home, Getting Started, Accounts, Open Positions, Sold Positions, Dividend Deposits, Universe, Screener, Dashboard & Summary, Profile Settings, Import)
+**When** new unit tests parse `apps/dms-docs/vitepress.config.ts` and extract the ordered list of non-Home sidebar links, and parse `apps/dms-docs/docs/index.md` to extract the ordered Quick-links section, then assert both equal the target order [Screener, Universe, Accounts, Open Positions, Sold Positions, Dividend Deposits, Dashboard & Summary, Profile Settings, Import]
+**Then** every newly written test is marked `.skip()` in code (`it.skip`) so the server Vitest suite runs green BEFORE Story 28.2 exists — red-phase by skip, not by failure
+
+### Story 28.2: Reorder the VitePress sidebar and Home quick links to feature-required order
+
+As a developer,
+I want the left-hand navigation (VitePress `themeConfig.sidebar`) and the Quick links on the Home page reordered so sections appear in the order the feature is required — Home, Getting Started/Login, Screener, Universe, Accounts Panel, Open Positions (Add/Edit), Sold Positions, Dividend Deposits, Dashboard & Summary, Profile Settings, Import (Fidelity CSV) —
+So that a reader can follow the documentation top-to-bottom in the same sequence they would use the product.
+
+**Acceptance Criteria:**
+
+**Given** Story 28.1's red-phase tests exist (skipped) and the current sidebar/quick-link order is Home, Getting Started, Accounts, Open Positions, Sold Positions, Dividend Deposits, Universe, Screener, Dashboard & Summary, Profile Settings, Import
+**When** the skip markers are removed, they are confirmed red, then `apps/dms-docs/vitepress.config.ts`'s `themeConfig.sidebar` is reordered (Home first, then Getting Started, Screener, Universe, Accounts, Open Positions, Sold Positions, Dividend Deposits, Dashboard & Summary, Profile Settings, Import) and the Quick links block in `apps/dms-docs/docs/index.md` is reordered to match
+**Then** the previously-skipped tests pass, `pnpm docs:build` succeeds, and both the sidebar and Home quick links present all eleven sections in the feature-required order
+
+## Epic 29: Clarify the Home page disclaimer wording
+
+After this Epic, the DMS documentation's Home/landing page states plainly that DMS is "not a broker terminal and not a buy/sell recommendation engine although it does provide information to help you make buy/sell decisions on your own." — so external readers understand both what DMS is not and that it still supplies decision-support information.
+
+**ADs covered:** — (documentation; no spine AD)
+**FRs covered:** FR-19 (landing/disclaimer wording only)
+
+### Story 29.1: Red-phase test for the Home page disclaimer wording
+
+As a developer,
+I want a red-phase unit test asserting that `apps/dms-docs/docs/index.md` contains the exact sentence "not a broker terminal and not a buy/sell recommendation engine although it does provide information to help you make buy/sell decisions on your own." (and no longer the old shorter phrasing),
+So that Story 29.2 has a defined, executable contract to make pass and the disclaimer wording is locked against future drift.
+
+**Acceptance Criteria:**
+
+**Given** `apps/dms-docs/docs/index.md` currently reads "not a broker terminal and not a buy/sell recommendation engine." (the shorter phrasing)
+**When** a new unit test reads `apps/dms-docs/docs/index.md` from disk and asserts it contains the full sentence "not a broker terminal and not a buy/sell recommendation engine although it does provide information to help you make buy/sell decisions on your own." and does NOT contain the old shorter phrasing as a standalone sentence
+**Then** the newly written test is marked `.skip()` in code (`it.skip`) so the server Vitest suite runs green BEFORE Story 29.2 exists — red-phase by skip, not by failure
+
+### Story 29.2: Update the Home page disclaimer wording
+
+As a developer,
+I want to change "not a broker terminal and not a buy/sell recommendation engine." on the docs Home/landing page to "not a broker terminal and not a buy/sell recommendation engine although it does provide information to help you make buy/sell decisions on your own.",
+So that external readers understand DMS is not a recommendation engine but still provides information to support their own buy/sell decisions.
+
+**Acceptance Criteria:**
+
+**Given** Story 29.1's red-phase test exists (skipped) and `apps/dms-docs/docs/index.md` currently reads "not a broker terminal and not a buy/sell recommendation engine."
+**When** the skip marker is removed, it is confirmed red, then the sentence in `apps/dms-docs/docs/index.md` is replaced with "not a broker terminal and not a buy/sell recommendation engine although it does provide information to help you make buy/sell decisions on your own." (verbatim)
+**Then** the previously-skipped test passes, `pnpm docs:build` succeeds, and the Home page renders the full disclaimer sentence verbatim
+
+## Epic 30: Remove login (local access only)
+
+After this Epic, DMS has no login screens or sign-in flow — it supports local access only. The login component/page, its route, any guard/interceptor that redirects to a login screen, and every "sign in"/"log in"/"sign out" link and reference throughout the application (UI and docs) are removed, so a user opens the app and lands directly on the main view with no authentication step.
+
+**ADs covered:** — (no spine AD; local-access product decision)
+**FRs covered:** FR-19 (session/login surface removed for local access)
+
+### Story 30.1: Red-phase unit tests asserting login screens and references are gone
+
+As a developer,
+I want red-phase unit tests asserting that the DMS app has no login screen or sign-in flow — the `apps/dms-material/src/app/auth/login/` component/page files do not exist, no route points at a `/login` path, no guard redirects to a login screen, and no source file under `apps/dms-material/src` references "sign in"/"log in"/"sign out" as a user-facing action —
+So that Story 30.2 has a defined, executable contract to make pass and the removal is locked against future drift.
+
+**Acceptance Criteria:**
+
+**Given** the app currently ships a login screen (`apps/dms-material/src/app/auth/login/`), a `/login` route in `apps/dms-material/src/app/routes/app.routes.ts`, an auth guard that redirects unauthenticated users to login, and sign-in/sign-out references across UI components and docs
+**When** new unit tests are written that (a) assert the files under `apps/dms-material/src/app/auth/login/` no longer exist on disk; (b) read `apps/dms-material/src/app/routes/app.routes.ts` and assert no route path equals `/login`; (c) grep `apps/dms-material/src` for user-facing "sign in"/"log in"/"sign out" strings and assert none remain
+**Then** every newly written test is marked `.skip()` in code (`it.skip`) so the suite runs green BEFORE Story 30.2 exists — red-phase by skip, not by failure
+
+### Story 30.2: Remove login screens and all login-related links/references (local access only)
+
+As a developer,
+I want to remove the login screens because DMS will only ever support local access, and to remove the login-related links and references throughout the application —
+So that a user opens the app and lands directly on the main view with no authentication step.
+
+**Acceptance Criteria:**
+
+**Given** Story 30.1's red-phase tests exist (skipped) and the app currently has a login screen, `/login` route, auth guard redirecting to login, and sign-in/sign-out references
+**When** the skip markers are removed, they are confirmed red, then: the `apps/dms-material/src/app/auth/login/` component/page files are deleted; the `/login` route is removed from `apps/dms-material/src/app/routes/app.routes.ts`; any guard (e.g. in `apps/dms-material/src/app/core/guards/`) that redirects to a login screen is removed or neutralized so local access proceeds without authentication; sign-in/sign-out buttons, links, and menu items are removed from the UI; and docs references to signing in / session expiry warning / signing out (e.g. `apps/dms-docs/docs/getting-started.md`, `apps/dms-docs/docs/profile-settings.md`) are updated to reflect local access
+**Then** the previously-skipped tests pass, the app boots directly to its main view with no login screen or `/login` route, and no user-facing "sign in"/"log in"/"sign out" references remain under `apps/dms-material/src`
+
+### Story 30.3: E2E regression test that the app opens without a login screen
+
+As a developer,
+I want an e2e test asserting that loading the DMS app navigates directly to the main view with no login screen and no `/login` route —
+So that a reintroduced login flow (regressed guard redirect or restored route) is caught in CI rather than discovered by a user hitting a sign-in page.
+
+**Acceptance Criteria:**
+
+**Given** Story 30.2 has landed and the app supports local access only
+**When** an e2e test navigates to the app root URL and asserts: (a) no login form/fields are present; (b) the main view renders directly; (c) navigating to `/login` does not render a login screen (route absent or redirected away from any auth UI)
+**Then** all assertions pass on Chromium and Firefox with no `.skip`/`.only` markers, in the existing `dms-material-e2e` Playwright app, and a reintroduced login screen causes the e2e run to fail
+
+## Epic 31: Document Universe Vol/SVol columns, icons, Fidelity CSV source, and sorting
+
+After this Epic, the DMS docs' **Universe** page fully documents the universe table: it explains the **Vol** (volatility) and **SVol** (short-term volatility) columns — which have no documentation today — shows that the per-row risk-group icons render correctly in screenshots, and documents what each icon state represents. It also clarifies under *Toolbar actions → Import Fidelity CSV* that the CSV comes from Fidelity's **Trader+ desktop application** (not the web version — the export formats differ), that import is a one-time bootstrap you should not rely on for day-to-day updates, and that account names in the app must match the account names in the CSV so imported data shows up in the account panels. Finally it documents both filtering **and** sorting of the universe list (sorting was previously omitted).
+
+**ADs covered:** — (documentation; no spine AD)
+**FRs covered:** FR-8–FR-11 (universe table, risk groups, import, sort/filter)
+
+### Story 31.1: Red-phase tests for Universe docs coverage (Vol/SVol, icons, Fidelity CSV source, sorting)
+
+As a developer,
+I want red-phase unit tests asserting that `apps/dms-docs/docs/universe.md` documents the Vol and SVol columns, explains each risk-group icon state, states that the Import Fidelity CSV export comes from Fidelity's Trader+ desktop application (not the web version), notes import is a bootstrap not for day-to-day updates, requires matching account names between app and CSV, and covers both filtering and sorting —
+So that Story 31.2 has a defined, executable contract to make pass and the coverage is locked against future drift.
+
+**Acceptance Criteria:**
+
+**Given** `apps/dms-docs/docs/universe.md` currently documents neither the Vol nor SVol columns, shows no risk-group icons in its screenshots, omits sorting (mentions filtering only), and does not state that the Fidelity CSV comes from Trader+ desktop
+**When** new unit tests read `apps/dms-docs/docs/universe.md` from disk and assert it: (a) mentions both "Vol" and "SVol" columns with an explanation of each; (b) documents what each risk-group icon state represents; (c) states the Fidelity CSV export comes from Fidelity's Trader+ desktop application, not the web version; (d) notes import is to get started and should not be relied on for day-to-day updates; (e) requires account names in the app to match those in the CSV so data shows up in the account panels; (f) documents sorting of the universe list in addition to filtering
+**Then** every newly written test is marked `.skip()` in code (`it.skip`) so the server Vitest suite runs green BEFORE Story 31.2 exists — red-phase by skip, not by failure
+
+### Story 31.2: Document Universe Vol/SVol columns, icons, Fidelity CSV source, and sorting
+
+As a developer,
+I want to add documentation for the Vol and SVol columns (currently undocumented), ensure the risk-group icons are displayed correctly in screenshots and document what each icon represents, clarify that the Import Fidelity CSV comes from Fidelity's Trader+ desktop application (not the web version — export formats differ) and is a bootstrap not for day-to-day updates with matching account names required, and include sorting alongside filtering —
+So that users understand every universe column and icon, import correctly from the right Fidelity source, and know they can sort as well as filter.
+
+**Acceptance Criteria:**
+
+**Given** Story 31.1's red-phase tests exist (skipped) and `apps/dms-docs/docs/universe.md` lacks Vol/SVol explanations, icon documentation, the Trader+ CSV-source note, and sorting
+**When** the skip markers are removed, they are confirmed red, then: `apps/dms-docs/docs/universe.md` is updated to (a) explain the **Vol** (volatility) and **SVol** (short-term volatility) columns; (b) ensure the per-row Vol/SVol icons render correctly in its screenshots and document what each icon state represents — the eight states rendered inline for the `vol`/`svol` columns in `apps/dms-material/src/app/global/global-universe/global-universe.component.html` (steady, increasing, decreasing, flat, volatile, up-then-down, down-then-up, insufficient-history); (c) under *Toolbar actions → Import Fidelity CSV*, document that the CSV comes from Fidelity's **Trader+ desktop application** and not the web version because the export formats are not the same; (d) explain the import is to get you going and should not be relied on for day-to-day updates; (e) note that account names in the application must match the account names in the CSV file so the information shows up in the account panels; (f) document sorting of the universe list alongside the existing filtering documentation
+**Then** the previously-skipped tests pass, `pnpm docs:build` succeeds, and the Universe page documents Vol/SVol, all icon states, the Trader+ CSV source with matching-account-names caveat, and both filtering and sorting
+
+### Story 31.3: E2E regression test that universe volatility icons render in the table
+
+As a developer,
+I want an e2e test asserting that the universe table renders its per-row Vol/SVol volatility (risk-group) icons correctly for each icon state —
+So that a broken or missing icon (regressed inline `@switch` binding in the global-universe template) is caught in CI rather than discovered by a user seeing blank cells.
+
+**Acceptance Criteria:**
+
+**Given** Story 31.2 has landed and the universe table renders per-row volatility icons inline for the Vol/SVol columns in `apps/dms-material/src/app/global/global-universe/global-universe.component.html`
+**When** an e2e test seeds universe rows spanning multiple volatility states (steady, increasing, decreasing, flat, volatile, up-then-down, down-then-up), navigates to the universe view, and asserts each row's Vol/SVol icon cell renders a non-empty `mat-icon` matching its state (no blank cells for valid data)
+**Then** all assertions pass on Chromium and Firefox with no `.skip`/`.only` markers, in the existing `dms-material-e2e` Playwright app (following the per-spec DB isolation convention), and a missing or broken icon causes the e2e run to fail
+
+## Epic 32: Correct the Dividend Deposits definition wording
+
+After this Epic, the DMS docs' **Dividend Deposits** page defines deposits accurately — "Dividend Deposits records the income you've actually received in an account — dividends. Or cash you deposit. It does not track expected or pending deposits. It also does not differentiate between types of dividends." — so users understand exactly what is and is not tracked (no interest/return-of-capital, no expected/pending, no dividend-type distinction).
+
+**ADs covered:** — (documentation; no spine AD)
+**FRs covered:** FR-5, FR-7 (deposit definition wording only)
+
+### Story 32.1: Red-phase test for the Dividend Deposits definition wording
+
+As a developer,
+I want a red-phase unit test asserting that `apps/dms-docs/docs/deposits.md` contains the exact sentence "Dividend Deposits records the income you've actually received in an account — dividends. Or cash you deposit. It does not track expected or pending deposits. It also does not differentiate between types of dividends." (and no longer the old phrasing that listed interest and return of capital),
+So that Story 32.2 has a defined, executable contract to make pass and the definition wording is locked against future drift.
+
+**Acceptance Criteria:**
+
+**Given** `apps/dms-docs/docs/deposits.md` currently reads "Dividend Deposits records the income you've actually received in an account — dividends, interest, return of capital, and so on."
+**When** a new unit test reads `apps/dms-docs/docs/deposits.md` from disk and asserts it contains the full sentence "Dividend Deposits records the income you've actually received in an account — dividends. Or cash you deposit. It does not track expected or pending deposits. It also does not differentiate between types of dividends." and does NOT contain the old phrasing "dividends, interest, return of capital, and so on"
+**Then** the newly written test is marked `.skip()` in code (`it.skip`) so the server Vitest suite runs green BEFORE Story 32.2 exists — red-phase by skip, not by failure
+
+### Story 32.2: Update the Dividend Deposits definition wording
+
+As a developer,
+I want to change "Dividend Deposits records the income you've actually received in an account — dividends, interest, return of capital, and so on." on the docs Dividend Deposits page to "Dividend Deposits records the income you've actually received in an account — dividends. Or cash you deposit. It does not track expected or pending deposits. It also does not differentiate between types of dividends.",
+So that users understand exactly what is tracked (received dividends and deposited cash) and what is not (expected/pending deposits, dividend-type distinctions).
+
+**Acceptance Criteria:**
+
+**Given** Story 32.1's red-phase test exists (skipped) and `apps/dms-docs/docs/deposits.md` currently reads "Dividend Deposits records the income you've actually received in an account — dividends, interest, return of capital, and so on."
+**When** the skip marker is removed, it is confirmed red, then that sentence in `apps/dms-docs/docs/deposits.md` is replaced with "Dividend Deposits records the income you've actually received in an account — dividends. Or cash you deposit. It does not track expected or pending deposits. It also does not differentiate between types of dividends." (verbatim)
+**Then** the previously-skipped test passes, `pnpm docs:build` succeeds, and the Dividend Deposits page renders the corrected definition verbatim
