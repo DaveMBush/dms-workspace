@@ -156,14 +156,16 @@ Rules:
 
 ## Story Ordering and Status (mandatory)
 
-Every Epic's stories are emitted in a fixed triple ordering, numbered
-consecutively within the Epic. This is non-negotiable.
+Every Epic's stories are emitted in a fixed quadruple ordering, numbered consecutively within the Epic. This is non-negotiable.
 
-| Order | Story kind                                                   | `Status` value  |
-| ----- | ------------------------------------------------------------ | --------------- |
-| 1st   | Unit tests for the change (red-phase TDD scaffold)           | `ready-for-dev` |
-| 2nd   | Implementation of the change                                 | `ready-for-dev` |
-| 3rd   | e2e test for the change (only if the change is user-visible) | `ready-for-dev` |
+| Order          | Story kind                                                   | `Status` value  |
+| -------------- | ------------------------------------------------------------ | --------------- |
+| RED Unit Tests | Unit tests for the change (red-phase TDD scaffold)           | `ready-for-dev` |
+| Implementation | Implementation of the change                                 | `ready-for-dev` |
+| E2E            | e2e test for the change (only if the change is user-visible) | `ready-for-dev` |
+| Docs           | Documentation update for the change                          | `ready-for-dev` |
+
+Note, not every Epic will require all four story types. For example, if the story will not impact documentation, it will not require the 4th story type. If a story doesn't impact the user interface, it will not require the 3rd story type. Do, not create a story type just because it was mentioned here.
 
 Rules:
 

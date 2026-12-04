@@ -22,3 +22,7 @@ While this application serves a purpose for my own uses, and you are welcome to 
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Documentation
+
+The end user documentation for this project is available at https://davembush.github.io/dms-workspace/
