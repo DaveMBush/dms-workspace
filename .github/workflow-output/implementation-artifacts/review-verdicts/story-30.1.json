@@ -1,0 +1,6 @@
+{
+  "storyId": "30.1",
+  "verdict": "pass",
+  "counts": { "patch": 0, "defer": 0, "spec": 0 },
+  "findingsFile": ".github/workflow-output/implementation-artifacts/stories/epic-30/_30.1-review-findings.md"
+}
