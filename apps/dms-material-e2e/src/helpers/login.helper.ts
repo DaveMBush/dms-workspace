@@ -1,29 +1,22 @@
 import { Page } from 'playwright/test';
 
 /**
- * Login helper for e2e tests
- * Uses mock auth which accepts any email/password on localhost
+ * Local-access navigation helper for e2e tests.
+ * The sign-in screen no longer exists (DMS is local-access only), so this
+ * simply navigates to the app root, which redirects to /dashboard.
+ * Kept with its original name/signature so existing specs calling
+ * `login(page)` keep working unchanged.
  */
 export async function login(
   page: Page,
-  email = 'test@example.com',
-  password = 'password123',
+  _email?: string,
+  _password?: string,
 ): Promise<void> {
-  await page.goto('/auth/login', {
+  await page.goto('/', {
     waitUntil: 'domcontentloaded',
     timeout: 45000,
   });
 
-  // Wait for login form to be fully loaded
-  await page.waitForSelector('input[type="email"]', {
-    state: 'visible',
-    timeout: 30000,
-  });
-
-  await page.locator('input[type="email"]').fill(email);
-  await page.locator('input[type="password"]').fill(password);
-  await page.locator('button[type="submit"]').click();
-
-  // Wait for navigation to complete (should redirect to dashboard)
+  // Root route redirects to the dashboard (main view)
   await page.waitForURL('**/dashboard', { timeout: 45000 });
 }
