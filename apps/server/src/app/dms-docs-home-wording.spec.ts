@@ -21,6 +21,8 @@
  * from the no-skipped-tests gate). Do NOT weaken or delete any assertion here;
  * only the skip markers move in this epic.
  */
+/* eslint-disable vitest/no-disabled-tests -- Story 29.1 AC #3 mandates it.skip red-phase markers (removed by Story 29.2), not accidental disable */
+/* eslint-disable sonarjs/no-skipped-tests -- same as above: mandated red-phase skip, documented in file header */
 
 import { readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
