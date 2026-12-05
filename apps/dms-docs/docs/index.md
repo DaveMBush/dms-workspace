@@ -5,7 +5,7 @@ DMS is a personal, self-hosted portfolio manager for **High-Yield Closed-End Fun
 1. **How much money have I actually put in?** — cost basis of every position.
 2. **What income is that money actually paying me?** — dividends as they land, plus gains/losses from positions you close.
 
-DMS is a record of intent and a ledger of cash flow — not a broker terminal and not a buy/sell recommendation engine. It keeps your CEF watchlist (the _universe_) and the positions you actually hold across your brokerage accounts, records every dividend deposit as it lands, closes positions to capture gains/losses, and shows at a glance how much you have invested and what it pays monthly and yearly.
+DMS is a record of intent and a ledger of cash flow — not a broker terminal and not a buy/sell recommendation engine although it does provide information to help you make buy/sell decisions on your own. It keeps your CEF watchlist (the _universe_) and the positions you actually hold across your brokerage accounts, records every dividend deposit as it lands, closes positions to capture gains/losses, and shows at a glance how much you have invested and what it pays monthly and yearly.
 
 ## Quick links
 

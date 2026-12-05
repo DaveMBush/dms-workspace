@@ -44,12 +44,12 @@ const OLD_PERIOD_TERMINATED_FORM =
   'not a broker terminal and not a buy/sell recommendation engine.';
 
 describe('dms-docs Home page disclaimer wording (Story 29.1 red-phase)', () => {
-  it.skip('index.md contains the full new disclaimer sentence', () => {
+  it('index.md contains the full new disclaimer sentence', () => {
     const content = readFileSync(homePagePath, 'utf-8');
     expect(content).toContain(NEW_SENTENCE);
   });
 
-  it.skip('index.md no longer contains the old period-terminated form', () => {
+  it('index.md no longer contains the old period-terminated form', () => {
     // The current text ends the clause with a period before " It keeps your
     // CEF watchlist"; after Story 29.2 it continues with " although", so this
     // exact substring must be gone.
