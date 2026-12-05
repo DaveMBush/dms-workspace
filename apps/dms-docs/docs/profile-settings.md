@@ -1,6 +1,6 @@
 # Profile Settings
 
-The **User Profile** page is where you manage your account: who you are, how long your current session has been alive, and the security actions (change password, change email, sign out). It's also where DMS surfaces your income-handling preference — which of your symbols count as **Tax Free Income**.
+The **User Profile** page is where you manage your account: who you are, how long your current session has been alive, and the security actions (change password, change email). It's also where DMS surfaces your income-handling preference — which of your symbols count as **Tax Free Income**.
 
 Open it from the top-right toolbar: click your user menu (the person icon) → **Profile**.
 
@@ -19,30 +19,24 @@ The page has two sections, each a grid of cards:
 
 - **Change Password** — enter your current password plus a new one (minimum 8 characters) twice.
 - **Change Email** — shows your current email and lets you set a new one; the new address must be valid.
-- **Account Actions** — two buttons: **Sign Out** (this device) and **Sign Out All Devices**.
 
 ## How to: Check or extend your session
 
 1. Open **Profile** from the user menu in the top-right toolbar.
 2. Read the _Session Information_ card — it shows when you logged in, how long the session has lasted, and exactly when the token expires.
-3. If the expiry is close, either wait for the "Session Expiring Soon" dialog (which offers **Extend Session**) or sign out now via _Account Actions_.
+3. If the expiry is close, wait for the "Session Expiring Soon" dialog and click **Extend Session** to keep working without losing anything you've typed.
 
 ## How to: Change your password
 
 1. In the _Change Password_ card, enter your **Current Password**.
 2. Enter the new password in **New Password** and repeat it in **Confirm New Password** — at least 8 characters.
-3. Click **Change Password**. A spinner shows while it's processed; on success you can continue with the new password next time you sign in.
+3. Click **Change Password**. A spinner shows while it's processed; on success your new password is active for any future session.
 
 ## How to: Change your email
 
 1. In the _Change Email_ card, note the displayed current email.
 2. Type the new address into **New Email** and click **Change Email**.
 3. The verified indicator on the _User Information_ card reflects whether the (new) address has been confirmed.
-
-## How to: Sign out
-
-1. In the _Account Actions_ card, click **Sign Out** to end this device's session — you return to the sign-in screen.
-2. Click **Sign Out All Devices** when you've left a shared or public machine; it revokes every active session for your account, not just this one.
 
 ## Tax-free income handling
 
@@ -55,7 +49,6 @@ DMS tracks tax-free distributions separately from taxable ones: the summary's al
 
 ## Tips & Best Practices
 
-- **Use Sign Out All Devices on shared machines.** A plain sign-out only ends this tab's session; the all-devices option is what actually protects a public computer.
 - **Watch the token expiry, not just the warning.** The _Session Information_ card tells you exactly when your token lapses — useful if you're about to step away for longer than that window.
 - **Keep tax-free symbols current.** If a fund's distribution character changes (or you add a new muni CEF), move it in and out of the Tax Free Income list so your summary's allocation stays honest.
 - **Change email before you need it.** A stale, unverified email means you can't recover access — fix it while you still have a working session.
