@@ -150,9 +150,4 @@ export const appRoutes: Route[] = [
       },
     ],
   },
-  {
-    path: 'auth',
-    loadChildren: async () =>
-      import('./auth/auth.routes').then((m) => m.authRoutes),
-  },
 ];
