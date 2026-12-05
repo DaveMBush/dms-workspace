@@ -11,6 +11,10 @@ export default defineConfig({
       { text: 'Home', link: '/' },
       // getting-started.md — sign in, session validation/expiry, first-run orientation.
       { text: 'Getting Started', link: '/getting-started/' },
+      // screener.md — browse cefconnect.com cached fundamentals and refresh.
+      { text: 'Screener', link: '/screener/' },
+      // universe.md — manage the CEF universe, risk groups, symbol autocomplete.
+      { text: 'Universe', link: '/universe/' },
       // accounts.md — create/list/reference brokerage accounts; the account panel hub.
       { text: 'Accounts', link: '/accounts/' },
       // positions.md — record open positions and inline editing of price/date.
@@ -19,10 +23,6 @@ export default defineConfig({
       { text: 'Sold Positions', link: '/sold-positions/' },
       // deposits.md — record income deposits and inline editing of deposits.
       { text: 'Dividend Deposits', link: '/deposits/' },
-      // universe.md — manage the CEF universe, risk groups, symbol autocomplete.
-      { text: 'Universe', link: '/universe/' },
-      // screener.md — browse cefconnect.com cached fundamentals and refresh.
-      { text: 'Screener', link: '/screener/' },
       // summary.md — per-account and global summaries with income charts; dashboard landing view.
       { text: 'Dashboard & Summary', link: '/summary/' },
       // profile-settings.md — user preferences, session management, sign out.

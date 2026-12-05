@@ -1,8 +1,8 @@
 /**
- * Epic 28 / Story 28.1 — RED-PHASE TDD SCAFFOLD (intentionally deferred).
+ * Epic 28 / Story 28.2 — executable ordering contract (unskipped; red until the reorder lands).
  * // @atdd
  *
- * These tests are the executable contract for Story 28.2, which must:
+ * These tests are the executable contract for Story 28.2, which does:
  *   1. Remove the `it.skip` markers below and confirm they FAIL against the
  *      current repo state (the docs sidebar and Home quick links are ordered
  *      incorrectly on purpose — Screener/Universe appear after Accounts); then
@@ -11,16 +11,13 @@
  *      assertion passes, locking the feature-required section order against
  *      future drift.
  *
- * Every red-phase assertion below is marked `it.skip` per Story 28.1 AC #4 so
- * the server Vitest suite stays green BEFORE Story 28.2 exists — red-phase by
- * skip, not by failure (the file carries the // @atdd marker that exempts it
- * from the no-skipped-tests gate). Do NOT weaken or delete any assertion here;
- * only the skip markers move in this epic. No production code or docs files are
- * touched in Story 28.1 — test scaffold only.
+ * The `it.skip` markers were removed in Story 28.2 (Task 1): these assertions
+ * now run and FAIL against the current (incorrect) docs order until Tasks 2–3
+ * reorder the sidebar and Home quick links — red by failure, as intended. Do
+ * NOT weaken or delete any assertion here; only the skip markers move in this
+ * epic. No production code or docs files are touched in Story 28.1 — test
+ * scaffold only.
  */
-
-/* eslint-disable vitest/no-disabled-tests -- red-phase scaffold (Story 28.1): every assertion is intentionally `it.skip` until Story 28.2 reorders the docs; mandated by AC #4, not an accidental skip. */
-/* eslint-disable sonarjs/no-skipped-tests -- same as above: mandated it.skip for red-phase TDD, exempted from the no-skipped-tests gate via the // @atdd marker in the header. */
 
 import { readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
@@ -136,7 +133,7 @@ function extractQuickLinkSlugs(markdown: string): string[] {
 }
 
 describe('dms-docs sidebar + Home quick-link ordering (Story 28.1 red-phase)', () => {
-  it.skip('sidebar lists Home first, then the feature-required tail in exact order', () => {
+  it('sidebar lists Home first, then the feature-required tail in exact order', () => {
     const config = readFileSync(vitepressConfigPath, 'utf-8');
     const links = extractSidebarSlugs(config);
 
@@ -146,13 +143,13 @@ describe('dms-docs sidebar + Home quick-link ordering (Story 28.1 red-phase)', (
     expect(links.slice(1)).toEqual([...expectedSidebarTail]);
   });
 
-  it.skip('Home Quick links list the ten sections in exact feature-required order', () => {
+  it('Home Quick links list the ten sections in exact feature-required order', () => {
     const markdown = readFileSync(indexMdPath, 'utf-8');
     // The ordered quick-link slugs equal the target order exactly (AC #2).
     expect(extractQuickLinkSlugs(markdown)).toEqual([...expectedQuickLinks]);
   });
 
-  it.skip('both files cover all eleven sections with no missing or duplicated entries', () => {
+  it('both files cover all eleven sections with no missing or duplicated entries', () => {
     const config = readFileSync(vitepressConfigPath, 'utf-8');
     const markdown = readFileSync(indexMdPath, 'utf-8');
     const sidebarLinks = extractSidebarSlugs(config);
