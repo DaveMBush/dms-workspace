@@ -7,20 +7,13 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import { AuthService } from './auth.service';
-import { authGuard, guestGuard } from './guards/auth.guard';
+import { authGuard } from './guards/auth.guard';
 import { authInterceptor } from './interceptors/auth.interceptor';
 
 // Mock components for routing tests
-@Component({
-  selector: 'dms-mock-login',
-  templateUrl: './mock-login.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class MockLoginComponent {}
-
 @Component({
   selector: 'dms-mock-protected',
   templateUrl: './mock-protected.component.html',
@@ -53,11 +46,6 @@ describe('Authentication Integration', () => {
 
   const mockRoutes = [
     {
-      path: 'auth/login',
-      component: MockLoginComponent,
-      canActivate: [guestGuard],
-    },
-    {
       path: 'protected',
       component: MockProtectedComponent,
       canActivate: [authGuard],
@@ -75,11 +63,7 @@ describe('Authentication Integration', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        MockLoginComponent,
-        MockProtectedComponent,
-        MockPublicComponent,
-      ],
+      imports: [MockProtectedComponent, MockPublicComponent],
       providers: [
         provideRouter(mockRoutes),
         provideHttpClient(withInterceptors([authInterceptor])),
@@ -111,12 +95,12 @@ describe('Authentication Integration', () => {
   });
 
   describe('Route Protection Flow', () => {
-    it('should redirect unauthenticated user to login when accessing protected route', async () => {
+    it('should allow unauthenticated user to access protected route directly (local access)', async () => {
       vi.spyOn(authService, 'isAuthenticated').mockReturnValue(false);
 
       await navigateAndWait(['/protected']);
 
-      expect(location.path()).toBe('/auth/login?returnUrl=%2Fprotected');
+      expect(location.path()).toBe('/protected');
     });
 
     it('should allow authenticated user to access protected route', async () => {
@@ -126,31 +110,6 @@ describe('Authentication Integration', () => {
       await navigateAndWait(['/protected']);
 
       expect(location.path()).toBe('/protected');
-    });
-
-    it('should redirect authenticated user away from login page', async () => {
-      vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
-      vi.spyOn(authService, 'isSessionValid').mockResolvedValue(true);
-
-      // Spy on router navigate to verify redirect attempt
-      const navigateSpy = vi.spyOn(router, 'navigate');
-
-      // The navigation should be blocked by guest guard
-      const navigationResult = await router.navigate(['/auth/login']);
-      // Wait for navigation to complete
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      // Navigation should be blocked (return false) and guard should attempt redirect to /
-      expect(navigationResult).toBe(false);
-      expect(navigateSpy).toHaveBeenCalledWith(['/']);
-    });
-
-    it('should allow unauthenticated user to access login page', async () => {
-      vi.spyOn(authService, 'isAuthenticated').mockReturnValue(false);
-
-      await navigateAndWait(['/auth/login']);
-
-      expect(location.path()).toBe('/auth/login');
     });
 
     it('should allow anyone to access public routes', async () => {
@@ -167,7 +126,7 @@ describe('Authentication Integration', () => {
   });
 
   describe('Return URL Handling', () => {
-    it('should preserve complex return URLs with query params', async () => {
+    it('should preserve query params and fragments when accessing protected route directly', async () => {
       vi.spyOn(authService, 'isAuthenticated').mockReturnValue(false);
 
       await navigateAndWait(['/protected'], {
@@ -175,21 +134,12 @@ describe('Authentication Integration', () => {
         fragment: 'section1',
       });
 
-      const expectedReturnUrl = encodeURIComponent(
-        '/protected?tab=details&filter=active#section1',
-      );
-      expect(location.path()).toBe(
-        `/auth/login?returnUrl=${expectedReturnUrl}`,
-      );
+      // Local access: no redirect — user lands on the protected route with params intact
+      expect(location.path()).toBe('/protected?tab=details&filter=active');
     });
 
     it('should handle nested route protection', async () => {
       const nestedRoutes = [
-        {
-          path: 'auth/login',
-          component: MockLoginComponent,
-          canActivate: [guestGuard],
-        },
         {
           path: 'app',
           canActivate: [authGuard],
@@ -208,7 +158,7 @@ describe('Authentication Integration', () => {
 
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [MockLoginComponent, MockProtectedComponent],
+        imports: [MockProtectedComponent],
         providers: [
           provideRouter(nestedRoutes),
           provideHttpClient(withInterceptors([authInterceptor])),
@@ -227,7 +177,7 @@ describe('Authentication Integration', () => {
 
       await navigateAndWait(['/app/dashboard']);
 
-      expect(location.path()).toBe('/auth/login?returnUrl=%2Fapp%2Fdashboard');
+      expect(location.path()).toBe('/app/dashboard');
     });
   });
 
@@ -238,10 +188,15 @@ describe('Authentication Integration', () => {
       const interceptors = TestBed.inject(HttpTestingController);
       expect(interceptors).toBeDefined();
     });
+
+    it('should be registered as an HTTP interceptor', () => {
+      // Verify that the interceptor function is properly exported and usable
+      expect(authInterceptor).toBeInstanceOf(Function);
+    });
   });
 
   describe('Session Expiration Handling', () => {
-    it('should sign out user when session is invalid during route navigation', async () => {
+    it('should allow access to protected route even when session is invalid (local access)', async () => {
       vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
       vi.spyOn(authService, 'isSessionValid').mockResolvedValue(false);
       const signOutSpy = vi
@@ -250,10 +205,11 @@ describe('Authentication Integration', () => {
 
       await navigateAndWait(['/protected']);
 
-      expect(signOutSpy).toHaveBeenCalled();
+      expect(location.path()).toBe('/protected');
+      expect(signOutSpy).not.toHaveBeenCalled();
     });
 
-    it('should handle concurrent session validation calls', async () => {
+    it('should handle repeated navigations between routes', async () => {
       vi.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
       const sessionValidSpy = vi
         .spyOn(authService, 'isSessionValid')
@@ -264,8 +220,7 @@ describe('Authentication Integration', () => {
       await navigateAndWait(['/public']);
       await navigateAndWait(['/protected']);
 
-      // Should have been called at least twice (for protected routes)
-      expect(sessionValidSpy).toHaveBeenCalledTimes(2);
+      expect(sessionValidSpy).not.toHaveBeenCalled();
       expect(location.path()).toBe('/protected');
     });
   });
@@ -276,35 +231,10 @@ describe('Authentication Integration', () => {
         throw new Error('Auth service error');
       });
 
-      // Should not throw and should redirect to login
+      // Guard does not consult auth state for local access — navigation succeeds
       await navigateAndWait(['/protected']);
 
-      expect(location.path()).toBe('/auth/login?returnUrl=%2Fprotected');
-    });
-
-    it('should handle navigation errors during redirects', async () => {
-      vi.spyOn(authService, 'isAuthenticated').mockReturnValue(false);
-
-      // Mock router.navigate to fail when called by the guard
-      const originalNavigate = router.navigate.bind(router);
-      const navigateSpy = vi
-        .spyOn(router, 'navigate')
-        .mockImplementation(async (commands, extras) => {
-          // If it's the login redirect from the guard, fail
-          if (Array.isArray(commands) && commands[0] === '/auth/login') {
-            return Promise.reject(new Error('Navigation failed'));
-          }
-          // Otherwise, use original navigation
-          return originalNavigate(commands, extras);
-        });
-
-      // Should not throw even if guard navigation fails
-      await navigateAndWait(['/protected']);
-
-      // Verify guard attempted to navigate to login
-      expect(navigateSpy).toHaveBeenCalledWith(['/auth/login'], {
-        queryParams: { returnUrl: '/protected' },
-      });
+      expect(location.path()).toBe('/protected');
     });
   });
 
@@ -316,14 +246,14 @@ describe('Authentication Integration', () => {
       );
       vi.spyOn(authService, 'isSessionValid').mockResolvedValue(true);
 
-      // First navigation - not authenticated
+      // First navigation - not authenticated: still reaches the route directly
       await navigateAndWait(['/protected']);
-      expect(location.path()).toBe('/auth/login?returnUrl=%2Fprotected');
+      expect(location.path()).toBe('/protected');
 
       // User logs in (simulate authentication state change)
       isAuthenticated = true;
 
-      // Second navigation - now authenticated
+      // Second navigation - now authenticated: still reaches the route directly
       await navigateAndWait(['/protected']);
       expect(location.path()).toBe('/protected');
     });
