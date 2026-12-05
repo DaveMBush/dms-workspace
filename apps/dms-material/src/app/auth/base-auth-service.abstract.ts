@@ -1,16 +1,13 @@
-import { computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { computed, signal } from '@angular/core';
 
 import type { AuthUser, SignInRequest } from './auth.types';
 import type { BaseAuthInterface } from './base-auth.interface';
 
 /**
  * Abstract base class for authentication services
- * Provides common signal-based state management and navigation logic
+ * Provides common signal-based state management logic
  */
 export abstract class BaseAuthService implements BaseAuthInterface {
-  protected router = inject(Router);
-
   // Private signals for internal state management
   protected currentUserSignal = signal<AuthUser | null>(null);
   protected isLoadingSignal = signal(false);
@@ -90,7 +87,6 @@ export abstract class BaseAuthService implements BaseAuthInterface {
     this.currentUserSignal.set(null);
     this.errorSignal.set(null);
     this.clearTokens();
-    await this.router.navigate(['/auth/login']);
   }
 
   /**

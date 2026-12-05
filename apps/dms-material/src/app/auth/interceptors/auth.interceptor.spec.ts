@@ -199,7 +199,7 @@ describe('authInterceptor', () => {
       });
 
       expect(mockAuthService.signOut).toHaveBeenCalled();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/auth/login']);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
     }, 15000);
 
     it('should handle 403 error and sign out user', async () => {
@@ -227,7 +227,7 @@ describe('authInterceptor', () => {
       });
 
       expect(mockAuthService.signOut).toHaveBeenCalled();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/auth/login']);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
     });
 
     it('should not handle non-auth errors', async () => {
@@ -283,7 +283,7 @@ describe('authInterceptor', () => {
       });
 
       expect(mockAuthService.signOut).toHaveBeenCalled();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/auth/login']);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
     }, 10000);
 
     it('should handle navigation errors gracefully', async () => {
@@ -311,7 +311,7 @@ describe('authInterceptor', () => {
       });
 
       expect(mockAuthService.signOut).toHaveBeenCalled();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/auth/login']);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
     }, 10000);
   });
 

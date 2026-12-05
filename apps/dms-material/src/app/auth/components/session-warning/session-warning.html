@@ -10,7 +10,7 @@
     <strong>{{ formattedTime() }}</strong>.
   </p>
   <p class="warning-subtext">
-    Would you like to extend your session or log out?
+    Your session is about to expire. Extend it to continue working.
   </p>
 
   <mat-progress-bar
@@ -21,10 +21,6 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button color="warn" (click)="onLogout()">
-    <mat-icon>logout</mat-icon>
-    Logout Now
-  </button>
   <button mat-raised-button color="primary" (click)="onExtendSession()">
     <mat-icon>refresh</mat-icon>
     Extend Session

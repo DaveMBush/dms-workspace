@@ -13,9 +13,6 @@ import { AuthService } from '../auth.service';
 import { AuthMetricsService } from '../services/auth-metrics.service';
 import { TokenRefreshService } from '../services/token-refresh.service';
 
-// Auth endpoints path prefix
-const authLoginPath = '/auth/login';
-
 /**
  * No-operation function for ignoring promise rejections
  */
@@ -352,7 +349,7 @@ function retryRequestWithNewToken(
 }
 
 /**
- * Sign out user and redirect to login page
+ * Sign out user and return to the app root
  */
 function signOutAndRedirect(
   authService: AuthService,
@@ -371,8 +368,8 @@ function performSignOut(
 ): Observable<HttpEvent<unknown>> {
   // Clear tokens and user state
   authService.signOut().catch(noop);
-  // Navigate to login page
-  router.navigate([authLoginPath]).catch(noop);
+  // Return to the app root
+  router.navigate(['/']).catch(noop);
   return EMPTY;
 }
 

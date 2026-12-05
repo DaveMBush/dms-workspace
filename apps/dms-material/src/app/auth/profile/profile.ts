@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 
 import { ProfileService } from '../services/profile.service';
-import { AccountActionsCardComponent } from './components/account-actions-card';
 import { EmailChangeCardComponent } from './components/email-change-card';
 import { PasswordChangeCardComponent } from './components/password-change-card';
 import { ProfileInfoCardComponent } from './components/profile-info-card';
@@ -21,7 +20,6 @@ import { SessionInfoCardComponent } from './components/session-info-card';
     EmailChangeCardComponent,
     ProfileInfoCardComponent,
     SessionInfoCardComponent,
-    AccountActionsCardComponent,
   ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',

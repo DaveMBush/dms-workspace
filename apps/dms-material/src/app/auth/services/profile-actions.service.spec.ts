@@ -1,36 +1,19 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { of } from 'rxjs';
 import { vi } from 'vitest';
-import { ConfirmDialogService } from '../../shared/services/confirm-dialog.service';
 import { NotificationService } from '../../shared/services/notification.service';
-import { AuthService } from '../auth.service';
 import { ProfileActionsService } from './profile-actions.service';
 import { ProfileService } from './profile.service';
 
 describe('ProfileActionsService', () => {
   let service: ProfileActionsService;
   let profileService: jest.Mocked<ProfileService>;
-  let confirmDialogService: jest.Mocked<ConfirmDialogService>;
   let notificationService: jest.Mocked<NotificationService>;
 
   beforeEach(() => {
-    const authServiceMock = {
-      signOut: vi.fn().mockResolvedValue(undefined),
-    };
-
     const profileServiceMock = {
       changeUserPassword: vi.fn().mockResolvedValue(undefined),
       updateEmail: vi.fn().mockResolvedValue(undefined),
       verifyEmailChange: vi.fn().mockResolvedValue(undefined),
-    };
-
-    const routerMock = {
-      navigate: vi.fn().mockResolvedValue(true),
-    };
-
-    const confirmDialogServiceMock = {
-      confirm: vi.fn().mockReturnValue(of(true)),
     };
 
     const notificationServiceMock = {
@@ -43,10 +26,7 @@ describe('ProfileActionsService', () => {
     TestBed.configureTestingModule({
       providers: [
         ProfileActionsService,
-        { provide: AuthService, useValue: authServiceMock },
         { provide: ProfileService, useValue: profileServiceMock },
-        { provide: Router, useValue: routerMock },
-        { provide: ConfirmDialogService, useValue: confirmDialogServiceMock },
         { provide: NotificationService, useValue: notificationServiceMock },
       ],
     });
@@ -55,9 +35,6 @@ describe('ProfileActionsService', () => {
     profileService = TestBed.inject(
       ProfileService,
     ) as jest.Mocked<ProfileService>;
-    confirmDialogService = TestBed.inject(
-      ConfirmDialogService,
-    ) as jest.Mocked<ConfirmDialogService>;
     notificationService = TestBed.inject(
       NotificationService,
     ) as jest.Mocked<NotificationService>;
@@ -152,34 +129,6 @@ describe('ProfileActionsService', () => {
         'Email verification failed. Please check the code.',
       );
       expect(result).toBe(false);
-    });
-  });
-
-  describe('confirmSignOut', () => {
-    it('should show sign out confirmation', () => {
-      service.confirmSignOut();
-
-      expect(confirmDialogService.confirm).toHaveBeenCalledWith({
-        title: 'Confirm Sign Out',
-        message:
-          'Are you sure you want to sign out? You will need to log in again.',
-        confirmText: 'Yes, Sign Out',
-        cancelText: 'Cancel',
-      });
-    });
-  });
-
-  describe('confirmSignOutAllDevices', () => {
-    it('should show sign out all devices confirmation', () => {
-      service.confirmSignOutAllDevices();
-
-      expect(confirmDialogService.confirm).toHaveBeenCalledWith({
-        title: 'Confirm Sign Out All Devices',
-        message:
-          'This will sign you out from all devices and browsers. Continue?',
-        confirmText: 'Yes, Sign Out All',
-        cancelText: 'Cancel',
-      });
     });
   });
 });
