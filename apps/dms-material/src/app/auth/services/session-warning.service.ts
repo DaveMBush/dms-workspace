@@ -1,6 +1,5 @@
 import { inject, Injectable } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { Router } from '@angular/router';
 
 import { SessionWarningComponent } from '../components/session-warning/session-warning';
 
@@ -9,7 +8,6 @@ import { SessionWarningComponent } from '../components/session-warning/session-w
 })
 export class SessionWarningService {
   private dialog = inject(MatDialog);
-  private router = inject(Router);
   private dialogRef: MatDialogRef<SessionWarningComponent> | null = null;
 
   showWarning(): void {
@@ -24,11 +22,8 @@ export class SessionWarningService {
     });
 
     const context = this;
-    this.dialogRef.afterClosed().subscribe(function onClose(result: string) {
+    this.dialogRef.afterClosed().subscribe(function onClose() {
       context.dialogRef = null;
-      if (result === 'logout') {
-        void context.router.navigate(['/auth/login']);
-      }
     });
   }
 

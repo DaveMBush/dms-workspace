@@ -1,7 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import {
   fetchAuthSession,
   getCurrentUser,
@@ -19,11 +18,6 @@ vi.mock('@aws-amplify/auth', () => ({
   getCurrentUser: vi.fn(),
   fetchAuthSession: vi.fn(),
 }));
-
-// Mock Router
-const mockRouter = {
-  navigate: vi.fn(),
-};
 
 // Mock environment
 vi.mock('../../environments/environment', () => ({
@@ -88,7 +82,6 @@ describe('AuthService', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         AuthService,
-        { provide: Router, useValue: mockRouter },
       ],
     });
 
@@ -224,7 +217,6 @@ describe('AuthService', () => {
       expect(mockSignOut).toHaveBeenCalled();
       expect(service.isAuthenticated()).toBe(false);
       expect(service.currentUser()).toBeNull();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/auth/login']);
     });
 
     it('should clear local state even if server sign out fails', async () => {
@@ -237,7 +229,6 @@ describe('AuthService', () => {
       // Assert
       expect(service.isAuthenticated()).toBe(false);
       expect(service.currentUser()).toBeNull();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/auth/login']);
     });
   });
 

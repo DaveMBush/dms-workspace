@@ -59,14 +59,8 @@ export class SessionWarningComponent implements OnInit, OnDestroy {
       await this.authService.refreshTokens();
       this.dialogRef.close('extended');
     } catch {
-      this.onLogout();
+      // Refresh failed — keep the dialog open so the user can retry
     }
-  }
-
-  onLogout(): void {
-    this.stopCountdown();
-    void this.authService.signOut();
-    this.dialogRef.close('logout');
   }
 
   formatTime(seconds: number): string {
@@ -88,7 +82,8 @@ export class SessionWarningComponent implements OnInit, OnDestroy {
         context.secondsRemaining.set(remaining);
 
         if (remaining <= 0) {
-          context.onLogout();
+          context.stopCountdown();
+          context.dialogRef.close();
         }
       });
   }

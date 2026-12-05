@@ -95,33 +95,21 @@ describe('SessionWarningComponent', () => {
       expect(mockDialogRef.close).toHaveBeenCalledWith('extended');
     });
 
-    it('should logout on refresh failure', async () => {
+    it('should keep dialog open on refresh failure', async () => {
       mockAuthService.refreshTokens.mockRejectedValueOnce(
         new Error('Network error')
       );
       await component.onExtendSession();
-      expect(mockAuthService.signOut).toHaveBeenCalled();
+      expect(mockDialogRef.close).not.toHaveBeenCalled();
     });
   });
 
-  describe('logout', () => {
-    it('should call auth service logout', () => {
-      component.onLogout();
-      expect(mockAuthService.signOut).toHaveBeenCalled();
-    });
-
-    it('should close dialog with logout', () => {
-      component.onLogout();
-      expect(mockDialogRef.close).toHaveBeenCalledWith('logout');
-    });
-  });
-
-  describe('auto-logout', () => {
-    it('should auto-logout when countdown reaches zero', fakeAsync(() => {
+  describe('session expiry', () => {
+    it('should close dialog when countdown reaches zero', fakeAsync(() => {
       component.secondsRemaining.set(1);
       component.ngOnInit();
       tick(1000);
-      expect(mockAuthService.signOut).toHaveBeenCalled();
+      expect(mockDialogRef.close).toHaveBeenCalled();
       component.ngOnDestroy();
     }));
   });
