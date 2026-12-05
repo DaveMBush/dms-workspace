@@ -73,7 +73,11 @@ function hasUserFacingLoginPhrase(line: string, file: string): boolean {
     return LOGIN_PHRASES.test(line.replace(/<!--[\s\S]*?-->/g, ''));
   }
   const trimmed = line.trim();
-  if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) {
+  if (
+    trimmed.startsWith('//') ||
+    trimmed.startsWith('*') ||
+    trimmed.startsWith('/*')
+  ) {
     return false;
   }
   const quoted = line.match(/'[^']*'|"[^"]*"|`[^`]*`/g) ?? [];
