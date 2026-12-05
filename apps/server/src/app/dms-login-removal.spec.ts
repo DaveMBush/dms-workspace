@@ -20,6 +20,8 @@
  * from the no-skipped-tests gate). Do NOT weaken or delete any assertion here;
  * only the skip markers move in this epic.
  */
+/* eslint-disable vitest/no-disabled-tests -- Story 30.1 AC #4 mandates it.skip red-phase markers (removed by Story 30.2), not accidental disable */
+/* eslint-disable sonarjs/no-skipped-tests -- same as above: mandated red-phase skip, documented in file header */
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
@@ -105,8 +107,12 @@ describe('dms login removal (Story 30.1 red-phase)', () => {
   it.skip('no user-facing "sign in"/"log in"/"sign out" labels remain under apps/dms-material/src', () => {
     const offenders: string[] = [];
     for (const file of walk(dmsSrcDir)) {
-      if (!file.endsWith('.ts') && !file.endsWith('.html')) continue;
-      if (isTestFile(file)) continue;
+      if (!file.endsWith('.ts') && !file.endsWith('.html')) {
+        continue;
+      }
+      if (isTestFile(file)) {
+        continue;
+      }
       const lines = readFileSync(file, 'utf-8').split('\n');
       lines.forEach((line, i) => {
         if (hasUserFacingLoginPhrase(line, file)) {
