@@ -12,12 +12,12 @@ DMS is a record of intent and a ledger of cash flow — not a broker terminal an
 | Section                                   | What you'll do there                                                            |
 | ----------------------------------------- | ------------------------------------------------------------------------------- |
 | [Getting Started](./getting-started.md)   | Sign in, understand session expiry, and get oriented to the main views.         |
+| [Screener](./screener.md)                 | Browse cached cefconnect.com fundamentals and refresh the cache.                |
+| [Universe](./universe.md)                 | Manage your CEF watchlist, risk groups, symbol autocomplete, and screener sync. |
 | [Accounts](./accounts.md)                 | Create and manage the brokerage accounts that hold your positions.              |
 | [Open Positions](./positions.md)          | Record buys (quantity, price, date) and edit them inline.                       |
 | [Sold Positions](./sold-positions.md)     | Close a position by recording its sell and see the gain/loss.                   |
 | [Dividend Deposits](./deposits.md)        | Record income deposits and edit them in place.                                  |
-| [Universe](./universe.md)                 | Manage your CEF watchlist, risk groups, symbol autocomplete, and screener sync. |
-| [Screener](./screener.md)                 | Browse cached cefconnect.com fundamentals and refresh the cache.                |
 | [Dashboard & Summary](./summary.md)       | Per-account and portfolio-wide summaries with income charts.                    |
 | [Profile Settings](./profile-settings.md) | Your account info, session management, and sign out.                            |
 | [Import (Fidelity CSV)](./import.md)      | Bulk-import a Fidelity export into deposits and positions.                      |
