@@ -75,7 +75,7 @@ export class SessionWarningComponent implements OnInit, OnDestroy {
       .pipe(
         takeWhile(function checkRemaining(value) {
           return context.secondsRemaining() > 0 && value >= 0;
-        })
+        }),
       )
       .subscribe(function onTick() {
         const remaining = context.secondsRemaining() - 1;

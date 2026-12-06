@@ -38,5 +38,4 @@ describe('ShellComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector(selector)).toBeTruthy();
   });
-
 });

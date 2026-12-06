@@ -1,6 +1,5 @@
 import { Route } from '@angular/router';
 import { provideSmartFeatureSignalEntities } from '@smarttools/smart-signals';
-
 import { authGuard } from './auth/guards/auth.guard';
 import { ShellComponent } from './shell/shell.component';
 import { accountsDefinition } from './store/accounts/accounts-definition.const';
@@ -53,14 +52,14 @@ export const appRoutes: Route[] = [
         path: 'test-session-warning',
         loadComponent: async () =>
           import('./test-session-warning.component').then(
-            (m) => m.TestSessionWarningComponent
+            (m) => m.TestSessionWarningComponent,
           ),
       },
       {
         path: 'global/summary',
         loadComponent: async () =>
           import('./shared/components/summary-view/summary-view').then(
-            (m) => m.SummaryViewComponent
+            (m) => m.SummaryViewComponent,
           ),
         data: { mode: 'global' },
       },
@@ -78,28 +77,28 @@ export const appRoutes: Route[] = [
         path: 'global/cusip-cache',
         loadComponent: async () =>
           import('./global/cusip-cache/cusip-cache.component').then(
-            (m) => m.CusipCacheComponent
+            (m) => m.CusipCacheComponent,
           ),
       },
       {
         path: 'global/error-logs',
         loadComponent: async () =>
           import('./global/global-error-logs/global-error-logs').then(
-            (m) => m.GlobalErrorLogsComponent
+            (m) => m.GlobalErrorLogsComponent,
           ),
       },
       {
         path: 'account/:accountId',
         loadComponent: async () =>
           import('./account-panel/account-panel.component').then(
-            (m) => m.AccountPanelComponent
+            (m) => m.AccountPanelComponent,
           ),
         children: [
           {
             path: '',
             loadComponent: async () =>
               import('./account-panel/account-detail.component').then(
-                (m) => m.AccountDetailComponent
+                (m) => m.AccountDetailComponent,
               ),
             providers: [
               provideSmartFeatureSignalEntities('app', [
@@ -114,30 +113,30 @@ export const appRoutes: Route[] = [
                 path: '',
                 loadComponent: async () =>
                   import('./shared/components/summary-view/summary-view').then(
-                    (m) => m.SummaryViewComponent
+                    (m) => m.SummaryViewComponent,
                   ),
                 data: { mode: 'account' },
               },
               {
                 path: 'open',
                 loadComponent: async () =>
-                  import(
-                    './account-panel/open-positions/open-positions.component'
-                  ).then((m) => m.OpenPositionsComponent),
+                  import('./account-panel/open-positions/open-positions.component').then(
+                    (m) => m.OpenPositionsComponent,
+                  ),
               },
               {
                 path: 'sold',
                 loadComponent: async () =>
-                  import(
-                    './account-panel/sold-positions/sold-positions.component'
-                  ).then((m) => m.SoldPositionsComponent),
+                  import('./account-panel/sold-positions/sold-positions.component').then(
+                    (m) => m.SoldPositionsComponent,
+                  ),
               },
               {
                 path: 'div-dep',
                 loadComponent: async () =>
-                  import(
-                    './account-panel/dividend-deposits/dividend-deposits.component'
-                  ).then((m) => m.DividendDepositsComponent),
+                  import('./account-panel/dividend-deposits/dividend-deposits.component').then(
+                    (m) => m.DividendDepositsComponent,
+                  ),
               },
             ],
           },

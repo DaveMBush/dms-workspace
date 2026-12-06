@@ -1,13 +1,12 @@
 import {
-  HttpRequest,
   HttpErrorResponse,
+  HttpRequest,
   HttpResponse,
 } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../auth.service';
 import { authInterceptor } from './auth.interceptor';
 
@@ -52,7 +51,7 @@ describe('authInterceptor', () => {
       mockNext.handle.mockReturnValue(of(response));
 
       const result = TestBed.runInInjectionContext(() =>
-        authInterceptor(req, mockNext.handle)
+        authInterceptor(req, mockNext.handle),
       );
 
       await new Promise((resolve) => {
@@ -69,7 +68,7 @@ describe('authInterceptor', () => {
       mockNext.handle.mockReturnValue(of(response));
 
       const result = TestBed.runInInjectionContext(() =>
-        authInterceptor(req, mockNext.handle)
+        authInterceptor(req, mockNext.handle),
       );
 
       await new Promise((resolve) => {
@@ -88,7 +87,7 @@ describe('authInterceptor', () => {
       mockNext.handle.mockReturnValue(of(response));
 
       const result = TestBed.runInInjectionContext(() =>
-        authInterceptor(req, mockNext.handle)
+        authInterceptor(req, mockNext.handle),
       );
 
       await new Promise((resolve) => {
@@ -110,7 +109,7 @@ describe('authInterceptor', () => {
       mockNext.handle.mockReturnValue(of(response));
 
       const result = TestBed.runInInjectionContext(() =>
-        authInterceptor(req, mockNext.handle)
+        authInterceptor(req, mockNext.handle),
       );
 
       await new Promise((resolve) => {
@@ -124,7 +123,7 @@ describe('authInterceptor', () => {
       const calledRequest = mockNext.handle.mock
         .calls[0][0] as HttpRequest<unknown>;
       expect(calledRequest.headers.get('Authorization')).toBe(
-        `Bearer ${token}`
+        `Bearer ${token}`,
       );
       expect(calledRequest.headers.get('X-Request-ID')).toBeTruthy();
     });
@@ -138,7 +137,7 @@ describe('authInterceptor', () => {
       mockNext.handle.mockReturnValue(of(response));
 
       const result = TestBed.runInInjectionContext(() =>
-        authInterceptor(req, mockNext.handle)
+        authInterceptor(req, mockNext.handle),
       );
 
       await new Promise((resolve) => {
@@ -159,7 +158,7 @@ describe('authInterceptor', () => {
       mockNext.handle.mockReturnValue(of(response));
 
       const result = TestBed.runInInjectionContext(() =>
-        authInterceptor(req, mockNext.handle)
+        authInterceptor(req, mockNext.handle),
       );
 
       await new Promise((resolve) => {
@@ -188,7 +187,7 @@ describe('authInterceptor', () => {
       mockNext.handle.mockReturnValue(throwError(() => error));
 
       const result = TestBed.runInInjectionContext(() =>
-        authInterceptor(req, mockNext.handle)
+        authInterceptor(req, mockNext.handle),
       );
 
       await new Promise((resolve) => {
@@ -216,7 +215,7 @@ describe('authInterceptor', () => {
       mockNext.handle.mockReturnValue(throwError(() => error));
 
       const result = TestBed.runInInjectionContext(() =>
-        authInterceptor(req, mockNext.handle)
+        authInterceptor(req, mockNext.handle),
       );
 
       await new Promise((resolve) => {
@@ -242,7 +241,7 @@ describe('authInterceptor', () => {
       mockNext.handle.mockReturnValue(throwError(() => error));
 
       const result = TestBed.runInInjectionContext(() =>
-        authInterceptor(req, mockNext.handle)
+        authInterceptor(req, mockNext.handle),
       );
 
       await new Promise((resolve) => {
@@ -272,7 +271,7 @@ describe('authInterceptor', () => {
       mockNext.handle.mockReturnValue(throwError(() => error));
 
       const result = TestBed.runInInjectionContext(() =>
-        authInterceptor(req, mockNext.handle)
+        authInterceptor(req, mockNext.handle),
       );
 
       await new Promise((resolve) => {
@@ -300,7 +299,7 @@ describe('authInterceptor', () => {
       mockNext.handle.mockReturnValue(throwError(() => error));
 
       const result = TestBed.runInInjectionContext(() =>
-        authInterceptor(req, mockNext.handle)
+        authInterceptor(req, mockNext.handle),
       );
 
       await new Promise((resolve) => {
@@ -321,12 +320,12 @@ describe('authInterceptor', () => {
       const response = new HttpResponse({ status: 200 });
 
       mockAuthService.getAccessToken.mockRejectedValue(
-        new Error('Token retrieval failed')
+        new Error('Token retrieval failed'),
       );
       mockNext.handle.mockReturnValue(of(response));
 
       const result = TestBed.runInInjectionContext(() =>
-        authInterceptor(req, mockNext.handle)
+        authInterceptor(req, mockNext.handle),
       );
 
       await new Promise((resolve) => {

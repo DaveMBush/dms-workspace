@@ -32,13 +32,13 @@ export class ProfileComponent implements OnInit {
   userEmail = computed(
     function getUserEmail(this: ProfileComponent) {
       return this.profile()?.email ?? '';
-    }.bind(this)
+    }.bind(this),
   );
 
   userName = computed(
     function getUserName(this: ProfileComponent) {
       return this.profile()?.name ?? this.profile()?.email ?? '';
-    }.bind(this)
+    }.bind(this),
   );
 
   constructor() {

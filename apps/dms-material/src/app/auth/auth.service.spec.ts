@@ -78,11 +78,7 @@ describe('AuthService', () => {
 
     // Configure TestBed
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        AuthService,
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting(), AuthService],
     });
 
     service = TestBed.inject(AuthService);
