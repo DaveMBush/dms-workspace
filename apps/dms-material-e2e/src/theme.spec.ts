@@ -1,4 +1,5 @@
 import { expect, test } from 'playwright/test';
+import { login } from './helpers/login.helper';
 import { settle } from './helpers/settle.helper';
 
 test.describe('Theme Switching', () => {
@@ -52,12 +53,7 @@ test.describe('Theme Switching', () => {
   test('should toggle theme when clicking theme button after login', async ({
     page,
   }) => {
-    await page.goto('/auth/login');
-    await page.locator('input[type="email"]').fill('test@example.com');
-    await page.locator('input[type="password"]').fill('password123');
-    await page.locator('button[type="submit"]').click();
-
-    await expect(page).toHaveURL(/\/dashboard/);
+    await login(page);
 
     const body = page.locator('body');
     const themeButton = page.locator('button[aria-label="Toggle theme"]');
@@ -74,28 +70,23 @@ test.describe('Theme Switching', () => {
     await expect(body).not.toHaveClass(/dark-theme/);
   });
 
-  test('should apply dark theme before login page displays', async ({
+  test('should apply dark theme before content displays', async ({
     page,
   }) => {
-    // Set dark theme in localStorage before navigating
-    await page.goto('/auth/login');
+    await login(page);
+
+    // Set dark theme in localStorage
     await page.evaluate(() => localStorage.setItem('dms-theme', 'dark'));
 
-    // Navigate to login page
-    await page.goto('/auth/login');
+    // Reload — theme should be applied immediately (before content loads)
+    await page.reload();
 
-    // Theme should be applied immediately (before content loads)
     const body = page.locator('body');
     await expect(body).toHaveClass(/dark-theme/);
   });
 
   test('should update localStorage when toggling theme', async ({ page }) => {
-    await page.goto('/auth/login');
-    await page.locator('input[type="email"]').fill('test@example.com');
-    await page.locator('input[type="password"]').fill('password123');
-    await page.locator('button[type="submit"]').click();
-
-    await expect(page).toHaveURL(/\/dashboard/);
+    await login(page);
 
     const themeButton = page.locator('button[aria-label="Toggle theme"]');
 
@@ -115,12 +106,7 @@ test.describe('Theme Switching', () => {
   });
 
   test('should show correct theme icon when toggling', async ({ page }) => {
-    await page.goto('/auth/login');
-    await page.locator('input[type="email"]').fill('test@example.com');
-    await page.locator('input[type="password"]').fill('password123');
-    await page.locator('button[type="submit"]').click();
-
-    await expect(page).toHaveURL(/\/dashboard/);
+    await login(page);
 
     const themeButton = page.locator('button[aria-label="Toggle theme"]');
 
@@ -148,13 +134,13 @@ test.describe('Theme Switching', () => {
   });
 
   test('should restore theme after app restart', async ({ page, context }) => {
-    await page.goto('/auth/login');
+    await page.goto('/');
     await page.evaluate(() => localStorage.setItem('dms-theme', 'dark'));
 
     // Close and reopen
     await page.close();
     const newPage = await context.newPage();
-    await newPage.goto('/auth/login');
+    await newPage.goto('/');
 
     // Theme should still be dark
     const body = newPage.locator('body');

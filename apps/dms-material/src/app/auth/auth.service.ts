@@ -75,10 +75,10 @@ export class AuthService extends BaseAuthService {
       await this.clearSecureCookiesIfEnabled();
 
       await signOut();
-      await this.performSignOutCleanup();
+      this.performSignOutCleanup();
     } catch {
       // Ensure cleanup happens even if signOut fails
-      await this.performSignOutCleanup();
+      this.performSignOutCleanup();
     } finally {
       this.isLoadingSignal.set(false);
     }
@@ -289,7 +289,7 @@ export class AuthService extends BaseAuthService {
       .subscribe(
         function handleSessionEvent(this: AuthService, event: SessionEvent) {
           if (event.type === SessionEventType.SessionExpired) {
-            void this.performSignOutCleanup();
+            this.performSignOutCleanup();
           } else if (event.type === SessionEventType.TokenRefreshFailed) {
             void this.signOut();
           }

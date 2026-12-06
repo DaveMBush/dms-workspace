@@ -12,12 +12,12 @@ export class ProfileActionsService {
 
   async changePassword(
     currentPassword: string,
-    newPassword: string
+    newPassword: string,
   ): Promise<boolean> {
     try {
       await this.profileService.changeUserPassword(
         currentPassword,
-        newPassword
+        newPassword,
       );
       this.notification.success('Password changed successfully');
       return true;
@@ -31,7 +31,7 @@ export class ProfileActionsService {
     try {
       await this.profileService.updateEmail(newEmail);
       this.notification.info(
-        'Please check your email for the verification code'
+        'Please check your email for the verification code',
       );
       return true;
     } catch {
@@ -52,7 +52,7 @@ export class ProfileActionsService {
       return true;
     } catch {
       this.notification.error(
-        'Email verification failed. Please check the code.'
+        'Email verification failed. Please check the code.',
       );
       return false;
     }

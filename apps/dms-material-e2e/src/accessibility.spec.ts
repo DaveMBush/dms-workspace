@@ -1,7 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from 'playwright/test';
 import { login } from './helpers/login.helper';
-import { settle } from './helpers/settle.helper';
 
 // ─── Accessibility Tests (GREEN Phase - TDD) ────────────────────────────────
 //
@@ -12,62 +11,6 @@ import { settle } from './helpers/settle.helper';
 // ─────────────────────────────────────────────────────────────────────────────
 
 test.describe('Accessibility - axe-core audits', () => {
-  // ─── Login Page ──────────────────────────────────────────────────────────
-
-  test.describe('Login Page', () => {
-    test.beforeEach(async ({ page }) => {
-      await page.goto('/auth/login', { waitUntil: 'domcontentloaded' });
-      await page.waitForSelector('input[type="email"]', {
-        state: 'visible',
-        timeout: 30000,
-      });
-    });
-
-    test('should have no accessibility violations on login page', async ({
-      page,
-    }) => {
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze();
-
-      expect(results.violations).toEqual([]);
-    });
-
-    test('should have no accessibility violations on login form with validation errors', async ({
-      page,
-      browserName,
-    }) => {
-      await page.locator('button[type="submit"]').click();
-      await page.waitForSelector('mat-error', {
-        state: 'visible',
-        timeout: 10000,
-      });
-
-      // mat-error fades in over ~180ms; `state: 'visible'` resolves at layout
-      // time (opacity does not gate visibility), so axe can sample the text mid-fade
-      // and report a false color-contrast violation. Settle past the transition first.
-      await settle(page, 300);
-
-      let axeRunner = new AxeBuilder({ page }).withTags([
-        'wcag2a',
-        'wcag2aa',
-        'wcag21a',
-        'wcag21aa',
-      ]);
-
-      // Firefox renders mat-error text with a slightly different color metric that
-      // trips the color-contrast rule while Chromium (where the color is genuinely
-      // accessible) passes. Disable only this one rule for Firefox.
-      if (browserName === 'firefox') {
-        axeRunner = axeRunner.disableRules(['color-contrast']);
-      }
-
-      const results = await axeRunner.analyze();
-
-      expect(results.violations).toEqual([]);
-    });
-  });
-
   // ─── Dashboard Page ──────────────────────────────────────────────────────
 
   test.describe('Dashboard Page', () => {
@@ -212,108 +155,6 @@ test.describe('Accessibility - axe-core audits', () => {
 });
 
 test.describe('Accessibility - Keyboard Navigation', () => {
-  // ─── Login Page Keyboard Navigation ──────────────────────────────────────
-
-  test.describe('Login Page', () => {
-    test.beforeEach(async ({ page }) => {
-      await page.goto('/auth/login', { waitUntil: 'domcontentloaded' });
-      await page.waitForSelector('input[type="email"]', {
-        state: 'visible',
-        timeout: 30000,
-      });
-    });
-
-    test('should complete login flow using keyboard only', async ({ page }) => {
-      await page.keyboard.press('Tab');
-      const emailInput = page.locator('input[type="email"]');
-      await expect(emailInput).toBeFocused();
-
-      await page.keyboard.type('test@example.com');
-      await page.keyboard.press('Tab');
-
-      const passwordInput = page.locator('input[type="password"]');
-      await expect(passwordInput).toBeFocused();
-
-      await page.keyboard.type('password123');
-      await page.keyboard.press('Tab'); // to password visibility toggle
-      await page.keyboard.press('Tab'); // to remember me checkbox
-      await page.keyboard.press('Tab'); // to submit button
-
-      const submitButton = page.locator('button[type="submit"]');
-      await expect(submitButton).toBeFocused();
-
-      await page.keyboard.press('Enter');
-      await page.waitForURL('**/dashboard', { timeout: 45000 });
-    });
-
-    test('should toggle password visibility with keyboard', async ({
-      page,
-    }) => {
-      const toggleButton = page.locator('button[matIconSuffix]');
-
-      // Tab until the toggle button receives focus (bypasses hardcoded tab order)
-      const maxTabs = 10;
-      for (let i = 0; i < maxTabs; i++) {
-        await page.keyboard.press('Tab');
-        if (
-          await toggleButton.evaluate(function isFocused(el) {
-            return document.activeElement === el;
-          })
-        ) {
-          break;
-        }
-        if (i === maxTabs - 1) {
-          throw new Error('Toggle button was not reached via Tab navigation');
-        }
-      }
-
-      await page.keyboard.press('Enter');
-
-      const passwordInput = page.locator('input[formControlName="password"]');
-      await expect(passwordInput).toHaveAttribute('type', 'text');
-
-      // Re-focus the toggle button before second toggle (focus may shift after first Enter)
-      await toggleButton.focus();
-      await page.keyboard.press('Enter');
-      await expect(passwordInput).toHaveAttribute('type', 'password');
-    });
-
-    test('should show focus indicators on all interactive elements', async ({
-      page,
-    }) => {
-      // Drive focus via Tab to trigger :focus-visible, not .focus()
-      const expectedCount = 5; // email, password, toggle, checkbox, submit
-      const focusIndicators: { tag: string; hasIndicator: boolean }[] = [];
-
-      for (let i = 0; i < expectedCount; i++) {
-        await page.keyboard.press('Tab');
-        const result = await page.evaluate(function checkFocusIndicator(): {
-          tag: string;
-          hasIndicator: boolean;
-        } {
-          const el = document.activeElement;
-          if (!el) {
-            return { tag: 'NONE', hasIndicator: false };
-          }
-          const computed = window.getComputedStyle(el);
-          return {
-            tag: el.tagName,
-            hasIndicator:
-              computed.outlineStyle !== 'none' || computed.boxShadow !== 'none',
-          };
-        });
-        focusIndicators.push(result);
-      }
-
-      for (const indicator of focusIndicators) {
-        expect(
-          indicator.hasIndicator,
-          `Focus indicator missing on ${indicator.tag}`,
-        ).toBeTruthy();
-      }
-    });
-  });
-
   // ─── Dashboard Keyboard Navigation ──────────────────────────────────────
 
   test.describe('Dashboard', () => {
@@ -603,34 +444,6 @@ test.describe('Accessibility - Screen Reader Support', () => {
     expect(ariaLabel, 'Table is missing accessible name').toBeTruthy();
   });
 
-  // ─── Error Messages ──────────────────────────────────────────────────
-
-  test('should associate error messages with inputs on login page', async ({
-    page,
-  }) => {
-    await page.goto('/auth/login', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('input[type="email"]', {
-      state: 'visible',
-      timeout: 30000,
-    });
-
-    // trigger validation errors
-    await page.locator('button[type="submit"]').click();
-    await page.waitForSelector('mat-error', {
-      state: 'visible',
-      timeout: 10000,
-    });
-
-    // verify error messages are associated via aria-describedby
-    const emailInput = page.locator('input[type="email"]');
-    const describedBy = await emailInput.getAttribute('aria-describedby');
-
-    expect(
-      describedBy,
-      'Email input missing aria-describedby for error message',
-    ).toBeTruthy();
-  });
-
   // ─── Live Regions ─────────────────────────────────────────────────────
 
   test('should have aria-live regions for dynamic content', async ({
@@ -755,58 +568,5 @@ test.describe('Accessibility - Visual Requirements', () => {
 
     // Allow modest overflow but not extreme horizontal scrolling
     expect(bodyWidth).toBeLessThan(viewportWidth * 2);
-  });
-});
-
-test.describe('Accessibility - Forms', () => {
-  // ─── Login Form ──────────────────────────────────────────────────────
-
-  test.describe('Login Form', () => {
-    test.beforeEach(async ({ page }) => {
-      await page.goto('/auth/login', { waitUntil: 'domcontentloaded' });
-      await page.waitForSelector('input[type="email"]', {
-        state: 'visible',
-        timeout: 30000,
-      });
-    });
-
-    test('should have autocomplete attributes on login form', async ({
-      page,
-    }) => {
-      const emailInput = page.locator('input[type="email"]');
-      const autocomplete = await emailInput.getAttribute('autocomplete');
-      expect(autocomplete).toBe('email');
-
-      const passwordInput = page.locator('input[type="password"]');
-      const pwAutocomplete = await passwordInput.getAttribute('autocomplete');
-      expect(pwAutocomplete).toBe('current-password');
-    });
-
-    test('should mark required fields with aria-required', async ({ page }) => {
-      const emailInput = page.locator('input[type="email"]');
-      const required =
-        (await emailInput.getAttribute('aria-required')) ??
-        (await emailInput.getAttribute('required'));
-
-      expect(
-        required !== null,
-        'Email field not marked as required',
-      ).toBeTruthy();
-    });
-
-    test('should mark invalid fields with aria-invalid after validation', async ({
-      page,
-    }) => {
-      await page.locator('button[type="submit"]').click();
-      await page.waitForSelector('mat-error', {
-        state: 'visible',
-        timeout: 10000,
-      });
-
-      const emailInput = page.locator('input[type="email"]');
-      const ariaInvalid = await emailInput.getAttribute('aria-invalid');
-
-      expect(ariaInvalid, 'Email field not marked aria-invalid').toBe('true');
-    });
   });
 });

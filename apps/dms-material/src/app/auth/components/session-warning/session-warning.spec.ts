@@ -1,12 +1,11 @@
 import {
   ComponentFixture,
-  TestBed,
   fakeAsync,
+  TestBed,
   tick,
 } from '@angular/core/testing';
 import { MatDialogRef } from '@angular/material/dialog';
 import { vi } from 'vitest';
-
 import { AuthService } from '../../auth.service';
 import { SessionWarningComponent } from './session-warning';
 
@@ -97,7 +96,7 @@ describe('SessionWarningComponent', () => {
 
     it('should keep dialog open on refresh failure', async () => {
       mockAuthService.refreshTokens.mockRejectedValueOnce(
-        new Error('Network error')
+        new Error('Network error'),
       );
       await component.onExtendSession();
       expect(mockDialogRef.close).not.toHaveBeenCalled();

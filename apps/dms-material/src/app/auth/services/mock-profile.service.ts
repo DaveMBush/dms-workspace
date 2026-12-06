@@ -19,13 +19,11 @@ export class MockProfileService extends BaseProfileService {
         setTimeout(resolve, 800);
       });
 
-      const currentUser = this.authService.currentUser();
-      if (currentUser) {
-        const mockProfile = this.buildMockUserProfile(currentUser.username);
-        this.userProfile.set(mockProfile);
-      } else {
-        throw new Error('No authenticated user found');
-      }
+      // Local access only — no sign-in screen exists, so fall back to the
+      // default local user when no session is present.
+      const username = this.authService.currentUser()?.username ?? 'dev@dms.local';
+      const mockProfile = this.buildMockUserProfile(username);
+      this.userProfile.set(mockProfile);
     });
   }
 

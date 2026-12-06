@@ -1,14 +1,11 @@
 import { expect, test } from 'playwright/test';
+import { login } from './helpers/login.helper';
 import { settle } from './helpers/settle.helper';
 
 test.describe('Summary Display Component (Charts)', () => {
   test.beforeEach(async ({ page }) => {
     // Login first
-    await page.goto('/auth/login');
-    await page.locator('input[type="email"]').fill('test@example.com');
-    await page.locator('input[type="password"]').fill('password123');
-    await page.locator('button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/dashboard/);
+    await login(page);
 
     // Navigate to chart demo page
     await page.goto('/demo/charts');

@@ -83,10 +83,7 @@ function hasUserFacingLoginPhrase(line: string, file: string): boolean {
 
 describe('dms login removal (Story 30.1 red-phase)', () => {
   it('auth/login/ component/page files are absent (directory missing or empty)', () => {
-    if (!existsSync(loginDir)) {
-      return; // directory removed — contract satisfied
-    }
-    const entries = readdirSync(loginDir);
+    const entries = existsSync(loginDir) ? readdirSync(loginDir) : [];
     expect(
       entries,
       `expected ${loginDir} to be absent or empty but found: ${entries.join(', ')}`,

@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-
 import { authGuard } from './auth.guard';
 
 describe('Auth Guards', () => {

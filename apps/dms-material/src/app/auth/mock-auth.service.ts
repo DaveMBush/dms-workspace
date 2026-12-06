@@ -75,10 +75,10 @@ export class MockAuthService extends BaseAuthService {
         setTimeout(resolve, 500);
       });
 
-      await this.performSignOutCleanup();
+      this.performSignOutCleanup();
     } catch {
       // Force local cleanup
-      await this.performSignOutCleanup();
+      this.performSignOutCleanup();
     } finally {
       this.isLoadingSignal.set(false);
     }

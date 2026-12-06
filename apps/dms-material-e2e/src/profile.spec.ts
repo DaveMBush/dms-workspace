@@ -283,6 +283,5 @@ test.describe('Profile', () => {
     await expect(page.locator('dms-session-info-card')).toBeVisible();
     await expect(page.locator('dms-password-change-card')).toBeVisible();
     await expect(page.locator('dms-email-change-card')).toBeVisible();
-    await expect(page.locator('dms-account-actions-card')).toBeVisible();
   });
 });

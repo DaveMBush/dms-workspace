@@ -1,5 +1,4 @@
 import { computed, signal } from '@angular/core';
-
 import type { AuthUser, SignInRequest } from './auth.types';
 import type { BaseAuthInterface } from './base-auth.interface';
 
@@ -35,7 +34,7 @@ export abstract class BaseAuthService implements BaseAuthInterface {
   async signIn(credentials: SignInRequest): Promise<void>;
   async signIn(
     emailOrCredentials: SignInRequest | string,
-    password?: string
+    password?: string,
   ): Promise<void> {
     this.isLoadingSignal.set(true);
     this.errorSignal.set(null);
@@ -44,7 +43,7 @@ export abstract class BaseAuthService implements BaseAuthInterface {
       // Handle both function signatures
       const { username, password: pwd } = this.extractCredentials(
         emailOrCredentials,
-        password
+        password,
       );
 
       // Delegate to service-specific authentication logic
@@ -62,7 +61,7 @@ export abstract class BaseAuthService implements BaseAuthInterface {
   // Abstract methods that must be implemented by subclasses
   protected abstract performAuthentication(
     username: string,
-    password: string
+    password: string,
   ): Promise<void>;
 
   abstract signUp(email: string, password: string, name: string): Promise<void>;
@@ -83,7 +82,7 @@ export abstract class BaseAuthService implements BaseAuthInterface {
   /**
    * Protected helper method for sign out cleanup
    */
-  protected async performSignOutCleanup(): Promise<void> {
+  protected performSignOutCleanup(): void {
     this.currentUserSignal.set(null);
     this.errorSignal.set(null);
     this.clearTokens();
@@ -94,7 +93,7 @@ export abstract class BaseAuthService implements BaseAuthInterface {
    */
   private extractCredentials(
     emailOrCredentials: SignInRequest | string,
-    password?: string
+    password?: string,
   ): { username: string; password: string } {
     return typeof emailOrCredentials === 'string'
       ? { username: emailOrCredentials, password: password! }
