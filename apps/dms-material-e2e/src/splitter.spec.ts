@@ -4,8 +4,8 @@ import { settle } from './helpers/settle.helper';
 
 test.describe('Splitter', () => {
   test.beforeEach(async ({ page }) => {
-    // Clear splitter state and login
-    await page.goto('/auth/login');
+    // Clear splitter state before the app loads, then open the main view
+    await page.goto('/');
     await page.evaluate(() => localStorage.removeItem('dms-main-splitter'));
     await login(page);
   });

@@ -146,7 +146,7 @@ export class AuthService extends BaseAuthService {
 
   protected async performAuthentication(
     username: string,
-    password: string
+    password: string,
   ): Promise<void> {
     try {
       const signInOutput = await signIn({
@@ -171,12 +171,12 @@ export class AuthService extends BaseAuthService {
         };
         this.sessionManager.startSession(
           userProfile,
-          this.rememberMePreference()
+          this.rememberMePreference(),
         );
         this.warmTokenCache(session);
       } else {
         throw new Error(
-          'Sign-in incomplete. Please check your email for confirmation.'
+          'Sign-in incomplete. Please check your email for confirmation.',
         );
       }
     } catch (error) {
@@ -206,7 +206,7 @@ export class AuthService extends BaseAuthService {
   private cacheTokenWithExpiration(
     cacheKey: string,
     token: string,
-    session: unknown
+    session: unknown,
   ): void {
     const sessionData = session as {
       tokens?: {
@@ -284,7 +284,7 @@ export class AuthService extends BaseAuthService {
             event.type === SessionEventType.SessionExpired ||
             event.type === SessionEventType.TokenRefreshFailed
           );
-        })
+        }),
       )
       .subscribe(
         function handleSessionEvent(this: AuthService, event: SessionEvent) {
@@ -293,7 +293,7 @@ export class AuthService extends BaseAuthService {
           } else if (event.type === SessionEventType.TokenRefreshFailed) {
             void this.signOut();
           }
-        }.bind(this)
+        }.bind(this),
       );
   }
 }

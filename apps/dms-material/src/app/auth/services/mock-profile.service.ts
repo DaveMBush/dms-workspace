@@ -21,7 +21,8 @@ export class MockProfileService extends BaseProfileService {
 
       // Local access only — no sign-in screen exists, so fall back to the
       // default local user when no session is present.
-      const username = this.authService.currentUser()?.username ?? 'dev@dms.local';
+      const username =
+        this.authService.currentUser()?.username ?? 'dev@dms.local';
       const mockProfile = this.buildMockUserProfile(username);
       this.userProfile.set(mockProfile);
     });
@@ -29,7 +30,7 @@ export class MockProfileService extends BaseProfileService {
 
   async changeUserPassword(
     oldPassword: string,
-    newPassword: string
+    newPassword: string,
   ): Promise<void> {
     // eslint-disable-next-line @smarttools/no-anonymous-functions -- Required for async operation wrapper
     return this.executeWithErrorHandling(async () => {
@@ -110,7 +111,7 @@ export class MockProfileService extends BaseProfileService {
   async confirmPasswordReset(
     username: string,
     confirmationCode: string,
-    newPassword: string
+    newPassword: string,
   ): Promise<void> {
     // Simulate network delay
     // eslint-disable-next-line no-restricted-syntax -- Promise required for async simulation
