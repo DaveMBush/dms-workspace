@@ -152,7 +152,7 @@ describe('AuthService', () => {
       // Act & Assert
       await expect(service.signIn(validCredentials)).rejects.toThrow();
       expect(service.error()).toBe(
-        'Please check your email and confirm your account before signing in.',
+        'Please check your email and confirm your account before continuing.',
       );
     });
 
@@ -167,7 +167,7 @@ describe('AuthService', () => {
       // Act & Assert
       await expect(service.signIn(validCredentials)).rejects.toThrow();
       expect(service.error()).toBe(
-        'Too many login attempts. Please wait a few minutes before trying again.',
+        'Too many attempts. Please wait a few minutes before trying again.',
       );
     });
 

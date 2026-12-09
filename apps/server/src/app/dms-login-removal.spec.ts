@@ -1,5 +1,5 @@
 /**
- * Epic 30 / Story 30.1 — RED-PHASE TDD SCAFFOLD (intentionally deferred).
+ * Epic 30 / Story 30.1 — executable contract for Story 30.2 (login removal).
  * // @atdd
  *
  * These tests are the executable contract for Story 30.2, which must:
@@ -14,11 +14,10 @@
  *          apps/dms-material/src (template text and UI string literals; test files,
  *          comments, and camelCase identifiers like signIn/signOut are excluded).
  *
- * Every red-phase assertion below is marked `it.skip` per Story 30.1 AC #4 so
- * the server Vitest suite stays green BEFORE Story 30.2 exists — red-phase by
- * skip, not by failure (the file carries the // @atdd marker that exempts it
- * from the no-skipped-tests gate). Do NOT weaken or delete any assertion here;
- * only the skip markers move in this epic.
+ * Story 30.2 removed the login surface and unskipped these assertions: they
+ * now run as an always-on, enforced regression contract on every server
+ * Vitest run and must keep passing. Do NOT weaken, skip, or delete any
+ * assertion here.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
