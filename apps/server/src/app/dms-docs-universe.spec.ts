@@ -73,7 +73,10 @@ describe('universe.md docs coverage (Story 31.1 red-phase)', () => {
       'insufficient-history',
     ];
     for (const state of iconStates) {
-      expect(page, `expected universe.md to document the "${state}" icon state`).toContain(state);
+      expect(
+        page,
+        `expected universe.md to document the "${state}" icon state`,
+      ).toContain(state);
     }
   });
 
@@ -89,8 +92,12 @@ describe('universe.md docs coverage (Story 31.1 red-phase)', () => {
 
   it('notes import is a bootstrap / not for day-to-day updates and requires matching account names', () => {
     const page = readUniverseDoc().toLowerCase();
-    expect(page).toMatch(/bootstrap|get started|get you started|getting started/);
-    expect(page).toMatch(/not[^.\n]*day-to-day|day-to-day[^.\n]*(reli|depend|count)/);
+    expect(page).toMatch(
+      /bootstrap|get started|get you started|getting started/,
+    );
+    expect(page).toMatch(
+      /not[^.\n]*day-to-day|day-to-day[^.\n]*(reli|depend|count)/,
+    );
     expect(page).toMatch(/account name/);
   });
 
