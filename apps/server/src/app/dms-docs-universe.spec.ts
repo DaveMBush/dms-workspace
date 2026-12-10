@@ -46,7 +46,7 @@ function readUniverseDoc(): string {
 }
 
 describe('universe.md docs coverage (Story 31.1 red-phase)', () => {
-  it.skip('mentions the Vol and SVol columns with an explanation of each', () => {
+  it('mentions the Vol and SVol columns with an explanation of each', () => {
     const page = readUniverseDoc();
     // Lock in presence of both column names plus an explanatory context for
     // each — keyword matches, not exact wording.
@@ -56,7 +56,7 @@ describe('universe.md docs coverage (Story 31.1 red-phase)', () => {
     expect(page.toLowerCase()).toMatch(/short-term|short term/);
   });
 
-  it.skip('documents the eight per-row Vol/SVol volatility icon states', () => {
+  it('documents the eight per-row Vol/SVol volatility icon states', () => {
     const page = readUniverseDoc().toLowerCase();
     // The eight states rendered inline via the @switch/@if chain on
     // row.volatilityLong / row.volatilityShort in
@@ -77,7 +77,7 @@ describe('universe.md docs coverage (Story 31.1 red-phase)', () => {
     }
   });
 
-  it.skip("states the Fidelity CSV comes from Fidelity's Trader+ desktop application, not the web version", () => {
+  it("states the Fidelity CSV comes from Fidelity's Trader+ desktop application, not the web version", () => {
     const page = readUniverseDoc();
     expect(page).toMatch(/trader\+/i);
     // Negation of the web version, robust to wording ("not the web version",
@@ -87,14 +87,14 @@ describe('universe.md docs coverage (Story 31.1 red-phase)', () => {
     );
   });
 
-  it.skip('notes import is a bootstrap / not for day-to-day updates and requires matching account names', () => {
+  it('notes import is a bootstrap / not for day-to-day updates and requires matching account names', () => {
     const page = readUniverseDoc().toLowerCase();
     expect(page).toMatch(/bootstrap|get started|get you started|getting started/);
     expect(page).toMatch(/not[^.\n]*day-to-day|day-to-day[^.\n]*(reli|depend|count)/);
     expect(page).toMatch(/account name/);
   });
 
-  it.skip('documents sorting of the universe list in addition to filtering', () => {
+  it('documents sorting of the universe list in addition to filtering', () => {
     const page = readUniverseDoc().toLowerCase();
     // Filtering is already documented; sorting must be covered too.
     expect(page).toMatch(/filter/);

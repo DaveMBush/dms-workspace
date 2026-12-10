@@ -19,7 +19,28 @@ Open it from the **GLOBAL** section in the left navigation → **Universe**.
 | Last Price                        | Most recent market price.                                                |
 | Ex-Date                           | Next/most recent ex-dividend date.                                       |
 | Mst Rcnt Sll Dt / Mst Rcnt Sell $ | Date and price of the most recent sale (from imported transactions).     |
+| Vol                               | Volatility of the symbol (tooltip: "Volatility"). See [Vol and SVol](#vol-and-svol). |
+| SVol                              | Short-term volatility of the symbol (tooltip: "Short-Term Volatility").  |
 | Position                          | Your current position size for this symbol.                              |
+
+## Vol and SVol
+
+The **Vol** column shows the volatility of the symbol — how much its price has been moving over the longer history window. The **SVol** column shows the **short-term** volatility — the same idea, measured over the recent window, so you can spot price moves that have only just started. Both columns render a per-row icon rather than a number; hover any icon for its tooltip label.
+
+### Vol/SVol icon states
+
+Each Vol or SVol cell shows one of eight states. The **Vol** column uses these tooltip labels, and the **SVol** column uses the same words suffixed "(Short-Term)":
+
+| State                 | Vol tooltip            | SVol tooltip                       | What it signals                                                        |
+| --------------------- | ---------------------- | ---------------------------------- | ---------------------------------------------------------------------- |
+| steady                | Steady                 | Steady (Short-Term)                | Price movement is steady — neither calming down nor heating up.        |
+| increasing            | Increasing             | Increasing (Short-Term)            | Volatility is trending upward.                                         |
+| decreasing            | Decreasing             | Decreasing (Short-Term)            | Volatility is trending downward.                                       |
+| flat                  | Flat                   | Flat (Short-Term)                  | Price is flat — very little movement.                                  |
+| volatile              | Volatile               | Volatile (Short-Term)              | Price is volatile — large, erratic swings.                             |
+| up-then-down          | Up then Down           | Up then Down (Short-Term)          | Price rose, then fell — a reversal from the highs.                     |
+| down-then-up          | Down then Up           | Down then Up (Short-Term)          | Price fell, then recovered — a reversal from the lows.                 |
+| insufficient-history  | Insufficient history   | Insufficient history (Short-Term)  | Not enough price history yet to compute volatility.                    |
 
 ## Toolbar actions
 
@@ -39,6 +60,13 @@ The toolbar above the table has four icon buttons:
 
 ## How to: Import Fidelity transactions
 
+**Where the CSV comes from:** export the transactions CSV from Fidelity's **Trader+ desktop application** — not the web version, because the export formats are not the same.
+
+**Two caveats before you import:**
+
+- **This is a bootstrap, a way to get started.** Use it to load your existing history once; do not rely on it for day-to-day updates — keep your universe fresh with Update Universe and Update Fields instead.
+- **Account names must match.** The account names in DMS must match the account names in the CSV, or the imported data won't show up in the account panels.
+
 1. Export a transactions CSV from Fidelity (your brokerage's standard export format).
 2. In DMS, click the **Import Fidelity CSV** toolbar button.
 3. In the dialog, click **Select CSV File** and choose your exported file — its name appears once selected.
@@ -47,6 +75,10 @@ The toolbar above the table has four icon buttons:
 ## How to: Filter the list
 
 Use the filter row under the column headers to narrow the table — by symbol text, risk group, expired status, account, and minimum yield. Your filters are remembered between visits.
+
+## How to: Sort the list
+
+Click any column header to sort the universe list by that column — click once for ascending order, again for descending. Sorting works alongside filtering: filter to the rows you care about, then sort to order them.
 
 ## Tips & Best Practices
 
