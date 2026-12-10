@@ -88,9 +88,9 @@ describe('dms-docs Universe page coverage (Story 31.1 red-phase)', () => {
     expect(mentions(content, 'desktop')).toBe(true);
     // Must explicitly rule out the web version ("not the web version" or
     // equivalent wording such as "not Fidelity.com").
-    expect(
-      mentions(content, 'not[^.\\n]{0,80}web|web[^.\\n]{0,80}not'),
-    ).toBe(true);
+    expect(mentions(content, 'not[^.\\n]{0,80}web|web[^.\\n]{0,80}not')).toBe(
+      true,
+    );
   });
 
   it.skip('notes import is a bootstrap, not for day-to-day updates, and account names must match', () => {
