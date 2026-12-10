@@ -191,4 +191,4 @@ fi
 
 pnpm exec nx "${affected_args[@]}" -t lint build
 pnpm exec nx "${affected_args[@]}" -t test --coverage
-pnpm exec nx "${affected_e2e_args[@]}" -t e2e
+pnpm exec nx "${affected_e2e_args[@]}" -t e2e:chromium
