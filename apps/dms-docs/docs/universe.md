@@ -62,10 +62,11 @@ The toolbar above the table has four icon buttons:
 
 **Where the CSV comes from:** export the transactions CSV from Fidelity's **Trader+ desktop application** — not the web version, because the export formats are not the same.
 
-**Two caveats before you import:**
+**Three caveats before you import:**
 
 - **This is a bootstrap, a way to get started.** Use it to load your existing history once; do not rely on it for day-to-day updates — keep your universe fresh with Update Universe and Update Fields instead.
 - **Account names must match.** The account names in DMS must match the account names in the CSV, or the imported data won't show up in the account panels.
+- **Missing names get added.** If an account name from the CSV does not exist in DMS yet, the import will add it for you during the import — so you don't need to pre-create accounts before importing.
 
 1. Export a transactions CSV from Fidelity (your brokerage's standard export format).
 2. In DMS, click the **Import Fidelity CSV** toolbar button.
