@@ -1,5 +1,4 @@
 import { PrismaClient } from '@prisma/client';
-
 import { DatabaseMetrics } from './database-metrics.interface';
 import { QueryPerformanceData } from './query-performance-data.interface';
 import { SlowQuery } from './slow-query.interface';
@@ -35,7 +34,12 @@ class DatabasePerformanceService {
 
       return { connectionTime, connectionCount };
     } catch (error) {
-      throw new Error(`Database connection profiling failed: ${String(error)}`);
+      throw new Error(
+        `Database connection profiling failed: ${String(error)}`,
+        {
+          cause: error,
+        },
+      );
     }
   }
 
@@ -45,7 +49,7 @@ class DatabasePerformanceService {
   async measureQueryPerformance<T>(
     queryFn: () => Promise<T>,
     queryName: string,
-    params?: unknown[]
+    params?: unknown[],
   ): Promise<{ result: T; metrics: QueryPerformanceData }> {
     const startTime = performance.now();
 
@@ -115,7 +119,7 @@ class DatabasePerformanceService {
 
     const { metrics: userLookupMetrics } = await this.measureQueryPerformance(
       userLookupQuery,
-      'auth:user_lookup'
+      'auth:user_lookup',
     );
 
     async function sessionDataQuery(): Promise<unknown> {
@@ -132,7 +136,7 @@ class DatabasePerformanceService {
 
     const { metrics: sessionDataMetrics } = await this.measureQueryPerformance(
       sessionDataQuery,
-      'auth:session_data'
+      'auth:session_data',
     );
 
     const endTime = performance.now();
@@ -228,7 +232,7 @@ class DatabasePerformanceService {
    */
   async benchmarkPerformanceImprovement(
     client: PrismaClient,
-    iterations = 10
+    iterations = 10,
   ): Promise<{
     baseline: DatabaseMetrics;
     optimized: DatabaseMetrics;
@@ -286,7 +290,7 @@ class DatabasePerformanceService {
    * Get PostgreSQL connection count helper method
    */
   private async getPostgresConnectionCount(
-    client: PrismaClient
+    client: PrismaClient,
   ): Promise<number> {
     try {
       const result = await client.$queryRaw<[{ count: bigint }]>`
@@ -303,7 +307,7 @@ class DatabasePerformanceService {
    * Calculate optimized metrics from baseline
    */
   private calculateOptimizedMetrics(
-    baseline: DatabaseMetrics
+    baseline: DatabaseMetrics,
   ): DatabaseMetrics {
     // Helper function for filtering slow queries
     const threshold = this.slowQueryThreshold;

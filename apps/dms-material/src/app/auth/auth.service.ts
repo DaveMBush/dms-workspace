@@ -181,7 +181,7 @@ export class AuthService extends BaseAuthService {
       }
     } catch (error) {
       const errorMessage = getAuthErrorMessage(error as AuthError);
-      throw new Error(errorMessage);
+      throw new Error(errorMessage, { cause: error });
     }
   }
 

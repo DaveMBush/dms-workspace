@@ -1,5 +1,4 @@
 import type { PrismaClient } from '@prisma/client';
-
 import { logger } from '../../utils/structured-logger';
 import type {
   ClientWithEvents,
@@ -9,7 +8,7 @@ import type {
 
 export function setupDatabaseEventListeners(
   client: PrismaClient,
-  isDevelopment: boolean = false
+  isDevelopment: boolean = false,
 ): void {
   try {
     // Cast to ClientWithEvents to enable event listeners
@@ -22,7 +21,7 @@ export function setupDatabaseEventListeners(
         logger.warn(
           `Slow query detected (${duration}ms): ${e.query.substring(0, 100)}${
             e.query.length > 100 ? '...' : ''
-          }`
+          }`,
         );
       }
     });
@@ -47,7 +46,8 @@ export function setupDatabaseEventListeners(
       throw new Error(
         `Could not set up database monitoring: ${
           error instanceof Error ? error.message : String(error)
-        }`
+        }`,
+        { cause: error },
       );
     }
   }

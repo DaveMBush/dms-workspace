@@ -124,9 +124,9 @@ export async function seedLastPriceE2eData(): Promise<LastPriceSeederResult> {
   const symbols = [symbolA, symbolB];
   const accountName = `E2E-LP-Acct-${uniqueId}`;
 
-  let accountId = '';
-  let tradeIdA = '';
-  let tradeIdB = '';
+  let accountId: string;
+  let tradeIdA: string;
+  let tradeIdB: string;
 
   try {
     const riskGroups = await createRiskGroups(prisma);

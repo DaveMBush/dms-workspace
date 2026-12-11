@@ -42,7 +42,7 @@ export async function seedScrollOpenPositionsData(
   const uniqueId = generateUniqueId();
   const accountName = `E2E-OP-Scroll-${uniqueId}`;
   let accountId = '';
-  let linkedSymbols: string[] = [];
+  let linkedSymbols: string[];
   let isNewAccount = true;
 
   try {

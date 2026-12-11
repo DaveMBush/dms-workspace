@@ -107,10 +107,14 @@ const importOrderFixturePath =
 async function lintFile(filePath: string): Promise<string> {
   const eslintBin = join(repoRoot, 'node_modules', '.bin', 'eslint');
   try {
-    const { stdout } = await execFileAsync(eslintBin, [filePath], {
-      cwd: repoRoot,
-      maxBuffer: 10 * 1024 * 1024,
-    });
+    const { stdout } = await execFileAsync(
+      eslintBin,
+      ['--config', join(repoRoot, 'eslint.config.mjs'), filePath],
+      {
+        cwd: repoRoot,
+        maxBuffer: 10 * 1024 * 1024,
+      },
+    );
     return stdout;
   } catch (error) {
     // ESLint exits non-zero on lint errors; that is expected here.

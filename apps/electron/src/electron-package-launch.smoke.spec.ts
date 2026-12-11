@@ -331,7 +331,7 @@ describe('Packaged Electron launch — Linux AppImage', () => {
       return;
     }
 
-    let entries: string[] = [];
+    let entries: string[];
     try {
       entries = fs.readdirSync(distDir).filter(function isAppImage(
         e: string,
@@ -560,7 +560,7 @@ describe('Packaged Electron launch — macOS DMG', () => {
       return;
     }
 
-    let entries: string[] = [];
+    let entries: string[];
     try {
       entries = fs.readdirSync(distDir).filter(function isDmg(
         e: string,
@@ -749,7 +749,7 @@ describe('Packaged Electron launch — Windows NSIS', () => {
       return;
     }
 
-    let entries: string[] = [];
+    let entries: string[];
     try {
       entries = fs.readdirSync(distDir).filter(function isExe(
         e: string,

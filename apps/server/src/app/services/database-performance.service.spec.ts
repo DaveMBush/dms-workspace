@@ -442,14 +442,11 @@ describe('DatabasePerformanceService', () => {
         'test-clear',
       );
 
-      let slowQueries = databasePerformanceService.getRecentSlowQueries();
-      let stats = databasePerformanceService.getQueryStatistics();
-
       // Clear metrics
       databasePerformanceService.clearMetrics();
 
-      slowQueries = databasePerformanceService.getRecentSlowQueries();
-      stats = databasePerformanceService.getQueryStatistics();
+      const slowQueries = databasePerformanceService.getRecentSlowQueries();
+      const stats = databasePerformanceService.getQueryStatistics();
 
       expect(slowQueries).toHaveLength(0);
       expect(stats).toHaveLength(0);
