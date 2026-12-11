@@ -22,6 +22,7 @@
  * from the no-skipped-tests gate). Do NOT weaken or delete any assertion here;
  * only the skip markers move in this epic.
  */
+/* eslint-disable sonarjs/no-skipped-tests, vitest/no-disabled-tests -- Red-phase TDD scaffold: Story 32.1 AC #3 mandates `it.skip` so the server Vitest suite stays green BEFORE Story 32.2 exists; this file-level marker is the repo's documented deferred-skip convention honored by scripts/check-no-skipped-tests.sh and apps/dms-material/src/no-skipped-tests.spec.ts. Do NOT remove the skips — only Story 32.2 unskips them. */
 import { readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { describe, expect, it } from 'vitest';
