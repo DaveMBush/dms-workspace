@@ -151,7 +151,7 @@ export async function seedStoredVolatilityUpdateData(): Promise<StoredVolatility
   const symbol = `E2ESVUP${uniqueId}`;
   const accountName = `E2E-SV-UP-${uniqueId}`;
   let universeId = '';
-  let accountId = '';
+  let accountId: string;
 
   try {
     const riskGroupId = await getOrCreateRiskGroupId(prisma);

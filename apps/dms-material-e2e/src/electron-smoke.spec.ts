@@ -113,6 +113,7 @@ test.describe('Packaged Electron Smoke Test', () => {
           `  stdout: ${e.stdout ?? '(none)'}`,
           `  stderr: ${e.stderr ?? '(none)'}`,
         ].join('\n'),
+        { cause: err },
       );
     }
   });

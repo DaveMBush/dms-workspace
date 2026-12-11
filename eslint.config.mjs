@@ -1,4 +1,5 @@
 import angularEslintEslintPlugin from '@angular-eslint/eslint-plugin';
+import { fixupPluginRules } from '@eslint/compat';
 import ngrxESlintPlugin from '@ngrx/eslint-plugin';
 import nxEslintPlugin from '@nx/eslint-plugin';
 import smarttoolsEslintPlugin from '@smarttools/eslint-plugin';
@@ -8,7 +9,7 @@ import typescriptEslintParser from '@typescript-eslint/parser';
 import vitest from '@vitest/eslint-plugin';
 import angular from 'angular-eslint';
 import eslintPluginEslintComments from 'eslint-plugin-eslint-comments';
-import eslintPluginImport from 'eslint-plugin-import';
+import eslintPluginImport from 'eslint-plugin-import-x';
 import jsdoc from 'eslint-plugin-jsdoc';
 import eslintPluginMaxParamsNoConstructor from 'eslint-plugin-max-params-no-constructor';
 import playwright from 'eslint-plugin-playwright';
@@ -54,13 +55,15 @@ const eslintConfig = async () => {
         //functional,
         '@angular-eslint/eslint-plugin': angularEslintEslintPlugin,
         '@angular-eslint': angularEslintEslintPlugin, // alias for rule references
-        'eslint-comments': eslintPluginEslintComments,
+        'eslint-comments': fixupPluginRules(eslintPluginEslintComments),
         unicorn,
         '@smarttools/rxjs': smarttoolsEslintPluginRxjs,
         '@smarttools': smarttoolsEslintPlugin,
         'unused-imports': eslintPluginUnusedImports,
         '@ngrx': ngrxESlintPlugin,
-        'max-params-no-constructor': eslintPluginMaxParamsNoConstructor,
+        'max-params-no-constructor': fixupPluginRules(
+          eslintPluginMaxParamsNoConstructor,
+        ),
         '@stylistic': stylisticEslintPlugin,
         playwright,
         //deprecation,

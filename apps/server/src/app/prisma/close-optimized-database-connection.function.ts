@@ -9,7 +9,8 @@ export async function closeOptimizedDatabaseConnection(): Promise<void> {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     throw new Error(
-      `Error closing optimized database connection: ${errorMessage}`
+      `Error closing optimized database connection: ${errorMessage}`,
+      { cause: error },
     );
   }
 }

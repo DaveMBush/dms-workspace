@@ -518,15 +518,13 @@ test.describe('Base Table Layout Regression — AC2: scroll viewport fills paren
         // Check first header cell vs first body cell alignment.
         const hCell = headerRow.querySelector<HTMLElement>('.dms-header-cell');
         const bCell = bodyRow.querySelector<HTMLElement>('.dms-body-cell');
-        let alignDiff = 0;
-        if (hCell && bCell) {
-          alignDiff = Math.abs(
+        const alignDiff =
+          hCell && bCell
+            ? Math.abs(
             hCell.getBoundingClientRect().left -
               bCell.getBoundingClientRect().left,
-          );
-        } else {
-          alignDiff = 9999;
-        }
+              )
+            : 9999;
 
         return {
           ok: vpDiff <= 2 && alignDiff <= 1,

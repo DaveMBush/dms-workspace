@@ -47,7 +47,8 @@ export function setupDatabaseEventListeners(
       throw new Error(
         `Could not set up database monitoring: ${
           error instanceof Error ? error.message : String(error)
-        }`
+        }`,
+        { cause: error },
       );
     }
   }

@@ -127,7 +127,8 @@ export async function connectWithRetry(
         throw new Error(
           `Failed to connect to database after ${maxRetries} attempts: ${String(
             error
-          )}`
+          )}`,
+          { cause: error },
         );
       }
 

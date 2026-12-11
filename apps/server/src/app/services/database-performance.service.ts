@@ -35,7 +35,9 @@ class DatabasePerformanceService {
 
       return { connectionTime, connectionCount };
     } catch (error) {
-      throw new Error(`Database connection profiling failed: ${String(error)}`);
+      throw new Error(`Database connection profiling failed: ${String(error)}`, {
+        cause: error,
+      });
     }
   }
 

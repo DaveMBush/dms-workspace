@@ -1480,9 +1480,6 @@ describe('SummaryViewComponent - Service Integration', () => {
       flushPendingRequests(httpMock);
 
       // Track request counts before month change
-      let summaryCount = 0;
-      let graphCount = 0;
-
       // Act: Change month
       component.selectedMonth.setValue('2025-02');
 
@@ -1490,8 +1487,8 @@ describe('SummaryViewComponent - Service Integration', () => {
       const monthSummaryReqs = httpMock.match(matchSummary('123'));
       const monthGraphReqs = httpMock.match(matchGraph('123', '2025-02'));
 
-      summaryCount = monthSummaryReqs.length;
-      graphCount = monthGraphReqs.length;
+      const summaryCount = monthSummaryReqs.length;
+      const graphCount = monthGraphReqs.length;
 
       expect(summaryCount).toBe(1);
       expect(graphCount).toBe(1);

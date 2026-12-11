@@ -129,10 +129,10 @@ function buildCleanup(
 
 export async function seedAddSymbolModalsE2eData(): Promise<SeederResult> {
   const prisma = await initializePrismaClient();
-  let accountId = '';
+  let accountId: string;
   let universeInSymbol = '';
-  let universeOutSymbol = '';
-  let riskGroupId = '';
+  let universeOutSymbol: string;
+  let riskGroupId: string;
   try {
     const riskGroups = await createRiskGroups(prisma);
     riskGroupId = riskGroups.equitiesRiskGroup.id;
