@@ -1,6 +1,5 @@
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
 import { PrismaClient } from '@prisma/client';
-
 import { buildDatabaseUrl } from './build-database-url.function';
 import { createBasePrismaConfig } from './create-base-prisma-config.function';
 import { createConnectionPoolConfig } from './create-connection-pool-config.function';
@@ -16,7 +15,7 @@ const createPrismaClient = (): PrismaClient => {
   const databaseUrl = buildDatabaseUrl(
     provider,
     process.env.DATABASE_URL,
-    poolConfig
+    poolConfig,
   );
 
   // Create adapter for SQLite
@@ -46,7 +45,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 // Connection health check function with specific client (for testing)
 export async function checkDatabaseHealthWithClient(
-  client: PrismaClient
+  client: PrismaClient,
 ): Promise<{
   healthy: boolean;
   error?: string;
@@ -70,7 +69,7 @@ export async function checkDatabaseHealthWithClient(
       } catch (error) {
         // If PostgreSQL-specific query fails, fall back to basic connectivity
         console.warn(
-          'Failed to get PostgreSQL connection count, using fallback'
+          'Failed to get PostgreSQL connection count, using fallback',
         );
       }
     }
@@ -111,7 +110,7 @@ export async function closeDatabaseConnection(): Promise<void> {
 // Connection retry logic with exponential backoff
 export async function connectWithRetry(
   maxRetries: number = 5,
-  baseDelay: number = 1000
+  baseDelay: number = 1000,
 ): Promise<void> {
   let retries = 0;
 
@@ -126,7 +125,7 @@ export async function connectWithRetry(
       if (retries >= maxRetries) {
         throw new Error(
           `Failed to connect to database after ${maxRetries} attempts: ${String(
-            error
+            error,
           )}`,
           { cause: error },
         );
@@ -134,7 +133,7 @@ export async function connectWithRetry(
 
       const delay = baseDelay * Math.pow(2, retries - 1);
       console.warn(
-        `Database connection attempt ${retries} failed, retrying in ${delay}ms...`
+        `Database connection attempt ${retries} failed, retrying in ${delay}ms...`,
       );
 
       await new Promise((resolve) => setTimeout(resolve, delay));

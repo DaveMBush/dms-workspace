@@ -521,8 +521,8 @@ test.describe('Base Table Layout Regression — AC2: scroll viewport fills paren
         const alignDiff =
           hCell && bCell
             ? Math.abs(
-            hCell.getBoundingClientRect().left -
-              bCell.getBoundingClientRect().left,
+                hCell.getBoundingClientRect().left -
+                  bCell.getBoundingClientRect().left,
               )
             : 9999;
 

@@ -1,17 +1,16 @@
 /* eslint-disable @typescript-eslint/dot-notation -- bracket notation needed for private members */
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpRequest, provideHttpClient } from '@angular/common/http';
 import {
-  provideHttpClientTesting,
   HttpTestingController,
+  provideHttpClientTesting,
 } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-
-import { SummaryViewComponent } from './summary-view';
-import { currentAccountSignalStore } from '../../../store/current-account/current-account.signal-store';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GraphPoint } from '../../../global/services/graph-point.interface';
 import type { Summary } from '../../../global/services/summary.interface';
+import { currentAccountSignalStore } from '../../../store/current-account/current-account.signal-store';
+import { SummaryViewComponent } from './summary-view';
 
 // Mock selectTopEntities to avoid SmartNgRX initialization
 vi.mock('../../../store/top/selectors/select-top-entities.function', () => ({
@@ -23,7 +22,7 @@ vi.mock(
   '../../../store/accounts/selectors/select-accounts-entity.function',
   () => ({
     selectAccountsEntity: vi.fn().mockReturnValue([]),
-  })
+  }),
 );
 
 // Mock selectAccounts to avoid SmartNgRX initialization
@@ -67,7 +66,7 @@ function createBootstrapMonths(): Array<{ month: string; label: string }> {
   const currentDate = new Date(currentYear, currentMonthIndex, 1);
   const previousDate = new Date(currentYear, currentMonthIndex - 1, 1);
   const previousMonth = `${previousDate.getFullYear()}-${String(
-    previousDate.getMonth() + 1
+    previousDate.getMonth() + 1,
   ).padStart(2, '0')}`;
 
   return [
@@ -142,7 +141,7 @@ function matchSummary(accountId: string): (r: HttpRequest<unknown>) => boolean {
  */
 function matchGraph(
   accountId: string,
-  month: string
+  month: string,
 ): (r: HttpRequest<unknown>) => boolean {
   return function isGraphRequest(r: HttpRequest<unknown>): boolean {
     return (
@@ -160,7 +159,7 @@ function matchGraph(
  */
 function matchGraphByYear(
   accountId: string,
-  year: number
+  year: number,
 ): (r: HttpRequest<unknown>) => boolean {
   return function isGraphRequestForYear(r: HttpRequest<unknown>): boolean {
     return (
@@ -195,10 +194,10 @@ describe('SummaryViewComponent - Service Integration', () => {
 
   function resolveInitialBootstrap(
     accountId: string,
-    options: InitAccountOptions = {}
+    options: InitAccountOptions = {},
   ): void {
     const monthsReq = httpMock.expectOne(
-      `/api/summary/months?account_id=${accountId}`
+      `/api/summary/months?account_id=${accountId}`,
     );
     monthsReq.flush(options.bootstrapMonths ?? createBootstrapMonths());
     fixture.detectChanges();
@@ -210,7 +209,7 @@ describe('SummaryViewComponent - Service Integration', () => {
 
   function initAccount(
     accountId: string,
-    options: InitAccountOptions = {}
+    options: InitAccountOptions = {},
   ): void {
     emitAccountSelection(accountId);
 
@@ -356,7 +355,7 @@ describe('SummaryViewComponent - Service Integration', () => {
 
       const summaryReq = httpMock.expectOne(matchSummary('123'));
       const graphReq = httpMock.expectOne(
-        matchGraph('123', testCurrentMonth())
+        matchGraph('123', testCurrentMonth()),
       );
 
       summaryReq.flush(createMockSummary());
@@ -661,7 +660,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       };
 
       const result = (tooltipCallback as (...args: unknown[]) => string)(
-        tooltipItem
+        tooltipItem,
       );
       expect(result).toContain('$50,000');
       expect(result).toContain('50%');
@@ -680,7 +679,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       };
 
       const result = (tooltipCallback as (...args: unknown[]) => string)(
-        tooltipItem
+        tooltipItem,
       );
       expect(result).toContain('$50,000');
     });
@@ -698,7 +697,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       };
 
       const result = (tooltipCallback as (...args: unknown[]) => string)(
-        tooltipItem
+        tooltipItem,
       );
       expect(result).toContain('Equities');
       expect(result).toContain('0%');
@@ -768,7 +767,7 @@ describe('SummaryViewComponent - Service Integration', () => {
     it('should default selectedMonth to the current month', function defaultMonth() {
       const now = new Date();
       const expectedMonth = `${String(now.getFullYear())}-${String(
-        now.getMonth() + 1
+        now.getMonth() + 1,
       ).padStart(2, '0')}`;
       expect(component.selectedMonth.value).toBe(expectedMonth);
     });
@@ -803,7 +802,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       component.selectedYear.setValue(2024);
 
       const monthsReq = httpMock.expectOne(
-        '/api/summary/months?account_id=123&year=2024'
+        '/api/summary/months?account_id=123&year=2024',
       );
       expect(monthsReq.request.method).toBe('GET');
       monthsReq.flush([
@@ -871,7 +870,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       component.selectedYear.setValue(2024);
 
       const monthsReq = httpMock.expectOne(
-        '/api/summary/months?account_id=123&year=2024'
+        '/api/summary/months?account_id=123&year=2024',
       );
       monthsReq.flush([
         { month: '2024-06', label: 'June 2024' },
@@ -896,7 +895,7 @@ describe('SummaryViewComponent - Service Integration', () => {
 
       // Year change should trigger months fetch and graph re-fetch
       const monthsReq = httpMock.expectOne(
-        '/api/summary/months?account_id=123&year=2024'
+        '/api/summary/months?account_id=123&year=2024',
       );
       monthsReq.flush(createMockMonths());
 
@@ -967,7 +966,7 @@ describe('SummaryViewComponent - Service Integration', () => {
           deposits: 100000,
           capitalGains: 5000,
           dividends: 2500,
-        })
+        }),
       );
 
       // (12 * (5000 + 2500)) / 100000 = 0.9
@@ -983,7 +982,7 @@ describe('SummaryViewComponent - Service Integration', () => {
           deposits: 0,
           capitalGains: 5000,
           dividends: 2500,
-        })
+        }),
       );
 
       expect(component.percentIncrease$()).toBe(0);
@@ -1003,7 +1002,7 @@ describe('SummaryViewComponent - Service Integration', () => {
           deposits: 200000,
           capitalGains: 10000,
           dividends: 5000,
-        })
+        }),
       );
 
       expect(component.basis$()).toBe(200000);
@@ -1022,7 +1021,7 @@ describe('SummaryViewComponent - Service Integration', () => {
           equities: 0,
           income: 0,
           tax_free_income: 0,
-        })
+        }),
       );
 
       expect(component.hasAllocationData$()).toBe(false);
@@ -1046,7 +1045,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       req.flush(createMockGraphData());
 
       expect(component.performanceData).toEqual(
-        component.performanceChartData()
+        component.performanceChartData(),
       );
     });
   });
@@ -1071,7 +1070,7 @@ describe('SummaryViewComponent - Service Integration', () => {
           equities: 0,
           income: 0,
           tax_free_income: 0,
-        })
+        }),
       );
 
       expect(component.basis$()).toBe(0);
@@ -1160,7 +1159,7 @@ describe('SummaryViewComponent - Service Integration', () => {
 
       // No new graph request should be made
       const pending = httpMock.match(function matchGraphRequest(
-        r: import('@angular/common/http').HttpRequest<unknown>
+        r: import('@angular/common/http').HttpRequest<unknown>,
       ): boolean {
         return r.url.includes('/api/summary/graph');
       });
@@ -1176,7 +1175,7 @@ describe('SummaryViewComponent - Service Integration', () => {
 
       // No new months request should be made
       const pending = httpMock.match(function matchMonths(
-        r: import('@angular/common/http').HttpRequest<unknown>
+        r: import('@angular/common/http').HttpRequest<unknown>,
       ): boolean {
         return r.url.includes('/api/summary/months');
       });
@@ -1212,7 +1211,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       component.selectedMonth.setValue('2025-06');
 
       const pendingGraph = httpMock.match(function matchGraphAfterDestroy(
-        r: import('@angular/common/http').HttpRequest<unknown>
+        r: import('@angular/common/http').HttpRequest<unknown>,
       ): boolean {
         return r.url.includes('/api/summary/graph');
       });
@@ -1228,7 +1227,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       component.selectedYear.setValue(2024);
 
       const pendingMonths = httpMock.match(function matchMonthsAfterDestroy(
-        r: import('@angular/common/http').HttpRequest<unknown>
+        r: import('@angular/common/http').HttpRequest<unknown>,
       ): boolean {
         return r.url.includes('/api/summary/months');
       });
@@ -1242,12 +1241,12 @@ describe('SummaryViewComponent - Service Integration', () => {
       const monthSub = component.selectedMonth.valueChanges.subscribe(
         function onMonthChange(): void {
           monthChanged = true;
-        }
+        },
       );
       const yearSub = component.selectedYear.valueChanges.subscribe(
         function onYearChange(): void {
           yearChanged = true;
-        }
+        },
       );
       initAccount('123');
 
@@ -1280,7 +1279,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       component.selectedYear.setValue(2024);
 
       const monthsReq = httpMock.expectOne(
-        '/api/summary/months?account_id=123&year=2024'
+        '/api/summary/months?account_id=123&year=2024',
       );
       monthsReq.flush([
         { month: '2024-01', label: 'January 2024' },
@@ -1306,7 +1305,7 @@ describe('SummaryViewComponent - Service Integration', () => {
 
       // Should have multiple graph requests
       const graphReqs = httpMock.match(function matchGraphReqs(
-        r: import('@angular/common/http').HttpRequest<unknown>
+        r: import('@angular/common/http').HttpRequest<unknown>,
       ): boolean {
         return r.url.includes('/api/summary/graph');
       });
@@ -1327,7 +1326,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       summaryReq.flush(createMockSummary());
 
       const graphReq = httpMock.expectOne(
-        matchGraphByYear('123', new Date().getFullYear())
+        matchGraphByYear('123', new Date().getFullYear()),
       );
       graphReq.flush(createMockGraphData());
 
@@ -1353,7 +1352,7 @@ describe('SummaryViewComponent - Service Integration', () => {
 
       const updatedData = component.performanceChartData();
       expect(updatedData.labels!.length).toBeGreaterThan(
-        initialData.labels!.length
+        initialData.labels!.length,
       );
     });
   });
@@ -1401,7 +1400,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       summaryReq.flush(createMockSummary());
 
       expect(component.performanceChartData().labels!.length).toBeGreaterThan(
-        0
+        0,
       );
     });
 
@@ -1417,7 +1416,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       component.selectedYear.setValue(2024);
 
       const req2 = httpMock.expectOne(
-        '/api/summary/months?account_id=123&year=2024'
+        '/api/summary/months?account_id=123&year=2024',
       );
       req2.flush(createMockMonths());
 
@@ -1467,7 +1466,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       // Assert: After bootstrap completes, no idle summary requests fire
       const idleSummaryReqs = httpMock.match(matchSummary('123'));
       const idleGraphReqs = httpMock.match(
-        matchGraph('123', testCurrentMonth())
+        matchGraph('123', testCurrentMonth()),
       );
 
       expect(idleSummaryReqs).toHaveLength(0);
@@ -1510,7 +1509,7 @@ describe('SummaryViewComponent - Service Integration', () => {
       const monthsReqs = httpMock.match(
         (r: HttpRequest<unknown>) =>
           r.url.includes('/api/summary/months') &&
-          r.params.get('year') === '2024'
+          r.params.get('year') === '2024',
       );
       const yearGraphReqs = httpMock.match(matchGraphByYear('123', 2024));
 
@@ -1533,7 +1532,7 @@ describe('SummaryViewComponent - Service Integration', () => {
 
       // Assert: No new bootstrap requests
       const pending = httpMock.match((r: HttpRequest<unknown>) =>
-        r.url.includes('/api/summary')
+        r.url.includes('/api/summary'),
       );
       expect(pending).toHaveLength(0);
     });
@@ -1550,7 +1549,7 @@ describe('SummaryViewComponent - Service Integration', () => {
 
       // Assert: No new requests (distinctUntilChanged blocks)
       const pending = httpMock.match((r: HttpRequest<unknown>) =>
-        r.url.includes('/api/summary')
+        r.url.includes('/api/summary'),
       );
       expect(pending).toHaveLength(0);
     });
@@ -1567,7 +1566,7 @@ describe('SummaryViewComponent - Service Integration', () => {
 
       // Assert: No new requests (distinctUntilChanged blocks)
       const pending = httpMock.match((r: HttpRequest<unknown>) =>
-        r.url.includes('/api/summary')
+        r.url.includes('/api/summary'),
       );
       expect(pending).toHaveLength(0);
     });
