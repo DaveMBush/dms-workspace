@@ -155,7 +155,7 @@ run_many_for_target() {
     return 0
   fi
 
-  if [[ "$target_name" == "e2e" ]]; then
+  if [[ "$target_name" == "e2e-chromium" ]]; then
     pnpm exec nx run-many -t e2e-chromium --projects="$projects_arg" --parallel=1
     return 0
   fi
