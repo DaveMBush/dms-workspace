@@ -1,5 +1,6 @@
 /**
- * Epic 32 / Story 32.1 — RED-PHASE TDD SCAFFOLD (intentionally deferred).
+ * Epic 32 / Story 32.1 — executable contract for Story 32.2 (Dividend
+ * Deposits definition wording).
  * // @atdd
  *
  * These tests are the executable contract for Story 32.2, which must:
@@ -16,13 +17,11 @@
  *        - the old phrasing "dividends, interest, return of capital, and so
  *          on" is gone.
  *
- * Every red-phase assertion below is marked `it.skip` per Story 32.1 AC #3 so
- * the server Vitest suite stays green BEFORE Story 32.2 exists — red-phase by
- * skip, not by failure (the file carries the // @atdd marker that exempts it
- * from the no-skipped-tests gate). Do NOT weaken or delete any assertion here;
- * only the skip markers move in this epic.
+ * Story 32.2 unskipped these assertions and updated the docs definition: they
+ * now run as an always-on, enforced wording contract on every server Vitest
+ * run and must keep passing. Do NOT weaken, skip, or delete any assertion
+ * here.
  */
-/* eslint-disable sonarjs/no-skipped-tests, vitest/no-disabled-tests -- Red-phase TDD scaffold: Story 32.1 AC #3 mandates `it.skip` so the server Vitest suite stays green BEFORE Story 32.2 exists; this file-level marker is the repo's documented deferred-skip convention honored by scripts/check-no-skipped-tests.sh and apps/dms-material/src/no-skipped-tests.spec.ts. Do NOT remove the skips — only Story 32.2 unskips them. */
 import { readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { describe, expect, it } from 'vitest';
