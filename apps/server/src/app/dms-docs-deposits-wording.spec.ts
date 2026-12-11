@@ -33,21 +33,24 @@ function repoRoot(...segments: string[]): string {
 
 const depositsDocPath = repoRoot('apps/dms-docs/docs/deposits.md');
 
-/** The full new definition sentence Story 32.2 must introduce (em dash U+2014). */
-const NEW_SENTENCE =
-  "Dividend Deposits records the income you've actually received in an account — dividends. Or cash you deposit. It does not track expected or pending deposits. It also does not differentiate between types of dividends.";
+/** The new definition sentence Story 32.2 must introduce (em dash U+2014).
+ *  The doc keeps the leading bold `**Dividend Deposits**`, so the match target
+ *  is the sentence AFTER that bold prefix (the "Dividend Deposits" words are
+ *  not a contiguous plain-text substring because of the `**` markup). */
+const newSentence =
+  "records the income you've actually received in an account — dividends. Or cash you deposit. It does not track expected or pending deposits. It also does not differentiate between types of dividends.";
 
 /** The old phrasing listing interest and return of capital that must disappear in Story 32.2. */
-const OLD_PHRASING = 'dividends, interest, return of capital, and so on';
+const oldPhrasing = 'dividends, interest, return of capital, and so on';
 
 describe('dms-docs Dividend Deposits definition wording (Story 32.1 red-phase)', () => {
   it('deposits.md contains the full new definition sentence', () => {
     const content = readFileSync(depositsDocPath, 'utf-8');
-    expect(content).toContain(NEW_SENTENCE);
+    expect(content).toContain(newSentence);
   });
 
   it('deposits.md no longer contains the old phrasing', () => {
     const content = readFileSync(depositsDocPath, 'utf-8');
-    expect(content).not.toContain(OLD_PHRASING);
+    expect(content).not.toContain(oldPhrasing);
   });
 });

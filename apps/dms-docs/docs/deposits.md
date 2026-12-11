@@ -1,6 +1,6 @@
 # Dividend Deposits
 
-**Dividend Deposits** records the income you've actually received in an account — dividends, interest, return of capital, and so on. Each row is one deposit: a symbol, a date, a dollar amount, and a type. These deposits feed your [account summary](./summary.md) dividend totals, so keeping them current keeps your income picture accurate.
+**Dividend Deposits** records the income you've actually received in an account — dividends. Or cash you deposit. It does not track expected or pending deposits. It also does not differentiate between types of dividends. Each row is one deposit: a symbol, a date, a dollar amount, and a type. These deposits feed your [account summary](./summary.md) dividend totals, so keeping them current keeps your income picture accurate.
 
 Open this tab from an account's panel: select the account in the left list, then click **Dividend Deposits**.
 
