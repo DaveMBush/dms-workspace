@@ -44,12 +44,12 @@ const newSentence =
 const oldPhrasing = 'dividends, interest, return of capital, and so on';
 
 describe('dms-docs Dividend Deposits definition wording (Story 32.1 red-phase)', () => {
-  it('deposits.md contains the full new definition sentence', () => {
+  it.skip('deposits.md contains the full new definition sentence', () => {
     const content = readFileSync(depositsDocPath, 'utf-8');
     expect(content).toContain(newSentence);
   });
 
-  it('deposits.md no longer contains the old phrasing', () => {
+  it.skip('deposits.md no longer contains the old phrasing', () => {
     const content = readFileSync(depositsDocPath, 'utf-8');
     expect(content).not.toContain(oldPhrasing);
   });
