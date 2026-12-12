@@ -133,6 +133,44 @@ describe('EditableCellComponent', () => {
     expect(spy).toHaveBeenCalledWith(123.456);
   });
 
+  describe('aria-label includes visible text (axe label-content-name-mismatch)', () => {
+    it('includes formatted decimal text when testIdFieldName is set', () => {
+      fixture.componentRef.setInput('testIdFieldName', 'distribution');
+      fixture.componentRef.setInput('format', 'decimal');
+      fixture.componentRef.setInput('decimalFormat', '1.4-4');
+      fixture.componentRef.setInput('value', 2.5);
+      fixture.detectChanges();
+      expect(component.ariaLabel$()).toBe('Edit distribution 2.5000');
+    });
+
+    it('includes raw number text when no testIdFieldName', () => {
+      fixture.componentRef.setInput('format', 'number');
+      fixture.componentRef.setInput('value', 12);
+      fixture.detectChanges();
+      expect(component.ariaLabel$()).toBe('Click to edit 12');
+    });
+
+    it('includes currency formatted text when format is currency', () => {
+      fixture.componentRef.setInput('testIdFieldName', 'last price');
+      fixture.componentRef.setInput('format', 'currency');
+      fixture.componentRef.setInput('value', 1234.5);
+      fixture.detectChanges();
+      expect(component.ariaLabel$()).toContain('$1,234.50');
+    });
+
+    it('renders aria-label containing the visible text on the display span', () => {
+      fixture.componentRef.setInput('testIdFieldName', 'distribution');
+      fixture.componentRef.setInput('format', 'decimal');
+      fixture.componentRef.setInput('decimalFormat', '1.4-4');
+      fixture.componentRef.setInput('value', 2.5);
+      fixture.detectChanges();
+      const span = fixture.nativeElement.querySelector('.display-value');
+      const visibleText = span.textContent.trim();
+      const accText = span.getAttribute('aria-label');
+      expect(accText).toContain(visibleText);
+    });
+  });
+
   describe('max validation for distributions_per_year (Story 78.2)', () => {
     it('should accept 52 when max is 52 (weekly frequency)', () => {
       fixture.componentRef.setInput('max', 52);
