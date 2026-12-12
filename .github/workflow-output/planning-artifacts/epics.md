@@ -1441,3 +1441,101 @@ So that users understand exactly what is tracked (received dividends and deposit
 **Given** Story 32.1's red-phase test exists (skipped) and `apps/dms-docs/docs/deposits.md` currently reads "Dividend Deposits records the income you've actually received in an account — dividends, interest, return of capital, and so on."
 **When** the skip marker is removed, it is confirmed red, then that sentence in `apps/dms-docs/docs/deposits.md` is replaced with "Dividend Deposits records the income you've actually received in an account — dividends. Or cash you deposit. It does not track expected or pending deposits. It also does not differentiate between types of dividends." (verbatim)
 **Then** the previously-skipped test passes, `pnpm docs:build` succeeds, and the Dividend Deposits page renders the corrected definition verbatim
+
+## Epic 33: Remove the profile panel
+
+With Login gone, we do not need the Profile panel, the menu option leading to it off the person icon in the header or the person icon. These should all be removed from the application. Once this has been completed, there should no longer be any references to login information such as email, username, or password throughout the application.
+
+**ADs covered:** AD-4 (standalone/OnPush component contract applies to the changed shell), AD-5 (auth/session surface shrunk to the token plumbing that remains)
+**FRs covered:** FR-19 (profile panel and its user-identity references removed for local access)
+
+### Story 33.1: Red-phase unit tests asserting the profile panel and login references are gone
+
+As a developer,
+I want red-phase unit tests asserting that the DMS app no longer has a Profile panel or route, no user-menu/person icon in the header, and no references to login information such as email, username, or password —
+So that Story 33.2 has a defined, executable contract to make pass and the removal is locked against future drift.
+
+**Acceptance Criteria:**
+
+**Given** the app currently ships a Profile panel (`apps/dms-material/src/app/auth/profile/`), a `/profile` route in `apps/dms-material/src/app/app.routes.ts`, a user menu with a person icon (`account_circle`) and a "Profile" item in `apps/dms-material/src/app/shell/shell.html`, and profile services exposing email/username/password —
+**When** new unit tests are written that (a) assert the files under `apps/dms-material/src/app/auth/profile/` no longer exist on disk; (b) read `apps/dms-material/src/app/app.routes.ts` and assert no route path equals `/profile`; (c) read `apps/dms-material/src/app/shell/shell.html` and assert it contains neither an `account_circle` icon nor a `routerLink="/profile"` menu item; (d) grep `apps/dms-material/src/app` for `UserProfile`, `profile.service`, `MockProfileService`, and user-facing "email"/"username"/"password" references and assert none remain
+**Then** every newly written test is marked `.skip()` in code (`it.skip`) so the suite runs green BEFORE Story 33.2 exists — red-phase by skip, not by failure
+
+### Story 33.2: Remove the profile panel, user menu, and login-information references
+
+As a developer,
+I want to remove the Profile panel, the menu option leading to it off the person icon in the header, and the person icon, and to remove references to login information such as email, username, or password throughout the application —
+So that the app no longer exposes any user-account surface now that Login is gone.
+
+**Acceptance Criteria:**
+
+**Given** Story 33.1's red-phase tests exist (skipped) and the app currently has a Profile panel, `/profile` route, user menu with person icon and Profile item, and profile services referencing email/username/password
+**When** the skip markers are removed, they are confirmed red, then: the `apps/dms-material/src/app/auth/profile/` tree is deleted; the `/profile` route is removed from `apps/dms-material/src/app/app.routes.ts`; the user-menu button (`account_circle` icon), its `mat-menu`, and the "Profile" menu item are removed from `apps/dms-material/src/app/shell/shell.html` (with the now-unused `MatMenuModule`, `navigateToProfile`, and dead code cleaned up); profile services/types (`profile.service.ts`, `mock-profile.service.ts`, `base-profile.service.ts`, `profile-actions.service.ts`, `profile.types.ts`, and their specs) are deleted and the `ProfileService`/`MockProfileService` providers removed from `apps/dms-material/src/app/app.config.ts`; and no references to email, username, or password remain under `apps/dms-material/src/app`
+**Then** the previously-skipped tests pass, the header shows only the theme toggle, no `/profile` route exists, and no login-information references remain under `apps/dms-material/src/app`
+
+### Story 33.3: E2E test that the header has no user menu and `/profile` is gone
+
+As a developer,
+I want an e2e test asserting that the header no longer shows a user menu/person icon and that navigating to `/profile` does not render a Profile panel —
+So that a reintroduced profile surface (regressed route or restored menu) is caught in CI rather than discovered by a user.
+
+**Acceptance Criteria:**
+
+**Given** Story 33.2 has landed and the Profile panel is removed
+**When** an e2e test loads the app and asserts: (a) no button with `aria-label="User menu"` exists in the toolbar; (b) no `account_circle` icon appears in the header; (c) navigating to `/profile` does not render a Profile panel (`.profile-title` absent); and the profile-dependent e2e specs (`profile.spec.ts`, `notification.spec.ts`, profile cases in `accessibility.spec.ts`) are removed/updated accordingly
+**Then** all assertions pass on Chromium and Firefox with no `.skip`/`.only` markers, in the existing `dms-material-e2e` Playwright app, and a reintroduced profile surface causes the e2e run to fail
+
+### Story 33.4: Remove profile documentation and update the toolbar/session references
+
+As a developer,
+I want the DMS docs to stop describing the Profile page, the user menu, and profile-based session management —
+So that users of the local-access app are not told to look for surfaces that no longer exist.
+
+**Acceptance Criteria:**
+
+**Given** Story 33.2 has removed the Profile panel and user menu from the app, and the docs still ship `apps/dms-docs/docs/profile-settings.md` plus references in `getting-started.md` and `index.md`
+**When** the docs are updated: `apps/dms-docs/docs/profile-settings.md` is deleted; its link is removed from `apps/dms-docs/vitepress.config.ts` (sidebar) and `apps/dms-docs/docs/index.md`; the "Session Information card" steps and the "user menu with **Profile**" toolbar sentence in `apps/dms-docs/docs/getting-started.md` are rewritten to describe the local-access app with no user menu
+**Then** `pnpm docs:build` succeeds, the built sidebar has no Profile Settings entry, and no docs page instructs the user to open Profile or a user menu
+
+## Epic 34: Accounts display — no clipped account names
+
+In the Accounts panel, we display the list of each of the accounts available. When we hover over an account, the edit and delete icons display. The problem is that the do not display but take up the same space as if they were visible which unnecessarily clips the account name and makes the layout look awkward. I would like to display the full width of the account name without it being clipped by the hidden icons. We can do this by placing the icons over the description area with a transparent background when the icons are not visible and a background the same color as the Accounts panel background when the icons are visible. This will allow the account name to use the full available width while still providing access to the edit and delete actions when needed.
+
+**ADs covered:** AD-4 (standalone/OnPush component contract for the accounts list item)
+**FRs covered:** FR-1 (account list remains usable: full-width names, edit/delete still reachable)
+
+### Story 34.1: Red-phase unit tests asserting the accounts panel action-button layout
+
+As a developer,
+I want red-phase unit tests asserting that the Accounts panel renders the full account name without the hidden edit/delete icons reserving layout space, and that the icons overlay the row with a transparent background until hover —
+So that Story 34.2 has a defined, executable contract to make pass and the layout fix is locked against future drift.
+
+**Acceptance Criteria:**
+
+**Given** the Accounts panel list item (`apps/dms-material/src/app/accounts/account.html`) currently lays out `.account-name` in a flex row with an `.action-buttons` container that is hidden only via `opacity: 0` (so it still reserves width and clips the name)
+**When** new unit tests are written that (a) assert the `.action-buttons` container no longer occupies flex layout space in the resting state (e.g. `position: absolute`/overlay positioning rather than `flex-shrink: 0` in-flow), (b) assert the icons have a transparent background at rest and a background matching the Accounts panel background on hover, and (c) assert the edit/delete buttons remain present, reachable, and keep their `data-testid` hooks (`edit-account-button`, `delete-account-button`)
+**Then** every newly written test is marked `.skip()` in code (`it.skip`) so the suite runs green BEFORE Story 34.2 exists — red-phase by skip, not by failure
+
+### Story 34.2: Overlay the account action icons so the account name uses the full row width
+
+As a developer,
+I want to place the edit and delete icons over the account name area with a transparent background when not visible and a background the same color as the Accounts panel background when visible —
+So that the full width of the account name is displayed without clipping while edit and delete remain accessible on hover.
+
+**Acceptance Criteria:**
+
+**Given** Story 34.1's red-phase tests exist (skipped) and the `.action-buttons` container currently reserves layout space via `opacity: 0`
+**When** the skip markers are removed, they are confirmed red, then `apps/dms-material/src/app/accounts/account.scss` is changed so the action buttons are positioned over the account row (overlay/absolute positioning, out of the name's flow) with a transparent background at rest and, on `.account-item` hover, a background the same color as the Accounts panel background (`var(--dms-surface)`), while `.account-name` gains the full available width (no width stolen by hidden icons)
+**Then** the previously-skipped tests pass, long account names render unclipped at rest, hovering shows the edit/delete icons over the panel-colored background, and both actions still work (inline edit and delete)
+
+### Story 34.3: E2E test that account names are not clipped and hover actions still work
+
+As a developer,
+I want an e2e test asserting that an account name renders at full width in the Accounts panel and that hovering an account reveals working edit/delete icons —
+So that a layout regression (hidden icons reserving space again, or losing the hover actions) is caught in CI.
+
+**Acceptance Criteria:**
+
+**Given** Story 34.2 has landed and the action icons overlay the account row
+**When** an e2e test loads the Accounts panel, asserts (a) a long-named account renders without clipping, (b) the edit/delete buttons are not visible at rest, (c) hovering the account item makes them visible, and (d) clicking edit still opens the inline account editor
+**Then** all assertions pass on Chromium and Firefox with no `.skip`/`.only` markers, in the existing `dms-material-e2e` Playwright app, and a regression where the hidden icons reserve width causes the e2e run to fail
