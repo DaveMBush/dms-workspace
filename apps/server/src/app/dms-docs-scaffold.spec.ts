@@ -7,9 +7,14 @@
  *      current repo state (no apps/dms-docs/ scaffold exists yet); then
  *   2. Create the VitePress docs scaffold until every assertion passes:
  *        - apps/dms-docs/vitepress.config.ts with base '/dms-workspace/' and a
- *          sidebar linking all eleven pages;
- *        - eleven non-empty page files under apps/dms-docs/docs/ (index plus
- *          ten feature pages);
+ *          sidebar linking every page;
+ *        - non-empty page files under apps/dms-docs/docs/ (index plus the
+ *          feature pages);
+ *
+ * Story 33.4 re-scoped this contract from eleven pages to ten: the
+ * Profile Settings page was deleted and its sidebar entry removed when the
+ * profile panel and user menu were removed from the app (Epic 33), so the
+ * page list below no longer includes profile-settings.md. Do NOT re-add it.
  *        - apps/dms-docs/project.json (name 'dms-docs', build target);
  *        - vitepress declared as a root-hoisted devDependency;
  *        - .github/workflows/deploy-docs.yml (push to main, VitePress build,
@@ -36,7 +41,7 @@ const projectJsonPath = repoRoot('apps/dms-docs/project.json');
 const rootPackageJsonPath = repoRoot('package.json');
 const deployWorkflowPath = repoRoot('.github/workflows/deploy-docs.yml');
 
-/** The eleven docs pages: index plus the ten feature pages. */
+/** The ten docs pages: index plus the nine feature pages. */
 const pageFiles = [
   'index.md',
   'getting-started.md',
@@ -47,7 +52,6 @@ const pageFiles = [
   'universe.md',
   'screener.md',
   'summary.md',
-  'profile-settings.md',
   'import.md',
 ] as const;
 
@@ -62,7 +66,7 @@ describe('dms-docs VitePress scaffold (Story 27.1 red-phase)', () => {
     expect(readVitepressConfig()).toContain("'/dms-workspace/'");
   });
 
-  it('all eleven page files exist and are non-empty', () => {
+  it('all page files exist and are non-empty', () => {
     for (const file of pageFiles) {
       const content = readFileSync(
         repoRoot('apps/dms-docs/docs', file),
@@ -75,7 +79,7 @@ describe('dms-docs VitePress scaffold (Story 27.1 red-phase)', () => {
     }
   });
 
-  it('sidebar links all ten feature pages plus index', () => {
+  it('sidebar links every feature page plus index', () => {
     const config = readVitepressConfig();
     for (const file of pageFiles) {
       // Substring match on each slug — locks in that the sidebar references

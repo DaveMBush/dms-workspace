@@ -17,6 +17,11 @@
  * NOT weaken or delete any assertion here; only the skip markers move in this
  * epic. No production code or docs files are touched in Story 28.1 — test
  * scaffold only.
+ *
+ * Story 33.4 re-scoped this contract: Profile Settings was removed from the
+ * docs (page deleted, sidebar entry and quick-link row removed) along with
+ * the profile panel itself, so the section lists below cover ten sections,
+ * not eleven. The feature-required relative order is unchanged.
  */
 
 import { readFileSync } from 'node:fs';
@@ -32,11 +37,16 @@ const vitepressConfigPath = repoRoot('apps/dms-docs/vitepress.config.ts');
 const indexMdPath = repoRoot('apps/dms-docs/docs/index.md');
 
 /**
- * The eleven docs sections as stable slugs (link identifiers), in the
+ * The ten docs sections as stable slugs (link identifiers), in the
  * feature-required order. `home` is the landing page; it appears only in the
  * sidebar, never as a quick link on itself.
+ *
+ * Story 33.4 removed the Profile Settings section (page, sidebar entry, and
+ * quick-link row) when the profile panel was removed from the app (Epic 33),
+ * so the section count below dropped from eleven to ten. Do NOT re-add
+ * profile-settings.
  */
-const elevenSections = [
+const tenSections = [
   'home',
   'getting-started',
   'screener',
@@ -46,16 +56,15 @@ const elevenSections = [
   'sold-positions',
   'deposits', // Dividend Deposits
   'summary', // Dashboard & Summary
-  'profile-settings',
   'import',
 ] as const;
 
 /**
  * AC #1: the non-Home sidebar tail, in feature-required order. Home is first
  * and excluded from this compared tail (per Story 28.1 AC #1). The tail
- * includes Getting Started — the story's eleven-section list, target-order
- * note, and Story 28.2's acceptance criteria all place it second overall;
- * AC #1's abbreviated list omitted it in error.
+ * includes Getting Started — the story's section list, target-order note, and
+ * Story 28.2's acceptance criteria all place it second overall; AC #1's
+ * abbreviated list omitted it in error.
  */
 const expectedSidebarTail = [
   'getting-started',
@@ -66,11 +75,10 @@ const expectedSidebarTail = [
   'sold-positions',
   'deposits',
   'summary',
-  'profile-settings',
   'import',
 ] as const;
 
-/** AC #2: the Home Quick-links order (all ten non-Home sections). */
+/** AC #2: the Home Quick-links order (all nine non-Home sections). */
 const expectedQuickLinks = [
   'getting-started',
   'screener',
@@ -80,7 +88,6 @@ const expectedQuickLinks = [
   'sold-positions',
   'deposits',
   'summary',
-  'profile-settings',
   'import',
 ] as const;
 
@@ -143,13 +150,13 @@ describe('dms-docs sidebar + Home quick-link ordering (Story 28.1 red-phase)', (
     expect(links.slice(1)).toEqual([...expectedSidebarTail]);
   });
 
-  it('Home Quick links list the ten sections in exact feature-required order', () => {
+  it('Home Quick links list the nine sections in exact feature-required order', () => {
     const markdown = readFileSync(indexMdPath, 'utf-8');
     // The ordered quick-link slugs equal the target order exactly (AC #2).
     expect(extractQuickLinkSlugs(markdown)).toEqual([...expectedQuickLinks]);
   });
 
-  it('both files cover all eleven sections with no missing or duplicated entries', () => {
+  it('both files cover all ten sections with no missing or duplicated entries', () => {
     const config = readFileSync(vitepressConfigPath, 'utf-8');
     const markdown = readFileSync(indexMdPath, 'utf-8');
     const sidebarLinks = extractSidebarSlugs(config);
@@ -159,13 +166,13 @@ describe('dms-docs sidebar + Home quick-link ordering (Story 28.1 red-phase)', (
     expect(new Set(sidebarLinks).size).toBe(sidebarLinks.length);
     expect(new Set(quickLinks).size).toBe(quickLinks.length);
 
-    // Across both files, all eleven sections are present with none missing and
+    // Across both files, all ten sections are present with none missing and
     // no extra (Home lives only in the sidebar; Getting Started appears via the
-    // quick links; the other nine appear in both — so we compare the union as a
-    // set against the full eleven-section list).
+    // quick links; the other eight appear in both — so we compare the union as a
+    // set against the full ten-section list).
     const union = new Set([...sidebarLinks, ...quickLinks]);
-    expect(union.size).toBe(elevenSections.length);
-    for (const section of elevenSections) {
+    expect(union.size).toBe(tenSections.length);
+    for (const section of tenSections) {
       expect(union.has(section)).toBe(true);
     }
   });
