@@ -44,11 +44,6 @@ export const appRoutes: Route[] = [
           import('./dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
       },
       {
-        path: 'profile',
-        loadComponent: async () =>
-          import('./auth/profile/profile').then((m) => m.ProfileComponent),
-      },
-      {
         path: 'test-session-warning',
         loadComponent: async () =>
           import('./test-session-warning.component').then(

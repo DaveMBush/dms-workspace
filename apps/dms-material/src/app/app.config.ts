@@ -26,8 +26,6 @@ import { AuthService } from './auth/auth.service';
 import { authInterceptor } from './auth/interceptors/auth.interceptor';
 import { sortInterceptor } from './auth/interceptors/sort.interceptor';
 import { MockAuthService } from './auth/mock-auth.service';
-import { MockProfileService } from './auth/services/mock-profile.service';
-import { ProfileService } from './auth/services/profile.service';
 import { ErrorHandlerService } from './error-handler/error-handler.service';
 import { ThemeService } from './shared/services/theme.service';
 import { UniverseSyncService } from './shared/services/universe-sync.service';
@@ -82,11 +80,6 @@ export const appConfig: ApplicationConfig = {
     {
       provide: AuthService,
       useClass: shouldUseMockAuth ? MockAuthService : AuthService,
-    },
-    // Conditional profile service provider
-    {
-      provide: ProfileService,
-      useClass: shouldUseMockAuth ? MockProfileService : ProfileService,
     },
     {
       provide: topEffectsServiceToken,
