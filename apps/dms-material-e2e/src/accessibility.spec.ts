@@ -133,25 +133,6 @@ test.describe('Accessibility - axe-core audits', () => {
       expect(results.violations).toEqual([]);
     });
   });
-
-  // ─── Profile Page ────────────────────────────────────────────────────────
-
-  test.describe('Profile Page', () => {
-    test.beforeEach(async ({ page }) => {
-      await login(page);
-      await page.goto('/profile', { waitUntil: 'domcontentloaded' });
-    });
-
-    test('should have no accessibility violations on profile page', async ({
-      page,
-    }) => {
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze();
-
-      expect(results.violations).toEqual([]);
-    });
-  });
 });
 
 test.describe('Accessibility - Keyboard Navigation', () => {
@@ -385,38 +366,6 @@ test.describe('Accessibility - Screen Reader Support', () => {
 
     const nav = page.locator('nav, [role="navigation"]');
     await expect(nav.first()).toBeVisible();
-  });
-
-  // ─── Form Labels ──────────────────────────────────────────────────────
-
-  test('should have labels for all form inputs on profile page', async ({
-    page,
-  }) => {
-    await page.goto('/profile', { waitUntil: 'domcontentloaded' });
-
-    const inputs = page.locator('input:not([type="hidden"])');
-    const inputCount = await inputs.count();
-
-    for (let i = 0; i < inputCount; i++) {
-      const input = inputs.nth(i);
-      const ariaLabel = await input.getAttribute('aria-label');
-      const ariaLabelledBy = await input.getAttribute('aria-labelledby');
-      const id = await input.getAttribute('id');
-      const associatedLabel = id
-        ? await page.locator(`label[for="${id}"]`).count()
-        : 0;
-      const matLabel = await input
-        .locator('xpath=ancestor::mat-form-field//mat-label')
-        .count();
-
-      const hasLabel =
-        ariaLabel !== null ||
-        ariaLabelledBy !== null ||
-        associatedLabel > 0 ||
-        matLabel > 0;
-
-      expect(hasLabel, `Input ${i} is missing a label`).toBeTruthy();
-    }
   });
 
   // ─── Table Accessibility ──────────────────────────────────────────────

@@ -15,7 +15,7 @@ import {
 import { TokenRefreshService } from './token-refresh.service';
 import {
   SessionMetadata,
-  UserProfile,
+  SessionProfile,
   UserStateService,
 } from './user-state.service';
 
@@ -99,7 +99,7 @@ const mockSessionRestorationService = {
 
 describe('SessionManagerService', () => {
   let service: SessionManagerService;
-  let mockUserProfile: UserProfile;
+  let mockSessionProfile: SessionProfile;
 
   beforeEach(() => {
     // Clear all mocks before each test
@@ -125,7 +125,7 @@ describe('SessionManagerService', () => {
     // Service injection triggers constructor which calls initializeSessionManagement
     service = TestBed.inject(SessionManagerService);
 
-    mockUserProfile = {
+    mockSessionProfile = {
       username: 'testuser',
       email: 'test@example.com',
       permissions: ['read', 'write'],
@@ -162,13 +162,13 @@ describe('SessionManagerService', () => {
 
   describe('startSession', () => {
     it('should start a regular session', () => {
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
 
       expect(service.status()).toBe(SessionStatus.Active);
       expect(service.isActive()).toBe(true);
       expect(service.startTime()).toBeInstanceOf(Date);
       expect(mockUserStateService.createSession).toHaveBeenCalledWith(
-        mockUserProfile,
+        mockSessionProfile,
         false,
       );
       expect(mockTokenRefreshService.startTokenRefreshTimer).toHaveBeenCalled();
@@ -178,12 +178,12 @@ describe('SessionManagerService', () => {
     });
 
     it('should start a remember me session', () => {
-      service.startSession(mockUserProfile, true);
+      service.startSession(mockSessionProfile, true);
 
       expect(service.status()).toBe(SessionStatus.Active);
       expect(service.isRememberMeSession()).toBe(false); // Mock returns null
       expect(mockUserStateService.createSession).toHaveBeenCalledWith(
-        mockUserProfile,
+        mockSessionProfile,
         true,
       );
     });
@@ -191,18 +191,18 @@ describe('SessionManagerService', () => {
     it('should emit session started event', async () => {
       const eventPromise = firstValueFrom(service.sessionEvents);
 
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
 
       const event = await eventPromise;
       expect(event.type).toBe(SessionEventType.SessionStarted);
       expect(event.data).toMatchObject({
-        profile: mockUserProfile.username,
+        profile: mockSessionProfile.username,
         rememberMe: false,
       });
     });
 
     it('should configure extended timeout for remember me sessions', () => {
-      service.startSession(mockUserProfile, true);
+      service.startSession(mockSessionProfile, true);
 
       // Configuration should be updated for remember me
       // Session should start successfully with remember me configuration
@@ -212,7 +212,7 @@ describe('SessionManagerService', () => {
 
   describe('extendSession', () => {
     beforeEach(() => {
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
     });
 
     it('should extend active session successfully', async () => {
@@ -279,7 +279,7 @@ describe('SessionManagerService', () => {
 
   describe('expireSession', () => {
     beforeEach(() => {
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
     });
 
     it('should expire session gracefully', () => {
@@ -334,7 +334,7 @@ describe('SessionManagerService', () => {
     });
 
     it('should restart timers for active session after config change', () => {
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
       vi.clearAllMocks();
 
       service.configureSession({ sessionTimeoutMinutes: 30 });
@@ -346,7 +346,7 @@ describe('SessionManagerService', () => {
 
   describe('session statistics', () => {
     beforeEach(() => {
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
     });
 
     it('should provide session statistics', () => {
@@ -380,7 +380,7 @@ describe('SessionManagerService', () => {
     });
 
     it('should show warning before session expiry', () => {
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
 
       // Manually trigger a warning event from the timer service
       timerEventSubject.next({
@@ -395,7 +395,7 @@ describe('SessionManagerService', () => {
       const events: unknown[] = [];
       service.sessionEvents.subscribe((event) => events.push(event));
 
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
 
       // Manually trigger a warning event from the timer service
       timerEventSubject.next({
@@ -412,7 +412,7 @@ describe('SessionManagerService', () => {
 
   describe('activity handling', () => {
     beforeEach(() => {
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
       service.configureSession({ extendOnActivity: true });
     });
 
@@ -430,7 +430,7 @@ describe('SessionManagerService', () => {
 
     it('should extend session on activity during warning', async () => {
       // Mock the service to be in warning state
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
       // Manually set status to warning for test
       (
         service as unknown as {
@@ -578,7 +578,7 @@ describe('SessionManagerService', () => {
         warningTimeMinutes: 1,
       });
 
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
 
       // Manually trigger immediate warning event for zero timeout
       timerEventSubject.next({
@@ -591,7 +591,7 @@ describe('SessionManagerService', () => {
     });
 
     it('should handle multiple concurrent session extensions', async () => {
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
 
       // Mock token refresh to resolve successfully
       mockTokenRefreshService.refreshToken.mockImplementation(async () =>
@@ -632,7 +632,7 @@ describe('SessionManagerService', () => {
       const events: unknown[] = [];
       service.sessionEvents.subscribe((event) => events.push(event));
 
-      service.startSession(mockUserProfile, false);
+      service.startSession(mockSessionProfile, false);
 
       const activityCallback =
         mockActivityTrackingService.onActivity.mock.calls[0][0];

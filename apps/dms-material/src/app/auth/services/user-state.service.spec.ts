@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
   SessionMetadata,
-  UserProfile,
+  SessionProfile,
   UserStateService,
 } from './user-state.service';
 
@@ -53,7 +53,7 @@ class MockStorageEvent extends Event {
 
 describe('UserStateService', () => {
   let service: UserStateService;
-  let mockUserProfile: UserProfile;
+  let mockSessionProfile: SessionProfile;
   let mockSessionMetadata: SessionMetadata;
 
   beforeEach(() => {
@@ -74,7 +74,7 @@ describe('UserStateService', () => {
     localStorageMock.getItem.mockReturnValue(null);
 
     // Setup mock data
-    mockUserProfile = {
+    mockSessionProfile = {
       username: 'testuser',
       email: 'test@example.com',
       permissions: ['read', 'write'],
@@ -111,7 +111,7 @@ describe('UserStateService', () => {
     });
 
     it('should initialize from stored data', () => {
-      const storedProfile = JSON.stringify(mockUserProfile);
+      const storedProfile = JSON.stringify(mockSessionProfile);
       const storedSession = JSON.stringify(mockSessionMetadata);
 
       sessionStorageMock.getItem.mockImplementation((key) => {
@@ -129,7 +129,7 @@ describe('UserStateService', () => {
       TestBed.configureTestingModule({});
       const newService = TestBed.inject(UserStateService);
 
-      expect(newService.profile()).toEqual(mockUserProfile);
+      expect(newService.profile()).toEqual(mockSessionProfile);
       expect(newService.session()?.sessionId).toBe(
         mockSessionMetadata.sessionId,
       );
@@ -154,28 +154,28 @@ describe('UserStateService', () => {
 
   describe('user profile management', () => {
     it('should set user profile', () => {
-      service.setUserProfile(mockUserProfile);
+      service.setSessionProfile(mockSessionProfile);
 
-      expect(service.profile()).toEqual(mockUserProfile);
+      expect(service.profile()).toEqual(mockSessionProfile);
       expect(service.isAuthenticated()).toBe(true);
       expect(sessionStorageMock.setItem).toHaveBeenCalledWith(
         'dms_user_profile',
-        JSON.stringify(mockUserProfile),
+        JSON.stringify(mockSessionProfile),
       );
     });
 
     it('should update user profile partially', () => {
-      service.setUserProfile(mockUserProfile);
+      service.setSessionProfile(mockSessionProfile);
 
       const updates = { permissions: ['admin'] };
-      service.updateUserProfile(updates);
+      service.updateSessionProfile(updates);
 
       expect(service.profile()?.permissions).toEqual(['admin']);
-      expect(service.profile()?.username).toBe(mockUserProfile.username);
+      expect(service.profile()?.username).toBe(mockSessionProfile.username);
     });
 
     it('should warn when updating profile without existing profile', () => {
-      service.updateUserProfile({ permissions: ['admin'] });
+      service.updateSessionProfile({ permissions: ['admin'] });
 
       // Profile should remain null when no existing profile
       expect(service.profile()).toBeNull();
@@ -213,16 +213,16 @@ describe('UserStateService', () => {
 
   describe('session creation', () => {
     it('should create a new session', () => {
-      service.createSession(mockUserProfile, false);
+      service.createSession(mockSessionProfile, false);
 
-      expect(service.profile()).toEqual(mockUserProfile);
+      expect(service.profile()).toEqual(mockSessionProfile);
       expect(service.session()).toBeTruthy();
       expect(service.session()?.rememberMe).toBe(false);
       expect(service.isAuthenticated()).toBe(true);
     });
 
     it('should create session with remember me', () => {
-      service.createSession(mockUserProfile, true);
+      service.createSession(mockSessionProfile, true);
 
       expect(service.session()?.rememberMe).toBe(true);
       expect(localStorageMock.setItem).toHaveBeenCalledWith(
@@ -234,7 +234,7 @@ describe('UserStateService', () => {
     it('should generate unique session and device IDs', () => {
       localStorageMock.getItem.mockReturnValue(null);
 
-      service.createSession(mockUserProfile, false);
+      service.createSession(mockSessionProfile, false);
 
       const session = service.session();
       expect(session?.sessionId).toMatch(/^sess_/);
@@ -312,7 +312,7 @@ describe('UserStateService', () => {
 
   describe('state clearing', () => {
     beforeEach(() => {
-      service.setUserProfile(mockUserProfile);
+      service.setSessionProfile(mockSessionProfile);
       service.setSessionMetadata(mockSessionMetadata);
     });
 
@@ -396,12 +396,12 @@ describe('UserStateService', () => {
 
   describe('computed signals', () => {
     it('should provide user state computed signal', () => {
-      service.setUserProfile(mockUserProfile);
+      service.setSessionProfile(mockSessionProfile);
       service.setSessionMetadata(mockSessionMetadata);
 
       const userState = service.getUserState();
 
-      expect(userState.profile).toEqual(mockUserProfile);
+      expect(userState.profile).toEqual(mockSessionProfile);
       expect(userState.session).toEqual(mockSessionMetadata);
       expect(userState.isAuthenticated).toBe(true);
       expect(userState.lastSyncTime).toBeInstanceOf(Date);
@@ -410,7 +410,7 @@ describe('UserStateService', () => {
     it('should update computed signals reactively', () => {
       expect(service.isAuthenticated()).toBe(false);
 
-      service.setUserProfile(mockUserProfile);
+      service.setSessionProfile(mockSessionProfile);
 
       expect(service.isAuthenticated()).toBe(true);
     });
@@ -419,9 +419,9 @@ describe('UserStateService', () => {
   describe('cross-tab synchronization', () => {
     it('should handle storage events for profile updates', () => {
       // Set up a session first to enable cross-tab sync
-      service.createSession(mockUserProfile, false);
+      service.createSession(mockSessionProfile, false);
 
-      const newProfile = { ...mockUserProfile, username: 'updated' };
+      const newProfile = { ...mockSessionProfile, username: 'updated' };
       const storageEvent = new MockStorageEvent(
         'storage',
         'dms_user_profile',
@@ -435,7 +435,7 @@ describe('UserStateService', () => {
 
     it('should handle storage events for session updates', () => {
       // Set up a session first to enable cross-tab sync
-      service.createSession(mockUserProfile, false);
+      service.createSession(mockSessionProfile, false);
 
       const newSession = { ...mockSessionMetadata, sessionId: 'new-session' };
       const storageEvent = new MockStorageEvent(
@@ -451,7 +451,7 @@ describe('UserStateService', () => {
 
     it('should handle null values in storage events', () => {
       // Set up a session first to enable cross-tab sync
-      service.createSession(mockUserProfile, false);
+      service.createSession(mockSessionProfile, false);
 
       const storageEvent = new MockStorageEvent(
         'storage',
@@ -484,10 +484,10 @@ describe('UserStateService', () => {
         throw new Error('Storage quota exceeded');
       });
 
-      service.setUserProfile(mockUserProfile);
+      service.setSessionProfile(mockSessionProfile);
 
       // Profile should still be set even if persistence fails
-      expect(service.profile()).toEqual(mockUserProfile);
+      expect(service.profile()).toEqual(mockSessionProfile);
     });
 
     it('should handle errors in cross-tab sync', () => {

@@ -32,7 +32,6 @@ describe('ShellComponent', () => {
   it.each([
     ['toolbar', 'mat-toolbar'],
     ['theme toggle button', '[aria-label="Toggle theme"]'],
-    ['user menu button', '[aria-label="User menu"]'],
     ['splitter with two panels', 'dms-splitter'],
   ])('should render %s', (label, selector) => {
     fixture.detectChanges();

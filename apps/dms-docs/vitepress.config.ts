@@ -9,7 +9,7 @@ export default defineConfig({
     sidebar: [
       // index.md — landing page with quick links to every feature section.
       { text: 'Home', link: '/' },
-      // getting-started.md — sign in, session validation/expiry, first-run orientation.
+      // getting-started.md — opening the app, session validation/expiry, first-run orientation.
       { text: 'Getting Started', link: '/getting-started/' },
       // screener.md — browse cefconnect.com cached fundamentals and refresh.
       { text: 'Screener', link: '/screener/' },
@@ -25,8 +25,6 @@ export default defineConfig({
       { text: 'Dividend Deposits', link: '/deposits/' },
       // summary.md — per-account and global summaries with income charts; dashboard landing view.
       { text: 'Dashboard & Summary', link: '/summary/' },
-      // profile-settings.md — user preferences, session management, sign out.
-      { text: 'Profile Settings', link: '/profile-settings/' },
       // import.md — Fidelity CSV import mapping and rules.
       { text: 'Import (Fidelity CSV)', link: '/import/' },
     ],

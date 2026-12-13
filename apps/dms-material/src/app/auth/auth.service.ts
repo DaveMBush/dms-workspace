@@ -21,7 +21,7 @@ import {
 import { TokenCacheService } from './services/token-cache.service';
 import { TokenHandlerService } from './services/token-handler.service';
 import { TokenRefreshService } from './services/token-refresh.service';
-import { UserProfile } from './services/user-state.service';
+import { SessionProfile } from './services/user-state.service';
 import { mapAmplifyUserToAuthUser } from './utils/amplify-user-mapper.function';
 import { getAuthErrorMessage } from './utils/auth-error-handler.function';
 import { clearAuthTokens } from './utils/clear-auth-tokens.function';
@@ -163,7 +163,7 @@ export class AuthService extends BaseAuthService {
         const authUser = mapAmplifyUserToAuthUser(user);
         this.currentUserSignal.set(authUser);
         await this.tokenHandler.handleSessionTokens(session);
-        const userProfile: UserProfile = {
+        const userProfile: SessionProfile = {
           username: authUser.username,
           email: authUser.email,
           permissions: [],
@@ -245,7 +245,7 @@ export class AuthService extends BaseAuthService {
       }
       const authUser = mapAmplifyUserToAuthUser(user);
       this.currentUserSignal.set(authUser);
-      const userProfile: UserProfile = {
+      const userProfile: SessionProfile = {
         username: authUser.username,
         email: authUser.email,
         permissions: [],
