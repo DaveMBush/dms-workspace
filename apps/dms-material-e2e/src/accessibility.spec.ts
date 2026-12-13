@@ -133,7 +133,6 @@ test.describe('Accessibility - axe-core audits', () => {
       expect(results.violations).toEqual([]);
     });
   });
-
 });
 
 test.describe('Accessibility - Keyboard Navigation', () => {

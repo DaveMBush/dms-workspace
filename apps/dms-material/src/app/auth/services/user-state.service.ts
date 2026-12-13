@@ -114,7 +114,7 @@ export class UserStateService {
     try {
       // Load user profile
       const storedProfile = sessionStorage.getItem(
-        this.storageKeys.userProfile
+        this.storageKeys.userProfile,
       );
       if (storedProfile !== null && storedProfile.length > 0) {
         const profile = JSON.parse(storedProfile) as SessionProfile;
@@ -123,12 +123,12 @@ export class UserStateService {
 
       // Load session metadata
       const storedSession = sessionStorage.getItem(
-        this.storageKeys.sessionMetadata
+        this.storageKeys.sessionMetadata,
       );
       if (storedSession !== null && storedSession.length > 0) {
         const session = JSON.parse(
           storedSession,
-          this.dateReviver.bind(this)
+          this.dateReviver.bind(this),
         ) as SessionMetadata;
         this.sessionMetadata.set(session);
       }
@@ -320,11 +320,11 @@ export class UserStateService {
         // eslint-disable-next-line @smarttools/no-anonymous-functions -- RxJS filter callback
         (event) =>
           event.key === this.storageKeys.userProfile ||
-          event.key === this.storageKeys.sessionMetadata
+          event.key === this.storageKeys.sessionMetadata,
       ),
       map(function extractEventData(event) {
         return { key: event.key, newValue: event.newValue };
-      })
+      }),
     );
 
     const context = this;
@@ -343,7 +343,7 @@ export class UserStateService {
               event.newValue !== null && event.newValue.length > 0
                 ? (JSON.parse(
                     event.newValue,
-                    context.dateReviver.bind(context)
+                    context.dateReviver.bind(context),
                   ) as SessionMetadata)
                 : null;
             context.sessionMetadata.set(session);
@@ -365,7 +365,7 @@ export class UserStateService {
     try {
       sessionStorage.setItem(
         this.storageKeys.userProfile,
-        JSON.stringify(profile)
+        JSON.stringify(profile),
       );
     } catch {
       // Failed to persist user profile
@@ -379,7 +379,7 @@ export class UserStateService {
     try {
       sessionStorage.setItem(
         this.storageKeys.sessionMetadata,
-        JSON.stringify(metadata)
+        JSON.stringify(metadata),
       );
     } catch {
       // Failed to persist session metadata

@@ -82,22 +82,22 @@ export class SessionManagerService {
   readonly expiryTime = this.sessionTimerService.expiryTime;
   readonly isActive = computed(
     // eslint-disable-next-line @smarttools/no-anonymous-functions -- Computed callback
-    () => this.sessionStatus() === SessionStatus.Active
+    () => this.sessionStatus() === SessionStatus.Active,
   );
 
   readonly isWarning = computed(
     // eslint-disable-next-line @smarttools/no-anonymous-functions -- Computed callback
-    () => this.sessionStatus() === SessionStatus.Warning
+    () => this.sessionStatus() === SessionStatus.Warning,
   );
 
   readonly isExpired = computed(
     // eslint-disable-next-line @smarttools/no-anonymous-functions -- Computed callback
-    () => this.sessionStatus() === SessionStatus.Expired
+    () => this.sessionStatus() === SessionStatus.Expired,
   );
 
   readonly isExtending = computed(
     // eslint-disable-next-line @smarttools/no-anonymous-functions -- Computed callback
-    () => this.sessionStatus() === SessionStatus.Extending
+    () => this.sessionStatus() === SessionStatus.Extending,
   );
 
   readonly sessionDuration = computed(
@@ -105,7 +105,7 @@ export class SessionManagerService {
     () =>
       this.sessionStartTime()
         ? Date.now() - this.sessionStartTime()!.getTime()
-        : 0
+        : 0,
   );
 
   readonly sessionEvents = this.sessionEventSubject.asObservable();
@@ -160,7 +160,7 @@ export class SessionManagerService {
           extensionTime: now,
           newExpiryTime: this.sessionTimerService.calculateExpiryTime(
             this.config,
-            now
+            now,
           ),
         });
         return true;
@@ -238,7 +238,7 @@ export class SessionManagerService {
       // eslint-disable-next-line @smarttools/no-anonymous-functions -- Activity callback
       (activityTime: Date) => {
         this.handleUserActivity(activityTime);
-      }
+      },
     );
 
     const userState = this.userStateService.getUserState();
@@ -258,7 +258,7 @@ export class SessionManagerService {
           } else if (event.event === SessionTimerEvent.Expired) {
             this.handleTimerExpired();
           }
-        }
+        },
       );
   }
 
@@ -269,7 +269,7 @@ export class SessionManagerService {
         warningDuration: this.config.warningTimeMinutes * 60 * 1000,
         expiryTime: this.sessionTimerService.calculateExpiryTime(
           this.config,
-          this.sessionStartTime() ?? new Date()
+          this.sessionStartTime() ?? new Date(),
         ),
         ...(data !== null && data !== undefined && typeof data === 'object'
           ? data
@@ -302,7 +302,7 @@ export class SessionManagerService {
     const restorationResult =
       this.sessionRestorationService.determineRestorationStatus(
         sessionMetadata,
-        this.config
+        this.config,
       );
 
     if (restorationResult.status === SessionStatus.Expired) {
