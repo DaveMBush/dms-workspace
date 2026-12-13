@@ -80,7 +80,11 @@ describe('accounts action-button overlay layout (Story 34.1 red-phase scaffold)'
     expect(html).toContain('data-testid="edit-account-button"');
     expect(html).toContain('data-testid="delete-account-button"');
     const normalizedHtml = html.replace(/\s+/g, ' ');
-    expect(normalizedHtml).toMatch(/\(click\)="editAccount\(\$event,\s*account\)\s*;?"/);
-    expect(normalizedHtml).toMatch(/\(click\)="deleteAccount\(\$event,\s*account\)\s*;?"/);
+    expect(normalizedHtml).toMatch(
+      /\(click\)="editAccount\(\$event,\s*account\)\s*;?"/,
+    );
+    expect(normalizedHtml).toMatch(
+      /\(click\)="deleteAccount\(\$event,\s*account\)\s*;?"/,
+    );
   });
 });

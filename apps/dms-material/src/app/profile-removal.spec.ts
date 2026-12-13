@@ -1,5 +1,5 @@
 /* eslint-disable vitest/no-disabled-tests -- Story 33.1 red-phase scaffold; Story 33.2 removes skips and this directive */
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
