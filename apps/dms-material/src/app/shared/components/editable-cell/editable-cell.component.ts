@@ -63,10 +63,28 @@ export class EditableCellComponent {
   max$ = computed(() => this.max() ?? null);
   // eslint-disable-next-line @smarttools/no-anonymous-functions -- needed to capture this
   step$ = computed(() => this.step());
+
+  private readonly currencyPipe = new CurrencyPipe('en-US');
+  private readonly decimalPipe = new DecimalPipe('en-US');
+
+  // eslint-disable-next-line @smarttools/no-anonymous-functions -- needed to capture this
+  displayText$ = computed(() => {
+    const value = this.displayValue$();
+    const format = this.formatType$();
+    if (format === 'currency') {
+      return this.currencyPipe.transform(value) ?? '';
+    }
+    if (format === 'decimal') {
+      return this.decimalPipe.transform(value, this.decimalFormat$()) ?? '';
+    }
+    return String(value);
+  });
+
   // eslint-disable-next-line @smarttools/no-anonymous-functions -- needed to capture this
   ariaLabel$ = computed(() => {
     const fieldName = this.testIdFieldName$();
-    return fieldName ? `Edit ${fieldName}` : 'Click to edit';
+    const text = this.displayText$();
+    return fieldName ? `Edit ${fieldName} ${text}` : `Click to edit ${text}`;
   });
 
   @ViewChild('inputRef') inputRef!: ElementRef<HTMLInputElement>;
