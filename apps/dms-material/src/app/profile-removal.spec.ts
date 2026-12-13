@@ -1,4 +1,3 @@
-/* eslint-disable vitest/no-disabled-tests -- Story 33.1 red-phase scaffold; Story 33.2 removes skips and this directive */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -60,26 +59,26 @@ const loginTermAllowList = new Set<string>([
 
 describe('profile panel removal (Story 33.1 red-phase scaffold)', () => {
   // Red-phase scaffold (Story 33.1) — Story 33.2 removes the skips.
-  it.skip('case (a): auth/profile directory no longer exists on disk', () => {
+  it('case (a): auth/profile directory no longer exists on disk', () => {
     expect(existsSync(join(appDir, 'auth', 'profile'))).toBe(false);
   });
 
   // Red-phase scaffold (Story 33.1) — Story 33.2 removes the skips.
-  it.skip("case (b): app.routes.ts has no 'profile' route and no auth/profile import", () => {
+  it("case (b): app.routes.ts has no 'profile' route and no auth/profile import", () => {
     const source = readFileSync(appRoutesPath, 'utf-8');
     expect(/path:\s*'profile'/.test(source)).toBe(false);
     expect(source).not.toContain('auth/profile');
   });
 
   // Red-phase scaffold (Story 33.1) — Story 33.2 removes the skips.
-  it.skip('case (c): shell.html has no account_circle icon and no Profile menu link', () => {
+  it('case (c): shell.html has no account_circle icon and no Profile menu link', () => {
     const html = readFileSync(shellHtmlPath, 'utf-8');
     expect(html).not.toContain('account_circle');
     expect(html).not.toContain('routerLink="/profile"');
   });
 
   // Red-phase scaffold (Story 33.1) — Story 33.2 removes the skips.
-  it.skip('case (d): no source file references ProfileService/MockProfileService/UserProfile', () => {
+  it('case (d): no source file references ProfileService/MockProfileService/UserProfile', () => {
     const pattern = /ProfileService|MockProfileService|UserProfile/;
     const hits = walkSourceFiles(appDir)
       .filter((file) => pattern.test(readFileSync(file, 'utf-8')))
@@ -88,7 +87,7 @@ describe('profile panel removal (Story 33.1 red-phase scaffold)', () => {
   });
 
   // Red-phase scaffold (Story 33.1) — Story 33.2 removes the skips.
-  it.skip('case (e): no source file outside the allow-list references login information (password/email/username)', () => {
+  it('case (e): no source file outside the allow-list references login information (password/email/username)', () => {
     const pattern = /password|email|username/;
     const hits = walkSourceFiles(appDir)
       .filter(
