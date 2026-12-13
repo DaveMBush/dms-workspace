@@ -11,8 +11,7 @@ DMS is a single-operator, self-hosted tool with local access only — there is n
 
 Your session is validated continuously while you work, and it can expire:
 
-1. **Session Information card** — open your user menu (the person icon in the top-right toolbar) → **Profile**, then look at the _Session Information_ card. It shows your login time, current session duration, token expiry time, and live session status.
-2. **Expiry warning** — as your session nears its end, a **"Session Expiring Soon"** dialog appears with a countdown and progress bar. Click **Extend Session** to refresh the token and keep working without losing anything you've typed.
+1. **Expiry warning** — as your session nears its end, a **"Session Expiring Soon"** dialog appears with a countdown and progress bar. Click **Extend Session** to refresh the token and keep working without losing anything you've typed.
 
 The warning exists so an expiring session prompts you to extend it rather than dropping you mid-entry.
 
@@ -25,7 +24,7 @@ The app is split into two panes (draggable divider between them):
 
 ![Main shell](/images/dashboard.png)
 
-The top toolbar also has a theme toggle (light/dark icon) and your user menu with **Profile**.
+The top toolbar also has a theme toggle (light/dark icon).
 
 ## Tips & Best Practices
 
