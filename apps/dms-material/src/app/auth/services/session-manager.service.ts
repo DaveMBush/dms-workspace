@@ -17,7 +17,7 @@ import {
 import { TokenRefreshService } from './token-refresh.service';
 import {
   SessionMetadata,
-  UserProfile,
+  SessionProfile,
   UserStateService,
 } from './user-state.service';
 
@@ -115,7 +115,7 @@ export class SessionManagerService {
     this.setupTimerEventHandling();
   }
 
-  startSession(profile: UserProfile, rememberMe: boolean = false): void {
+  startSession(profile: SessionProfile, rememberMe: boolean = false): void {
     const now = new Date();
     if (rememberMe && this.config.rememberMeEnabled) {
       this.config.sessionTimeoutMinutes = 90 * 24 * 60;

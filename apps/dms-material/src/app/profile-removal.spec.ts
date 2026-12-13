@@ -42,19 +42,58 @@ function walkSourceFiles(dir: string): string[] {
   return out.sort((a, b) => a.localeCompare(b));
 }
 
-// Allow-list for case (e) per the story Dev Notes: the only files whose
-// email/username/password hits are currently tolerated are the Cognito/auth
-// plumbing specs. Everything under auth/profile/ and every non-allow-listed
-// hit is Story 33.2 removal work. After Story 33.2 the allow-list itself must
-// be re-checked: if any hit remains here, Story 33.2 must remove it or the
-// test must be re-scoped per Dev Notes.
+// Allow-list for case (e), re-scoped by Story 33.2 per its Dev Notes: these
+// are the ONLY files whose email/username/password hits survive. Every hit is
+// Cognito/OIDC auth-protocol plumbing preserved by AD-5 (auth.service, guards,
+// interceptors, session-* services, secure-cookie.service must stay): token
+// payload fields, credential shapes, JWT claims, Cognito error codes, session
+// field names, or interceptor URL matching. The user-facing profile panel and
+// login surface are gone; these identifiers are protocol-level and cannot be
+// renamed without breaking Amplify integration or exact-string test assertions.
 //   - auth/auth.service.spec.ts: Cognito scopes ['openid', 'email', 'profile']
 //     plus credential fixtures (auth plumbing, not the profile panel).
 //   - auth/interceptors/performance.interceptor.spec.ts: /api/auth/profile URL
 //     and a username fixture (interceptor plumbing).
+//   - auth/auth.service.ts: signIn/performAuthentication credential params and
+//     the Cognito OIDC claim mapping (username/email) from amplify user.
+//   - auth/auth.types.ts: AuthUser/SignInRequest/JWT-payload shapes carrying
+//     Cognito's username/email claims, plus Cognito error-code names.
+//   - auth/base-auth-service.abstract.ts: signIn/signUp credential signatures
+//     and extractCredentials returning Cognito's username/password shape.
+//   - auth/base-auth.interface.ts: signIn(email, password)/signUp contract
+//     signatures (auth boundary preserved by AD-5).
+//   - auth/interceptors/auth.interceptor.ts: /forgot-password and
+//     /reset-password URL matching (Cognito endpoint allow-list, protocol).
+//   - auth/mock-auth.service.ts: local-dev mock credentials and mock JWT
+//     payload claims (email/username) mirroring the Cognito payload shape.
+//   - auth/services/session-manager.service.ts: session event data field
+//     named after the profile username (session plumbing).
+//   - auth/services/session-manager.service.spec.ts: startSession fixtures
+//     carrying the Cognito username/email fields (session plumbing test).
+//   - auth/services/user-state.service.ts: SessionProfile.username/.email
+//     fields parsed from Cognito session storage (session state plumbing).
+//   - auth/services/user-state.service.spec.ts: SessionProfile fixtures with
+//     Cognito username/email fields (session state plumbing test).
+//   - auth/utils/amplify-user-mapper.function.ts: maps Amplify/Cognito user
+//     loginId/username to the AuthUser shape (pure Cognito protocol mapping).
+//   - auth/utils/auth-error-handler.function.ts: Cognito error-code to message
+//     mapping; the exact strings are asserted by auth.service.spec.ts and are
+//     user-facing Cognito responses, not the profile panel.
 const loginTermAllowList = new Set<string>([
   join(appDir, 'auth', 'auth.service.spec.ts'),
   join(appDir, 'auth', 'interceptors', 'performance.interceptor.spec.ts'),
+  join(appDir, 'auth', 'auth.service.ts'),
+  join(appDir, 'auth', 'auth.types.ts'),
+  join(appDir, 'auth', 'base-auth-service.abstract.ts'),
+  join(appDir, 'auth', 'base-auth.interface.ts'),
+  join(appDir, 'auth', 'interceptors', 'auth.interceptor.ts'),
+  join(appDir, 'auth', 'mock-auth.service.ts'),
+  join(appDir, 'auth', 'services', 'session-manager.service.ts'),
+  join(appDir, 'auth', 'services', 'session-manager.service.spec.ts'),
+  join(appDir, 'auth', 'services', 'user-state.service.ts'),
+  join(appDir, 'auth', 'services', 'user-state.service.spec.ts'),
+  join(appDir, 'auth', 'utils', 'amplify-user-mapper.function.ts'),
+  join(appDir, 'auth', 'utils', 'auth-error-handler.function.ts'),
 ]);
 
 describe('profile panel removal (Story 33.1 red-phase scaffold)', () => {

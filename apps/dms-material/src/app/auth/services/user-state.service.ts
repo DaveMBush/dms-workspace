@@ -26,7 +26,7 @@ export interface SessionMetadata {
  * Interface for minimal user profile information
  */
 // eslint-disable-next-line @smarttools/one-exported-item-per-file -- Required interface for UserStateService
-export interface UserProfile {
+export interface SessionProfile {
   username: string;
   email: string;
   permissions: string[];
@@ -38,7 +38,7 @@ export interface UserProfile {
  */
 // eslint-disable-next-line @smarttools/one-exported-item-per-file -- Required interface for UserStateService
 export interface UserState {
-  profile: UserProfile | null;
+  profile: SessionProfile | null;
   session: SessionMetadata | null;
   isAuthenticated: boolean;
   lastSyncTime: Date;
@@ -56,7 +56,7 @@ export class UserStateService {
   private destroyRef = inject(DestroyRef);
 
   // Private signals for state management
-  private userProfile = signal<UserProfile | null>(null);
+  private userProfile = signal<SessionProfile | null>(null);
   private sessionMetadata = signal<SessionMetadata | null>(null);
   private lastSyncTime = signal<Date>(new Date());
 
@@ -117,7 +117,7 @@ export class UserStateService {
         this.storageKeys.userProfile
       );
       if (storedProfile !== null && storedProfile.length > 0) {
-        const profile = JSON.parse(storedProfile) as UserProfile;
+        const profile = JSON.parse(storedProfile) as SessionProfile;
         this.userProfile.set(profile);
       }
 
@@ -150,9 +150,9 @@ export class UserStateService {
   /**
    * Set user profile information
    */
-  setUserProfile(profile: UserProfile): void {
+  setSessionProfile(profile: SessionProfile): void {
     this.userProfile.set(profile);
-    this.persistUserProfile(profile);
+    this.persistSessionProfile(profile);
     this.updateSyncTime();
     // User profile updated
   }
@@ -160,7 +160,7 @@ export class UserStateService {
   /**
    * Update user profile partially
    */
-  updateUserProfile(updates: Partial<UserProfile>): void {
+  updateSessionProfile(updates: Partial<SessionProfile>): void {
     const currentProfile = this.userProfile();
     if (!currentProfile) {
       // Cannot update profile: no current profile exists
@@ -168,7 +168,7 @@ export class UserStateService {
     }
 
     const updatedProfile = { ...currentProfile, ...updates };
-    this.setUserProfile(updatedProfile);
+    this.setSessionProfile(updatedProfile);
   }
 
   /**
@@ -198,7 +198,7 @@ export class UserStateService {
   /**
    * Create a new session
    */
-  createSession(profile: UserProfile, rememberMe: boolean = false): void {
+  createSession(profile: SessionProfile, rememberMe: boolean = false): void {
     const deviceId = this.getOrCreateDeviceId();
     const sessionId = this.generateSessionId();
     const now = new Date();
@@ -212,7 +212,7 @@ export class UserStateService {
       sessionId,
     };
 
-    this.setUserProfile(profile);
+    this.setSessionProfile(profile);
     this.setSessionMetadata(session);
 
     // Store remember me preference
@@ -335,7 +335,7 @@ export class UserStateService {
           if (event.key === context.storageKeys.userProfile) {
             const profile =
               event.newValue !== null && event.newValue.length > 0
-                ? (JSON.parse(event.newValue) as UserProfile)
+                ? (JSON.parse(event.newValue) as SessionProfile)
                 : null;
             context.userProfile.set(profile);
           } else if (event.key === context.storageKeys.sessionMetadata) {
@@ -361,7 +361,7 @@ export class UserStateService {
   /**
    * Persist user profile to storage
    */
-  private persistUserProfile(profile: UserProfile): void {
+  private persistSessionProfile(profile: SessionProfile): void {
     try {
       sessionStorage.setItem(
         this.storageKeys.userProfile,
