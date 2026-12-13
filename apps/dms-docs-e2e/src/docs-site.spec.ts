@@ -22,7 +22,7 @@ test.describe('DMS docs site', () => {
     await page.goto('/dms-workspace/');
     const sidebar = page.locator('aside.VPSidebar');
     await expect(sidebar).toBeVisible();
-    // Spot-check a few entries from the configured 11-entry sidebar.
+    // Spot-check a few entries from the configured 10-entry sidebar.
     for (const label of ['Getting Started', 'Dividend Deposits', 'Screener']) {
       await expect(sidebar.getByRole('link', { name: label })).toBeVisible();
     }
@@ -37,7 +37,6 @@ test.describe('DMS docs site', () => {
     { slug: 'universe', heading: 'Universe' },
     { slug: 'screener', heading: 'Screener' },
     { slug: 'summary', heading: 'Summary' },
-    { slug: 'profile-settings', heading: 'Profile Settings' },
     { slug: 'import', heading: 'Import (Fidelity CSV)' },
   ];
 
