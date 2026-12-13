@@ -25,8 +25,6 @@ export default defineConfig({
       { text: 'Dividend Deposits', link: '/deposits/' },
       // summary.md — per-account and global summaries with income charts; dashboard landing view.
       { text: 'Dashboard & Summary', link: '/summary/' },
-      // profile-settings.md — user preferences, session management, sign out.
-      { text: 'Profile Settings', link: '/profile-settings/' },
       // import.md — Fidelity CSV import mapping and rules.
       { text: 'Import (Fidelity CSV)', link: '/import/' },
     ],

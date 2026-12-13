@@ -19,7 +19,6 @@ DMS is a record of intent and a ledger of cash flow — not a broker terminal an
 | [Sold Positions](./sold-positions.md)     | Close a position by recording its sell and see the gain/loss.                    |
 | [Dividend Deposits](./deposits.md)        | Record income deposits and edit them in place.                                   |
 | [Dashboard & Summary](./summary.md)       | Per-account and portfolio-wide summaries with income charts.                     |
-| [Profile Settings](./profile-settings.md) | Your account info and session management.                                        |
 | [Import (Fidelity CSV)](./import.md)      | Bulk-import a Fidelity export into deposits and positions.                       |
 
 ## How the pieces fit together
