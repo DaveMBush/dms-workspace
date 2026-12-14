@@ -55,6 +55,7 @@
 
   &.account-item-with-actions {
     .account-content {
+      position: relative; // Overlay anchor for .action-buttons
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -62,25 +63,32 @@
       min-width: 0; // Allow text truncation
     }
 
+    // Full row width: no margin-right reserved for the action buttons —
+    // they overlay the name instead (story 34.2).
     .account-name {
       flex: 1;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      margin-right: 8px;
     }
 
+    // Overlay: positioned out of the name's flex flow so the hidden icons
+    // no longer reserve layout width.
     .action-buttons {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
       display: flex;
       gap: 4px;
-      flex-shrink: 0;
     }
 
+    // Transparent at rest (icons stay in the DOM for testids/a11y).
     .edit-button,
     .delete-button {
+      background: transparent;
       opacity: 0;
       transition: opacity 0.2s;
-      flex-shrink: 0;
 
       mat-icon {
         font-size: 18px;
@@ -93,8 +101,10 @@
       color: var(--dms-error);
     }
 
+    // On hover: panel background (--dms-surface) so icons read over the name.
     &:hover .edit-button,
     &:hover .delete-button {
+      background: var(--dms-surface);
       opacity: 1;
     }
   }

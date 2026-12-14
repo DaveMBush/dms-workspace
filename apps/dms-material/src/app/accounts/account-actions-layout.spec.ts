@@ -1,18 +1,13 @@
-/* eslint-disable vitest/no-disabled-tests -- Story 34.1 red-phase scaffold; Story 34.2 removes skips and this directive */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Story 34.1 — red-phase scaffold locking the accounts action-button overlay contract.
+// Story 34.1/34.2 — locks the accounts action-button overlay contract.
 //
-// Red-phase by SKIP, not by failure: every case below is it.skip so the suite
-// stays green before Story 34.2 implements the fix. Story 34.2's first task
-// removes the skips, confirms red, then implements until green.
-//
-// This file intentionally carries it.skip markers; the
-// vitest/no-disabled-tests directive above exempts it from ESLint and from the
-// no-skipped-tests sentinel (src/no-skipped-tests.spec.ts), which honors files
-// containing "eslint-disable ... vitest/no-disabled-tests".
+// Story 34.1 scaffolded this suite as red-phase-by-skip; Story 34.2 removed
+// the skips (confirmed red, then implemented until green). Cases (a) and (b)
+// are expected to fail until Story 34.2's stylesheet change lands; case (c)
+// locks the template contract and stays green throughout.
 //
 // Route taken (AC #1–#3): source-level SCSS/HTML assertions (subtask 1.2–1.4).
 // The layout contract is stylesheet-level, and per Story 34.2's own contract the
@@ -49,9 +44,8 @@ function extractActionsBlock(source: string): string {
 
 const actionsBlock = extractActionsBlock(scss);
 
-describe('accounts action-button overlay layout (Story 34.1 red-phase scaffold)', () => {
-  // Red-phase scaffold (Story 34.1) — Story 34.2 removes the skips.
-  it.skip('case (a): .action-buttons is positioned out of flow, not an in-flow flex child reserving width', () => {
+describe('accounts action-button overlay layout (Story 34.1 contract)', () => {
+  it('case (a): .action-buttons is positioned out of flow, not an in-flow flex child reserving width', () => {
     expect(actionsBlock).toMatch(/position:\s*absolute/);
     // The in-flow, width-reserving rule must be gone.
     expect(actionsBlock).not.toMatch(
@@ -59,8 +53,7 @@ describe('accounts action-button overlay layout (Story 34.1 red-phase scaffold)'
     );
   });
 
-  // Red-phase scaffold (Story 34.1) — Story 34.2 removes the skips.
-  it.skip('case (b): action buttons are transparent at rest and take the panel background (--dms-surface) on hover', () => {
+  it('case (b): action buttons are transparent at rest and take the panel background (--dms-surface) on hover', () => {
     // Rest state: the buttons (or their container) must carry a transparent background.
     expect(actionsBlock).toMatch(
       /\.edit-button,[\s\S]*?\.delete-button\s*\{[^}]*background(?:-color)?:\s*transparent/,
@@ -71,12 +64,11 @@ describe('accounts action-button overlay layout (Story 34.1 red-phase scaffold)'
     );
   });
 
-  // Red-phase scaffold (Story 34.1) — Story 34.2 removes the skips.
   // True of the current template today: whitespace is normalized away first and
   // the trailing semicolon is optional (deleteAccount is currently written
   // `deleteAccount($event,account);`), so the binding matches whether or not
   // Story 34.2 reformats it — but NOT if the handler is removed entirely.
-  it.skip('case (c): account.html keeps the edit/delete test hooks and handler bindings', () => {
+  it('case (c): account.html keeps the edit/delete test hooks and handler bindings', () => {
     expect(html).toContain('data-testid="edit-account-button"');
     expect(html).toContain('data-testid="delete-account-button"');
     const normalizedHtml = html.replace(/\s+/g, ' ');
