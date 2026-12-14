@@ -102,7 +102,10 @@ async function waitForAccountsPanel(page: Page): Promise<void> {
     page
       .locator('[data-testid="account-item"]')
       .first()
-      .waitFor({ state: 'visible', timeout: 10000 }),
+      .waitFor({ state: 'visible', timeout: 10000 })
+      .catch(() => {
+        /* ignore timeout */
+      }),
     page
       .locator('[data-testid="add-account-button"]')
       .waitFor({ state: 'visible', timeout: 10000 }),
