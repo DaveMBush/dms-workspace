@@ -1,4 +1,4 @@
-import { expect, Page, test } from 'playwright/test';
+import { expect, Locator, Page, test } from 'playwright/test';
 import { login } from './helpers/login.helper';
 
 /**
@@ -52,9 +52,7 @@ interface AccountRowMetrics {
  * Must be fully self-contained (serialized and evaluated in the browser): no
  * module-scope references, all selectors inlined as locals.
  */
-function readAccountRowMetrics(
-  accountName: string,
-): AccountRowMetrics | null {
+function readAccountRowMetrics(accountName: string): AccountRowMetrics | null {
   const items = document.querySelectorAll<HTMLElement>(
     '[data-testid="account-item"]',
   );
@@ -144,7 +142,7 @@ async function createLongNamedAccount(page: Page): Promise<string> {
 /**
  * Locate the account row by its unique name.
  */
-function accountItemByName(page: Page, accountName: string) {
+function accountItemByName(page: Page, accountName: string): Locator {
   return page
     .locator('[data-testid="account-item"]')
     .filter({ hasText: accountName });
@@ -192,9 +190,9 @@ test.describe('Account Actions Overlay', () => {
     await expect(item).toBeVisible({ timeout: 10000 });
 
     // The name must render its full text (guard against missing binding).
-    await expect(
-      item.locator('[data-testid="account-name"]'),
-    ).toHaveText(accountName);
+    await expect(item.locator('[data-testid="account-name"]')).toHaveText(
+      accountName,
+    );
 
     // The clipping regression signal: with the pre-34.2 in-flow layout the
     // name box shrinks by the reserved icon width and the ellipsis engages
@@ -236,10 +234,7 @@ test.describe('Account Actions Overlay', () => {
     // in the DOM with layout), so the suite asserts computed opacity instead —
     // the established convention for opacity-based invisibility (see
     // universe-volatility-icons.spec.ts checkVisibility({ checkOpacity })).
-    const restMetrics = await page.evaluate(
-      readAccountRowMetrics,
-      accountName,
-    );
+    const restMetrics = await page.evaluate(readAccountRowMetrics, accountName);
     expect(
       restMetrics,
       `Account row for "${accountName}" was not found in the accounts list`,
