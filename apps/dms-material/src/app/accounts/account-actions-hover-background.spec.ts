@@ -1,4 +1,3 @@
-/* eslint-disable vitest/no-disabled-tests -- Story 35.1 red-phase-by-skip: cases (a)/(b) are skipped until Story 35.2 removes the skips and this directive */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -11,12 +10,6 @@ import { describe, expect, it } from 'vitest';
 // itself stays transparent. So the `gap: 4px` strip between the two icon
 // buttons shows the account-name text underneath on hover. Story 35.2 paints
 // the container strip itself so icons + gap share one continuous panel surface.
-//
-// Red-phase-by-skip (AC #3): every case below is `it.skip`-marked so the suite
-// runs GREEN before Story 35.2 exists. Story 35.2's first task removes the skips
-// (and this eslint-disable directive), confirms case (a) goes red, then implements
-// until green. Cases in (b) must stay green throughout — Story 34.2's reveal
-// behavior and out-of-flow overlay must not regress.
 //
 // Route taken (AC #1–#2): source-level SCSS assertions, same as
 // account-actions-layout.spec.ts (Story 34.1). The contract is stylesheet-level;
@@ -57,7 +50,7 @@ const actionsBlock = extractActionsBlock(scss);
 const normalized = actionsBlock.replace(/\s+/g, ' ');
 
 describe('accounts action-button hover background (Story 35.1 contract)', () => {
-  it.skip('case (a): hover paints the .action-buttons container with the panel background (--dms-surface)', () => {
+  it('case (a): hover paints the .action-buttons container with the panel background (--dms-surface)', () => {
     // RED against today's stylesheet: the container carries no background rule,
     // so the gap between the two icons shows the name underneath. Story 35.2 adds
     // `&:hover .action-buttons { background: var(--dms-surface); }`.
@@ -68,7 +61,7 @@ describe('accounts action-button hover background (Story 35.1 contract)', () => 
     );
   });
 
-  it.skip('case (b): the hover reveal rules and the out-of-flow overlay survive the seam fix', () => {
+  it('case (b): the hover reveal rules and the out-of-flow overlay survive the seam fix', () => {
     // AC #2, part 1 — the two individual buttons keep their hover reveal state so
     // the icons remain visible on hover. Today these share one comma rule:
     // `&:hover .edit-button, &:hover .delete-button { ... opacity: 1; }`. Each
