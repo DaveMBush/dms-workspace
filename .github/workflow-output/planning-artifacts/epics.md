@@ -1539,3 +1539,46 @@ So that a layout regression (hidden icons reserving space again, or losing the h
 **Given** Story 34.2 has landed and the action icons overlay the account row
 **When** an e2e test loads the Accounts panel, asserts (a) a long-named account renders without clipping, (b) the edit/delete buttons are not visible at rest, (c) hovering the account item makes them visible, and (d) clicking edit still opens the inline account editor
 **Then** all assertions pass on Chromium and Firefox with no `.skip`/`.only` markers, in the existing `dms-material-e2e` Playwright app, and a regression where the hidden icons reserve width causes the e2e run to fail
+
+## Epic 35: Accounts display — opaque action-icon background on hover
+
+In Epic 34 we moved the Edit and Delete icons to overlay the account name area instead of taking up space beside it. This is almost correct. The problem is that the gap between the icons shows the text underneath when we hover over the account name area. The text should not be visible through the gap when we hover over the account name area.
+
+**ADs covered:** AD-4 (standalone/OnPush component contract for the accounts list item)
+**FRs covered:** FR-1 (account list remains usable: full-width names, edit/delete still reachable)
+
+### Story 35.1: Red-phase unit tests for the seamless action-icon hover background
+
+As a developer,
+I want red-phase unit tests asserting that the account action buttons present an opaque, gap-sealed background over the name area on hover — the buttons and the gap between them share one continuous panel-colored surface —
+So that Story 35.2 has a defined, executable contract to make pass and the overlay-seam fix is locked against future drift.
+
+**Acceptance Criteria:**
+
+**Given** the Accounts panel list item (`apps/dms-material/src/app/accounts/account.scss`) currently paints `var(--dms-surface)` only on the two individual icon buttons (`.edit-button`, `.delete-button`) on `.account-item` hover, leaving the `.action-buttons` container transparent so the account-name text shows through the 4px gap between the icons
+**When** new unit tests are written that (a) assert the `.action-buttons` container itself (not only the two buttons) carries the panel background `var(--dms-surface)` while the item is hovered, and (b) assert the buttons' individual hover `background: var(--dms-surface)` / `opacity: 1` state remains so the icons keep reading over the name
+**Then** every newly written test is marked `.skip()` in code (`it.skip`) so the suite runs green BEFORE Story 35.2 exists — red-phase by skip, not by failure
+
+### Story 35.2: Paint the action-button strip with the panel background on hover so no text shows through
+
+As a developer,
+I want the edit and delete icons to sit on a continuous panel-colored surface on hover — the icons and the gap between them covered —
+So that no account-name text is visible through the gap when the icons are shown, while the Epic 34 full-width overlay layout is preserved.
+
+**Acceptance Criteria:**
+
+**Given** Story 35.1's red-phase tests exist (skipped) and `.action-buttons` currently relies on per-button hover backgrounds that leave the 4px `gap: 4px` transparent
+**When** the skip markers are removed, they are confirmed red, then `apps/dms-material/src/app/accounts/account.scss` is changed so that on `.account-item` hover the `.action-buttons` overlay strip itself is painted with the Accounts panel background (`var(--dms-surface)`) — a single continuous surface behind both icons and the gap — while `.account-name` keeps the Epic 34 full-width/ellipsize behavior, the buttons keep their `data-testid` hooks, `position: absolute` overlay positioning, and transparent-at-rest state
+**Then** the previously-skipped tests pass, hovering an account shows the edit/delete icons on an uninterrupted panel-colored strip with no account text visible through the gap or around the icons, long account names still render unclipped at rest, and both actions still work (inline edit and delete)
+
+### Story 35.3: E2E test that hovering an account shows icons with no text through the action overlay
+
+As a developer,
+I want an e2e test asserting that hovering an account reveals the edit/delete icons on an opaque panel-colored strip, with no account-name text visible through the action-button area or the gap between the icons —
+So that a regression to per-button-only backgrounds (text showing through the gap again) is caught in CI.
+
+**Acceptance Criteria:**
+
+**Given** Story 35.2 has landed and the action-button strip is painted with the panel background on hover
+**When** an e2e test loads the Accounts panel, asserts the edit/delete buttons are not visible at rest (computed opacity), hovers an account item, and asserts (a) both buttons become visible, (b) the `.action-buttons` container's computed background matches the Accounts panel background (`var(--dms-surface)` resolves to the same rgb color as `.accounts-container`), and (c) an account whose name is long enough to render under the overlay shows no text pixels through the action-button area or the gap between the icons
+**Then** all assertions pass on Chromium and Firefox with no `.skip`/`.only` markers, in the existing `dms-material-e2e` Playwright app, and a regression to per-button-only backgrounds (text visible through the gap) causes the e2e run to fail
