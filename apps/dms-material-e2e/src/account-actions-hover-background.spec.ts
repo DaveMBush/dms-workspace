@@ -94,23 +94,20 @@ interface ButtonOpacitySnapshot {
  * loop) and every element is collected before a single guard, which keeps
  * cyclomatic complexity and block-nesting depth within the lint limits.
  */
-function readStripMetrics(
-  accountName: string,
-): StripMetrics | null {
+function readStripMetrics(accountName: string): StripMetrics | null {
   const target = accountName.trim();
-  const item = [...document.querySelectorAll<HTMLElement>(
-    '[data-testid="account-item"]',
-  )].find((candidate) =>
-    candidate
-      .querySelector<HTMLElement>('[data-testid="account-name"]')
-      ?.textContent?.trim() === target,
+  const item = [
+    ...document.querySelectorAll<HTMLElement>('[data-testid="account-item"]'),
+  ].find(
+    (candidate) =>
+      candidate
+        .querySelector<HTMLElement>('[data-testid="account-name"]')
+        ?.textContent?.trim() === target,
   );
   if (!item) {
     return null;
   }
-  const container = document.querySelector<HTMLElement>(
-    '.accounts-container',
-  );
+  const container = document.querySelector<HTMLElement>('.accounts-container');
   const strip = item.querySelector<HTMLElement>('.action-buttons');
   const editButton = item.querySelector<HTMLElement>(
     '[data-testid="edit-account-button"]',
@@ -118,9 +115,7 @@ function readStripMetrics(
   const deleteButton = item.querySelector<HTMLElement>(
     '[data-testid="delete-account-button"]',
   );
-  const name = item.querySelector<HTMLElement>(
-    '[data-testid="account-name"]',
-  );
+  const name = item.querySelector<HTMLElement>('[data-testid="account-name"]');
   if (!container || !strip || !editButton || !deleteButton) {
     return null;
   }
@@ -129,9 +124,7 @@ function readStripMetrics(
   const deleteBox = deleteButton.getBoundingClientRect();
   return {
     stripBackgroundColor: window.getComputedStyle(strip).backgroundColor,
-    panelBackgroundColor: window.getComputedStyle(
-      container,
-    ).backgroundColor,
+    panelBackgroundColor: window.getComputedStyle(container).backgroundColor,
     stripRect: {
       x: stripBox.left,
       y: stripBox.top,
@@ -320,9 +313,7 @@ async function waitForAccountNameToSettle(
     .poll(
       async () => {
         const rows = await page.evaluate(readStaticAccountNames);
-        return rows.some(
-          (row) => row !== null && row.name === trimmed,
-        );
+        return rows.some((row) => row !== null && row.name === trimmed);
       },
       {
         message: `account name should settle to exactly "${accountName}" in a static row`,
@@ -363,10 +354,7 @@ async function countDifferingPixels(
         return ctx.getImageData(0, 0, canvas.width, canvas.height);
       }
       const [first, second] = await Promise.all([decode(a), decode(b)]);
-      if (
-        first.width !== second.width ||
-        first.height !== second.height
-      ) {
+      if (first.width !== second.width || first.height !== second.height) {
         throw new Error(
           `clip size changed between captures: ${first.width}x${first.height} vs ${second.width}x${second.height}`,
         );
@@ -434,10 +422,7 @@ test.describe('Account Actions Hover Background', () => {
     // in the DOM with layout), so the suite asserts computed opacity instead
     // (AC #2; same convention as account-actions-overlay.spec.ts). The row
     // must not be hovered — the item was just created, the mouse is elsewhere.
-    const restSnapshot = await page.evaluate(
-      readButtonOpacities,
-      accountName,
-    );
+    const restSnapshot = await page.evaluate(readButtonOpacities, accountName);
     expect(
       restSnapshot,
       `Account row for "${accountName}" was not found in the accounts list`,
@@ -500,19 +485,12 @@ test.describe('Account Actions Hover Background', () => {
     await expect
       .poll(
         async () => {
-          const metrics = await page.evaluate(
-            readStripMetrics,
-            accountName,
-          );
+          const metrics = await page.evaluate(readStripMetrics, accountName);
           const strip = metrics?.stripBackgroundColor ?? 'missing';
           const panel = metrics?.panelBackgroundColor ?? 'missing';
           const stable = strip === previousStripBackground;
           previousStripBackground = strip;
-          if (
-            stable &&
-            strip !== 'rgba(0, 0, 0, 0)' &&
-            strip !== 'missing'
-          ) {
+          if (stable && strip !== 'rgba(0, 0, 0, 0)' && strip !== 'missing') {
             settled = { strip, panel };
           }
           return settled;
