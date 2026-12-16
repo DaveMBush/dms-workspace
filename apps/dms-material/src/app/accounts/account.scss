@@ -101,6 +101,13 @@
       color: var(--dms-error);
     }
 
+    // Paint the whole strip — icons plus the gap between them — with the
+    // panel background on hover so no name text shows through the seam
+    // (story 35.2).
+    &:hover .action-buttons {
+      background: var(--dms-surface);
+    }
+
     // On hover: panel background (--dms-surface) so icons read over the name.
     &:hover .edit-button,
     &:hover .delete-button {
