@@ -101,11 +101,12 @@
       color: var(--dms-error);
     }
 
-    // Paint the whole strip — icons plus the gap between them — with the
-    // panel background on hover so no name text shows through the seam
-    // (story 35.2).
+    // On hover: paint the container strip with the panel background so the
+    // icons AND the 4px gap between them share one continuous surface — no
+    // account-name text shows through the seam (story 35.2).
     &:hover .action-buttons {
       background: var(--dms-surface);
+      border-radius: 4px;
     }
 
     // On hover: panel background (--dms-surface) so icons read over the name.

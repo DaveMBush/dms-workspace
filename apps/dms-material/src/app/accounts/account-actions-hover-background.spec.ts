@@ -11,9 +11,6 @@ import { describe, expect, it } from 'vitest';
 // buttons shows the account-name text underneath on hover. Story 35.2 paints
 // the container strip itself so icons + gap share one continuous panel surface.
 //
-// Case (b) must stay green throughout — Story 34.2's reveal behavior and
-// out-of-flow overlay must not regress.
-//
 // Route taken (AC #1–#2): source-level SCSS assertions, same as
 // account-actions-layout.spec.ts (Story 34.1). The contract is stylesheet-level;
 // jsdom computes no meaningful layout for overlay/hover backgrounds. Reads
