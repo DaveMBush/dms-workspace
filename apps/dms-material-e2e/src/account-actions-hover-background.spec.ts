@@ -88,64 +88,70 @@ interface ButtonOpacitySnapshot {
 
 /**
  * Snapshot the strip/panel colors and button geometry for one account row.
- * Fully self-contained (serialized and evaluated in the browser): no
- * module-scope references, all selectors inlined as locals.
+ * Fully self-contained (serialized and evaluated in the browser via
+ * `page.evaluate`): no module-scope references and no helper calls, all
+ * selectors inlined as locals. The row is located with `find()` (no explicit
+ * loop) and every element is collected before a single guard, which keeps
+ * cyclomatic complexity and block-nesting depth within the lint limits.
  */
 function readStripMetrics(
   accountName: string,
 ): StripMetrics | null {
-  const items = document.querySelectorAll<HTMLElement>(
+  const target = accountName.trim();
+  const item = [...document.querySelectorAll<HTMLElement>(
     '[data-testid="account-item"]',
+  )].find((candidate) =>
+    candidate
+      .querySelector<HTMLElement>('[data-testid="account-name"]')
+      ?.textContent?.trim() === target,
   );
-  for (const item of items) {
-    const name = item.querySelector<HTMLElement>(
-      '[data-testid="account-name"]',
-    );
-    if (name?.textContent?.trim() === accountName.trim()) {
-      const container = document.querySelector<HTMLElement>(
-        '.accounts-container',
-      );
-      const strip = item.querySelector<HTMLElement>('.action-buttons');
-      const editButton = item.querySelector<HTMLElement>(
-        '[data-testid="edit-account-button"]',
-      );
-      const deleteButton = item.querySelector<HTMLElement>(
-        '[data-testid="delete-account-button"]',
-      );
-      if (!container || !strip || !editButton || !deleteButton) {
-        return null;
-      }
-      const stripBox = strip.getBoundingClientRect();
-      const editBox = editButton.getBoundingClientRect();
-      const deleteBox = deleteButton.getBoundingClientRect();
-      return {
-        stripBackgroundColor: window.getComputedStyle(strip).backgroundColor,
-        panelBackgroundColor: window.getComputedStyle(
-          container,
-        ).backgroundColor,
-        stripRect: {
-          x: stripBox.left,
-          y: stripBox.top,
-          width: stripBox.width,
-          height: stripBox.height,
-        },
-        editRect: {
-          top: editBox.top,
-          bottom: editBox.bottom,
-          left: editBox.left,
-          right: editBox.right,
-        },
-        deleteRect: {
-          top: deleteBox.top,
-          bottom: deleteBox.bottom,
-          left: deleteBox.left,
-          right: deleteBox.right,
-        },
-        nameText: name.textContent?.trim() ?? '',
-      };
-    }
+  if (!item) {
+    return null;
   }
-  return null;
+  const container = document.querySelector<HTMLElement>(
+    '.accounts-container',
+  );
+  const strip = item.querySelector<HTMLElement>('.action-buttons');
+  const editButton = item.querySelector<HTMLElement>(
+    '[data-testid="edit-account-button"]',
+  );
+  const deleteButton = item.querySelector<HTMLElement>(
+    '[data-testid="delete-account-button"]',
+  );
+  const name = item.querySelector<HTMLElement>(
+    '[data-testid="account-name"]',
+  );
+  if (!container || !strip || !editButton || !deleteButton) {
+    return null;
+  }
+  const stripBox = strip.getBoundingClientRect();
+  const editBox = editButton.getBoundingClientRect();
+  const deleteBox = deleteButton.getBoundingClientRect();
+  return {
+    stripBackgroundColor: window.getComputedStyle(strip).backgroundColor,
+    panelBackgroundColor: window.getComputedStyle(
+      container,
+    ).backgroundColor,
+    stripRect: {
+      x: stripBox.left,
+      y: stripBox.top,
+      width: stripBox.width,
+      height: stripBox.height,
+    },
+    editRect: {
+      top: editBox.top,
+      bottom: editBox.bottom,
+      left: editBox.left,
+      right: editBox.right,
+    },
+    deleteRect: {
+      top: deleteBox.top,
+      bottom: deleteBox.bottom,
+      left: deleteBox.left,
+      right: deleteBox.right,
+    },
+    nameText: name?.textContent?.trim() ?? '',
+  };
 }
 
 /**
