@@ -1,4 +1,4 @@
-/* eslint-disable vitest/no-disabled-tests -- Story 36.1 red-phase scaffold; Story 36.2 removes skips and this directive */
+/* eslint-disable vitest/no-disabled-tests, sonarjs/no-skipped-tests -- Story 36.1 red-phase scaffold; Story 36.2 removes skips and this directive */
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
@@ -124,7 +124,7 @@ const trade2: Trade = {
 // Editable-cell testids per the story's Dev Notes / Task 1.2: Story 36.2 must
 // render editable cells carrying these data-testid attributes (mirroring the
 // open-positions #cellTemplate testids).
-const EDITABLE_TESTIDS: ReadonlyArray<readonly [string, string]> = [
+const editableTestids: ReadonlyArray<readonly [string, string]> = [
   ['editable-buy-price', 'dms-editable-cell'],
   ['editable-buy-date', 'dms-editable-date-cell'],
   ['editable-quantity', 'dms-editable-cell'],
@@ -193,7 +193,7 @@ describe('SoldPositionsComponent - inline editing (Story 36.1 red-phase)', () =>
   function bodyRowForSymbol(symbol: string): HTMLElement {
     const rows = Array.from(
       fixture.nativeElement.querySelectorAll('.dms-body-row'),
-    ) as HTMLElement[];
+    );
     const row = rows.find(
       (r) =>
         r.querySelector('.dms-body-cell[data-column="symbol"]')?.textContent
@@ -232,8 +232,8 @@ describe('SoldPositionsComponent - inline editing (Story 36.1 red-phase)', () =>
     async () => {
       await renderTable();
 
-      for (const [testid, tag] of EDITABLE_TESTIDS.filter(
-        ([, tag]) => tag === 'dms-editable-cell',
+      for (const [testid, tag] of editableTestids.filter(
+        ([, expectedTag]) => expectedTag === 'dms-editable-cell',
       )) {
         const cell = fixture.nativeElement.querySelector(
           `[data-testid="${testid}"]`,
@@ -256,8 +256,8 @@ describe('SoldPositionsComponent - inline editing (Story 36.1 red-phase)', () =>
     async () => {
       await renderTable();
 
-      for (const [testid, tag] of EDITABLE_TESTIDS.filter(
-        ([, tag]) => tag === 'dms-editable-date-cell',
+      for (const [testid, tag] of editableTestids.filter(
+        ([, expectedTag]) => expectedTag === 'dms-editable-date-cell',
       )) {
         const cell = fixture.nativeElement.querySelector(
           `[data-testid="${testid}"]`,
@@ -315,7 +315,7 @@ describe('SoldPositionsComponent - inline editing (Story 36.1 red-phase)', () =>
       fixture.detectChanges();
 
       const trades =
-        fixture.componentInstance['soldPositionsService'].trades();
+        fixture.componentInstance.soldPositionsService.trades();
       const trade = trades.find((t) => t.id === 'trade-1');
       expect(trade).toBeDefined();
       expect(trade!.buy).toBe(105);
@@ -356,7 +356,7 @@ describe('SoldPositionsComponent - inline editing (Story 36.1 red-phase)', () =>
       fixture.detectChanges();
 
       const trades =
-        fixture.componentInstance['soldPositionsService'].trades();
+        fixture.componentInstance.soldPositionsService.trades();
       const trade = trades.find((t) => t.id === 'trade-1');
       expect(trade).toBeDefined();
       expect(trade!.buy_date).toBe('2026-01-20');
