@@ -1582,3 +1582,62 @@ So that a regression to per-button-only backgrounds (text showing through the ga
 **Given** Story 35.2 has landed and the action-button strip is painted with the panel background on hover
 **When** an e2e test loads the Accounts panel, asserts the edit/delete buttons are not visible at rest (computed opacity), hovers an account item, and asserts (a) both buttons become visible, (b) the `.action-buttons` container's computed background matches the Accounts panel background (`var(--dms-surface)` resolves to the same rgb color as `.accounts-container`), and (c) an account whose name is long enough to render under the overlay shows no text pixels through the action-button area or the gap between the icons
 **Then** all assertions pass on Chromium and Firefox with no `.skip`/`.only` markers, in the existing `dms-material-e2e` Playwright app, and a regression to per-button-only backgrounds (text visible through the gap) causes the e2e run to fail
+
+## Epic 36: Edit Fields — every editable table field is editable
+
+Users report that none of the editable fields in any table are actually editable: clicking a cell opens the editor, but typed characters never appear, and pressing Enter shows a validation error instead of saving. After this Epic, every field that currently declares edit capability accepts real typed input and commits it, per the PRD's inline-editing requirements: open-position price/quantity/date fields (FR-4), global-universe distribution/distributions-per-year/ex-date fields (FR-8), and the Sold Positions table, which declares five `editable: true` columns (`buy`, `buy_date`, `quantity`, `sell`, `sell_date`) but currently renders them as static text because its template provides no `#cellTemplate`. Per the prose, this fix applies only to cells that already have edit capabilities — no new editable fields are introduced — and "there are no editable fields on the Sold table", i.e. no Sold column may be made editable beyond the five that already declare it.
+
+**ADs covered:** AD-2 (edits persist by mutating the smart-signals `Top` proxy tree through the existing domain-effect pattern — no parallel state, no direct HttpClient), AD-4 (standalone/zoneless/OnPush component contract — the editable-cell fix must preserve it), AD-9 (sold-position buy/sell dates feed the derived capital-gains computation, so Sold edits must persist through the same trades pairing)
+**FRs covered:** FR-4 (inline editing of open positions), FR-7 (inline editing of deposits), FR-8 (inline editing of the CEF universe), FR-2 (open positions remain recordable/consistent), FR-3 (sold positions remain recordable/consistent)
+
+### Story 36.1: Red-phase unit tests for typing into the shared editable cells
+
+As a developer,
+I want red-phase unit tests that dispatch real `input`/`change` DOM events into the editor inputs of `dms-editable-cell` and `dms-editable-date-cell` and assert the typed text appears and the committed value is emitted,
+So that the typing regression has a defined, executable contract before the fix lands, and the existing "editor input exists" tests cannot pass while typing is dead again.
+
+**Acceptance Criteria:**
+
+**Given** the existing `EditableCellComponent` spec (`apps/dms-material/src/app/shared/components/editable-cell/editable-cell.component.spec.ts`) drives editing only by calling `component.onValueChange(...)` programmatically and never dispatches a real DOM event, so it passes even while real typing is dead, and the current template binds `[ngModel]="rawEditValue$()"` one-way inside an OnPush component in a zoneless app
+**When** new unit tests are written that (a) click the display value to enter edit mode, (b) dispatch a real `input` event (via `dispatchEvent(new Event('input'))`) on the rendered editor input, (c) assert the input's value reflects the typed text, and (d) dispatch Enter and assert `valueChange` emits the parsed value — with the equivalent real-event flow for `dms-editable-date-cell`'s input — and every newly written test is marked `.skip()` in code (`it.skip`) so the suite runs green BEFORE the fix exists
+
+**Verbatim prose preserved from the input file (`.github/epic-descriptions/epics-2026-12-17.md`):**
+
+- "It has been a while since I needed to edit a field in a table but I noticed last night that none of the editable fields were actually editable in any of the tables I checked. That is, I click the cell and an edit field displays but when I try to type into it nothing appears and when I press enter, an error message displays when appropriate. This needs to be fixed so that users can properly edit ALL editable fields as intended."
+- "This only applies to cells that currently have edit capabilities."
+- "There are no editable fields on the Sold table."
+
+### Story 36.2: Fix the dead typing in the editable cells and make Sold Positions fields editable
+
+As a user,
+I want typed characters to appear in every cell editor and commit on Enter — in Open Positions, Global Universe, and Sold Positions —
+So that inline editing actually works end to end on every field that declares edit capability.
+
+**Acceptance Criteria:**
+
+**Given** Story 36.1's red-phase tests exist (skipped) and the editors bind `[ngModel]` one-way inside an OnPush component in a zoneless app (`provideZonelessChangeDetection()` in `apps/dms-material/src/app/app.config.ts`), so typed input never renders back into the input element
+**When** the skip markers are removed, they are confirmed red, then the root cause of dead typing is diagnosed and fixed in `apps/dms-material/src/app/shared/components/editable-cell/` and `apps/dms-material/src/app/shared/components/editable-date-cell/` (zoneless/OnPush candidate fixes include two-way `[(ngModel)]`, signal-based `value` binding, or an explicit change-detection run — the diagnosis must record which mechanism failed and why), and `apps/dms-material/src/app/account-panel/sold-positions/sold-positions.component.html` gains a `#cellTemplate` that renders `dms-editable-cell` for `buy`/`quantity`/`sell` and `dms-editable-date-cell` for `buy_date`/`sell_date`, following the open-positions `#cellTemplate` pattern — with the snake_case `ClosedPosition` field names (`buy`, `buy_date`, `quantity`, `sell`, `sell_date?`), not open-positions' camelCase (`buyDate`/`sellDate`); a real persistence handler replaces the current no-op `onCellEdit` stub using the SmartNgRX proxy-mutation pattern from open-positions (`onBuyChange`/`onQuantityChange`/...)
+**Then** the previously-skipped tests pass (typed characters appear in the input; Enter emits the parsed value; invalid input shows the inline validation error), every field declaring `editable: true` on Open Positions, Global Universe, and Sold Positions is editable end to end, and no field gains edit capability that did not already declare it
+
+### Story 36.3: E2E test that typed input appears in editable cells and commits
+
+As a developer,
+I want an e2e test that clicks an editable cell, types real characters, and asserts the characters appear in the input before committing —
+So that a regression of the dead-typing behavior (input opens but nothing can be typed) is caught in CI.
+
+**Acceptance Criteria:**
+
+**Given** Story 36.2 has landed and all `editable: true` cells accept typed input
+**When** an e2e test loads an account's Open Positions tab, clicks an editable cell (e.g. buy price), types a new value, asserts the typed characters appear in the focused input, presses Enter, and asserts the committed value replaces the cell's display text — with the equivalent coverage for a Global Universe editable field — and all assertions run on Chromium and Firefox with no `.skip`/`.only` markers
+**Then** the e2e run passes in the existing `dms-material-e2e` Playwright app, and a regression where the editor opens but typed characters do not appear causes the e2e run to fail
+
+### Story 36.4: Document inline editing coverage across tables
+
+As a maintainer,
+I want the component inventory to state which tables support inline editing and which fields are editable — including the Sold Positions table — so the documented surface matches the post-fix behavior.
+
+**Acceptance Criteria:**
+
+**Given** `docs/component-inventory.md` lists inline price/date editing only under Open Positions, its `SoldPositionsComponent` section mentions no editing, and the `EditableCellComponent` input/output table in that file has drifted from the actual signal-based API (`value` is `input.required<number>()`, `format`/`min`/`max`/`step` inputs, `valueChange` is `output<number>()`)
+**When** the docs are updated to (a) state that Sold Positions now supports inline editing of `buy`, `buy_date`, `quantity`, `sell`, and `sell_date`, (b) refresh the `EditableCellComponent`/`EditableDateCellComponent` API tables to match the live component signatures, and (c) keep the existing Global Universe inline-editing list accurate
+**Then** the documentation accurately describes every editable surface and no documented editable field is missing from the code (and vice versa)
