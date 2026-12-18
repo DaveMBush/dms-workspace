@@ -1,3 +1,4 @@
+/* eslint-disable vitest/no-disabled-tests -- red-phase Story 36.1 contract tests; Story 36.2 removes the .skip() markers. Also exempts this file from the no-skipped-tests sentinel (src/no-skipped-tests.spec.ts), per the repo's documented red-phase exemption convention. */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditableCellComponent } from './editable-cell.component';
 
@@ -210,6 +211,49 @@ describe('EditableCellComponent', () => {
       component.saveEdit();
       expect(component.validationError$()).toBe('Value must be at most 12');
       expect(spy).not.toHaveBeenCalled();
+    });
+  });
+
+  // red-phase: Story 36.2 removes this .skip()
+  describe('typing into the editor (real DOM events)', () => {
+    // red-phase: Story 36.2 removes this .skip()
+    it.skip('click-to-edit opens the editor', () => {
+      fixture.detectChanges();
+      component.startEdit();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('input')).toBeTruthy();
+    });
+
+    // red-phase: Story 36.2 removes this .skip()
+    it.skip('typed text stays in the editor input after a real input event', () => {
+      component.startEdit();
+      fixture.detectChanges();
+      const input = fixture.nativeElement.querySelector(
+        'input',
+      ) as HTMLInputElement;
+      input.focus();
+      input.value = '42';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+      // Red today: [ngModel] binds one-way and never writes back to the DOM
+      // element in the OnPush/zoneless setup.
+      expect(input.value).toBe('42');
+    });
+
+    // red-phase: Story 36.2 removes this .skip()
+    it.skip('typing then pressing Enter emits valueChange with the parsed number', () => {
+      const spy = vi.spyOn(component.valueChange, 'emit');
+      component.startEdit();
+      fixture.detectChanges();
+      const input = fixture.nativeElement.querySelector(
+        'input',
+      ) as HTMLInputElement;
+      input.value = '250';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+      );
+      expect(spy).toHaveBeenCalledWith(250);
     });
   });
 });
