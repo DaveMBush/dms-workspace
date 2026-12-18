@@ -71,7 +71,7 @@ describe('EditableDateCellComponent', () => {
     });
 
     // red-phase: Story 36.2 removes this .skip()
-    it.skip('a real change event on the editor input updates editValue with the typed date', () => {
+    it.skip('a real input event on the editor input updates editValue with the typed date', () => {
       component.startEdit();
       fixture.detectChanges();
       const input = fixture.nativeElement.querySelector(
@@ -79,11 +79,11 @@ describe('EditableDateCellComponent', () => {
       ) as HTMLInputElement;
       input.value = '02/20/2024';
       input.dispatchEvent(new Event('input', { bubbles: true }));
-      input.dispatchEvent(new Event('change', { bubbles: true }));
       fixture.detectChanges();
-      // Red today: the [ngModel] binding never writes the typed text through
-      // to editValue in the OnPush/zoneless setup, so a typed/selected date
-      // must end up in editValue via real event dispatch.
+      // Red today: the [(ngModel)] binding never writes the typed text through
+      // to editValue in the OnPush/zoneless setup. The contract: a
+      // typed/selected date ends up in editValue through real event dispatch,
+      // and the editor input holds the typed text.
       expect(input.value).toBe('02/20/2024');
       expect(component.editValue).toEqual(new Date(2024, 1, 20));
     });
