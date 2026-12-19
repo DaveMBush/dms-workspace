@@ -127,7 +127,7 @@
     "electron": "^44.9.1",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.1",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-eslint-comments": "3.2.0",
     "eslint-plugin-functional": "10.0.1",
