@@ -1,11 +1,13 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   EventEmitter,
-  Input,
-  OnDestroy,
+  input,
   Output,
+  signal,
   ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -33,40 +35,37 @@ import { MatInputModule } from '@angular/material/input';
   styleUrls: ['./editable-date-cell.component.scss'],
 })
 export class EditableDateCellComponent implements OnDestroy {
-  @Input() set value(val: Date | string | null | undefined) {
-    if (val === null || val === undefined) {
-      this.internalValue = null;
-      return;
-    }
-    if (typeof val === 'string') {
-      this.internalValue = this.parseStringToDate(val.trim());
-      return;
-    }
-    this.internalValue = isNaN(val.getTime())
-      ? null
-      : this.normalizeDateToLocalMidnight(val);
-  }
+  // Owns the editor input's DOM text: NgModel's async initial write and its
+  // viewModel re-write would otherwise clobber typed text (zoneless + OnPush).
+  readonly editorDisplay = signal('');
+  private readonly datePipe = new DatePipe('en-US');
 
-  get value(): Date | null {
-    return this.internalValue;
-  }
-
-  private internalValue: Date | null = null;
-
-  @Input() dateFormat = 'MM/dd/yyyy';
-  @Input() testIdFieldName = '';
-  @Input() testId = '';
+  readonly value = input<Date | string | null | undefined>(null);
+  readonly dateFormat = input('MM/dd/yyyy');
+  readonly testIdFieldName = input('');
+  readonly testId = input('');
 
   @Output() readonly valueChange = new EventEmitter<Date | null>();
 
   @ViewChild('picker') picker!: MatDatepicker<Date>;
+  @ViewChild('editorInput') editorInput!: ElementRef<HTMLInputElement>;
 
-  editing = false;
+  readonly editing = signal(false);
 
-  editValue: Date | null = null;
+  readonly editValue = signal<Date | null>(null);
 
   private openPickerTimer: ReturnType<typeof setTimeout> | null = null;
   private isCancelling = false;
+
+  constructor() {
+    afterRenderEffect(() => {
+      if (!this.editing()) return;
+      const el = this.editorInput?.nativeElement;
+      if (!el) return;
+      const next = this.formatForEditor(this.editValue());
+      if (el.value !== next) el.value = next;
+    });
+  }
 
   ngOnDestroy(): void {
     if (this.openPickerTimer !== null) {
@@ -77,25 +76,35 @@ export class EditableDateCellComponent implements OnDestroy {
 
   startEdit(): void {
     this.isCancelling = false;
-    this.editValue = this.value ? new Date(this.value) : null;
-    this.editing = true;
+    const current = this.resolvedValue();
+    this.editValue.set(current ? new Date(current) : null);
+    this.editorDisplay.set(this.formatForEditor(this.editValue()));
+    this.editing.set(true);
     // open picker shortly after entering edit mode (use named method reference)
     this.openPickerTimer = setTimeout(this.openPicker.bind(this), 0);
   }
 
   isEditing(): boolean {
-    return this.editing;
+    return this.editing();
+  }
+
+  onEditorInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.editorDisplay.set(input.value);
+    this.editValue.set(this.parseEditorText(input.value));
   }
 
   onDateSelected(event: unknown): void {
     // When a date is selected from the picker, close it immediately
     const dateEvent = event as { value: Date | null };
-    this.editValue = dateEvent.value;
+    this.editValue.set(dateEvent.value);
+    this.editorDisplay.set(this.formatForEditor(dateEvent.value));
     this.picker?.close();
   }
 
   onDateChange(date: Date | null): void {
-    this.editValue = date;
+    this.editValue.set(date);
+    this.editorDisplay.set(this.formatForEditor(date));
   }
 
   onPickerClosed(): void {
@@ -108,7 +117,7 @@ export class EditableDateCellComponent implements OnDestroy {
 
   onBlur(): void {
     // close edit mode when focus leaves input (no selection)
-    this.editing = false;
+    this.editing.set(false);
   }
 
   cancelEdit(): void {
@@ -117,7 +126,7 @@ export class EditableDateCellComponent implements OnDestroy {
       clearTimeout(this.openPickerTimer);
       this.openPickerTimer = null;
     }
-    this.editing = false;
+    this.editing.set(false);
     // Close picker if open
     this.picker?.close();
   }
@@ -127,20 +136,21 @@ export class EditableDateCellComponent implements OnDestroy {
   }
 
   private commitEdit(): void {
-    if (this.editValue) {
-      const originalTime =
-        this.value instanceof Date ? this.value.getTime() : 0;
-      const newTime = this.editValue.getTime();
+    const current = this.resolvedValue();
+    const edit = this.editValue();
+    if (edit) {
+      const originalTime = current instanceof Date ? current.getTime() : 0;
+      const newTime = edit.getTime();
 
       // Only emit if the date has actually changed
       if (newTime !== originalTime) {
-        this.valueChange.emit(this.editValue);
+        this.valueChange.emit(edit);
       }
-    } else if (this.value !== null) {
+    } else if (current !== null) {
       // User cleared the date — emit null so the parent can persist the clear
       this.valueChange.emit(null);
     }
-    this.editing = false;
+    this.editing.set(false);
   }
 
   private openPicker(): void {
@@ -148,6 +158,33 @@ export class EditableDateCellComponent implements OnDestroy {
       this.picker?.open();
     }
     this.openPickerTimer = null;
+  }
+
+  private formatForEditor(date: Date | null): string {
+    return date ? (this.datePipe.transform(date, this.dateFormat()) ?? '') : '';
+  }
+
+  private parseEditorText(text: string): Date | null {
+    if (text.trim() === '') {
+      return null;
+    }
+    return this.parseStringToDate(text.trim());
+  }
+
+  private resolvedValue(): Date | null {
+    return this.computeInternalValue(this.value());
+  }
+
+  private computeInternalValue(
+    val: Date | string | null | undefined,
+  ): Date | null {
+    if (val === null || val === undefined) {
+      return null;
+    }
+    if (typeof val === 'string') {
+      return this.parseStringToDate(val.trim());
+    }
+    return isNaN(val.getTime()) ? null : this.normalizeDateToLocalMidnight(val);
   }
 
   private parseStringToDate(trimmed: string): Date | null {
