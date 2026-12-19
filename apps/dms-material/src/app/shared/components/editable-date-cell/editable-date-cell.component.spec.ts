@@ -1,4 +1,3 @@
-/* eslint-disable vitest/no-disabled-tests -- red-phase Story 36.1 contract tests; Story 36.2 removes the .skip() markers. Also exempts this file from the no-skipped-tests sentinel (src/no-skipped-tests.spec.ts), per the repo's documented red-phase exemption convention. */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatNativeDateModule } from '@angular/material/core';
 import { EditableDateCellComponent } from './editable-date-cell.component';
@@ -64,10 +63,8 @@ describe('EditableDateCellComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('2024-01-15');
   });
 
-  // red-phase: Story 36.2 removes this .skip()
   describe('typing into the editor (real DOM events)', () => {
-    // red-phase: Story 36.2 removes this .skip()
-    it.skip('entering edit mode renders the editor input holding the current date text', () => {
+    it('entering edit mode renders the editor input holding the current date text', () => {
       const input = openEditorViaRealClick();
       // The date cell commits via MatDatepicker, so the editor is the
       // datepicker input. The display span must be gone.
@@ -78,8 +75,7 @@ describe('EditableDateCellComponent', () => {
       expect(input.value).toBe('01/15/2024');
     });
 
-    // red-phase: Story 36.2 removes this .skip()
-    it.skip('a real input event on the editor input updates editValue with the typed date', () => {
+    it('a real input event on the editor input updates editValue with the typed date', () => {
       const input = openEditorViaRealClick();
       input.value = '02/20/2024';
       input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -92,8 +88,7 @@ describe('EditableDateCellComponent', () => {
       expect(component.editValue).toEqual(new Date(2024, 1, 20));
     });
 
-    // red-phase: Story 36.2 removes this .skip()
-    it.skip('a datepicker selection commits and emits the selected Date via valueChange', () => {
+    it('a datepicker selection commits and emits the selected Date via valueChange', () => {
       const spy = vi.spyOn(component.valueChange, 'emit');
       openEditorViaRealClick();
       // The MatDatepicker selection has no raw DOM event to dispatch — its
