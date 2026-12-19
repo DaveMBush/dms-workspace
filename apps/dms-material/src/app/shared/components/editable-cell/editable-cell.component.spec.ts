@@ -1,4 +1,3 @@
-/* eslint-disable vitest/no-disabled-tests -- red-phase Story 36.1 contract tests; Story 36.2 removes the .skip() markers. Also exempts this file from the no-skipped-tests sentinel (src/no-skipped-tests.spec.ts), per the repo's documented red-phase exemption convention. */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditableCellComponent } from './editable-cell.component';
 
@@ -214,18 +213,15 @@ describe('EditableCellComponent', () => {
     });
   });
 
-  // red-phase: Story 36.2 removes this .skip()
   describe('typing into the editor (real DOM events)', () => {
-    // red-phase: Story 36.2 removes this .skip()
-    it.skip('click-to-edit opens the editor', () => {
+    it('click-to-edit opens the editor', () => {
       fixture.detectChanges();
       component.startEdit();
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('input')).toBeTruthy();
     });
 
-    // red-phase: Story 36.2 removes this .skip()
-    it.skip('typed text stays in the editor input after a real input event', () => {
+    it('typed text stays in the editor input after a real input event', () => {
       component.startEdit();
       fixture.detectChanges();
       const input = fixture.nativeElement.querySelector(
@@ -240,8 +236,7 @@ describe('EditableCellComponent', () => {
       expect(input.value).toBe('42');
     });
 
-    // red-phase: Story 36.2 removes this .skip()
-    it.skip('typing then pressing Enter emits valueChange with the parsed number', () => {
+    it('typing then pressing Enter emits valueChange with the parsed number', () => {
       const spy = vi.spyOn(component.valueChange, 'emit');
       component.startEdit();
       fixture.detectChanges();
