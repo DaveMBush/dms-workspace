@@ -85,7 +85,7 @@ describe('EditableDateCellComponent', () => {
       // typed/selected date ends up in editValue through real event dispatch,
       // and the editor input holds the typed text.
       expect(input.value).toBe('02/20/2024');
-      expect(component.editValue).toEqual(new Date(2024, 1, 20));
+      expect(component.editValue()).toEqual(new Date(2024, 1, 20));
     });
 
     it('a datepicker selection commits and emits the selected Date via valueChange', () => {
@@ -99,7 +99,7 @@ describe('EditableDateCellComponent', () => {
       component.onPickerClosed();
       fixture.detectChanges();
       expect(spy).toHaveBeenCalledWith(selected);
-      expect(component.editing).toBe(false);
+      expect(component.editing()).toBe(false);
     });
   });
 });
