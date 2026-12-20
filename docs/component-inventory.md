@@ -69,6 +69,8 @@ All components are standalone, use `OnPush` change detection, and use `inject()`
 **Route**: `/account/:accountId/sold`
 **Purpose**: Table of closed/sold positions with gain/loss calculation.
 
+**Features**: Columns `buy`, `buy_date`, `quantity`, `sell`, `sell_date` declare `editable: true`; inline editor wiring via `dms-editable-cell` / `dms-editable-date-cell` is pending (Story 36.2 Task 3 — not implemented), so cells currently render as read-only text.
+
 **Utilities**:
 
 - `classifyCapitalGain.function.ts` — short-term (< 1yr) vs long-term gain classification
@@ -100,7 +102,7 @@ All components are standalone, use `OnPush` change detection, and use `inject()`
 **Features**:
 
 - `BaseTableComponent` with virtual scroll
-- Inline editing columns: `symbol`, `distribution`, `distributions_per_year`, `ex_date`, `risk_group_id`
+- Inline editing columns: `distribution`, `distributions_per_year`, `ex_date` (rendered as `dms-editable-cell` / `dms-editable-date-cell`); `symbol` and `risk_group` render as plain text
 - Add symbol dialog: autocomplete search + risk group selection
 - Sync from screener action button
 - Expired symbols filtered out by default
@@ -149,22 +151,39 @@ All components are standalone, use `OnPush` change detection, and use `inject()`
 
 **File**: `apps/dms-material/src/app/shared/components/editable-cell/`
 **Selector**: `dms-editable-cell`
-**Purpose**: Table cell that toggles between display text and a `MatInput` on click. Saves on blur / Enter.
+**Purpose**: Table cell that toggles between display text and a `MatInput` on click. Saves on blur / Enter after parsing and validating against `min`/`max` (NaN/empty input shows a validation error and does not save).
 
-| Input   | Type                              | Description        |
-| ------- | --------------------------------- | ------------------ |
-| `value` | `InputSignal<string \| number>`   | Current cell value |
-| `type`  | `InputSignal<'text' \| 'number'>` | Input type         |
+| Input             | Type                                                                    | Description                                      |
+| ----------------- | ----------------------------------------------------------------------- | ------------------------------------------------ |
+| `value`           | `InputSignal<number>` (`input.required`)                                | Current cell value (numeric only)                |
+| `min`             | `InputSignal<number>`                                                   | Minimum accepted value                           |
+| `max`             | `InputSignal<number>`                                                   | Maximum accepted value                           |
+| `step`            | `InputSignal<number>` (default `1`)                                     | Numeric input step                               |
+| `format`          | `InputSignal<'currency' \| 'decimal' \| 'number'>` (default `'number'`) | Display formatting of the cell                   |
+| `decimalFormat`   | `InputSignal<string>` (default `'1.2-2'`)                               | `DecimalPipe` fraction size for `decimal` format |
+| `testIdFieldName` | `InputSignal<string>` (default `''`)                                    | Field name used in aria label / test IDs         |
+| `testId`          | `InputSignal<string>` (default `''`)                                    | Test ID for the cell                             |
 
-| Output        | Type                                 | Description         |
-| ------------- | ------------------------------------ | ------------------- |
-| `valueChange` | `OutputEmitterRef<string \| number>` | Emits updated value |
+| Output        | Type                       | Description                                                           |
+| ------------- | -------------------------- | --------------------------------------------------------------------- |
+| `valueChange` | `OutputEmitterRef<number>` | Emits the parsed number only when it differs from the current `value` |
 
 ### `EditableDateCellComponent`
 
 **File**: `apps/dms-material/src/app/shared/components/editable-date-cell/`
 **Selector**: `dms-editable-date-cell`
-**Purpose**: Same as `EditableCellComponent` but wraps a `MatDatepicker`.
+**Purpose**: Table cell that toggles between display text and an editor backed by a `MatDatepicker`. Clicking opens edit mode and auto-opens the picker; typing is parsed from the configured date format. Commits on picker selection / Enter (or on picker close); cancelling emits nothing.
+
+| Input             | Type                                                                | Description                                                 |
+| ----------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `value`           | `InputSignal<Date \| string \| null \| undefined>` (default `null`) | Current cell date; ISO or display-format strings are parsed |
+| `dateFormat`      | `InputSignal<string>` (default `'MM/dd/yyyy'`)                      | Display/editor date format                                  |
+| `testIdFieldName` | `InputSignal<string>` (default `''`)                                | Field name used in aria label / picker test IDs             |
+| `testId`          | `InputSignal<string>` (default `''`)                                | Test ID for the cell                                        |
+
+| Output        | Type                                       | Description                                                                                                                           |
+| ------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `valueChange` | `EventEmitter<Date \| null>` (`@Output()`) | Emits the new `Date` only when changed; emits `null` when a previously-set date is cleared; emits nothing when unchanged or cancelled |
 
 ### `ConfirmDialogComponent`
 
