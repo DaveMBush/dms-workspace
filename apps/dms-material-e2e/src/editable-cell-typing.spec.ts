@@ -12,7 +12,8 @@ import { seedUniverseE2eData } from './helpers/seed-universe-e2e-data.helper';
  * events that the OnPush/zoneless editors rely on. pressSequentially
  * dispatches real key events so every keystroke flows through the component.
  *
- * NOTE — Sold Positions (Story 36.3 AC #3) is intentionally NOT covered
+ * NOTE — Sold Positions is intentionally NOT covered (removed from this
+ * story's scope in review resolution 2026-12-20: it has no editable cells)
  * here: apps/dms-material/src/app/account-panel/sold-positions has no
  * #cellTemplate (Story 36.2 Task 3 / review finding F2), so its editable
  * columns render static text through #defaultCell and no editable testid
@@ -64,17 +65,6 @@ function getRowBySymbol(
   });
 }
 
-/**
- * Helper: type `symbol` into the Symbol filter and wait until only that
- * row remains, so editable-cell testids are unambiguous.
- */
-async function filterBySymbol(page: Page, symbol: string): Promise<void> {
-  await page.locator('input[placeholder="Search Symbol"]').fill(symbol);
-  await expect(getRowBySymbol(page, symbol)).toBeVisible({
-    timeout: 15000,
-  });
-}
-
 // ─── Open Positions: numeric editable cell (Buy price) ──────────────────────
 
 test.describe('Editable cell typing - Open Positions (Story 36.3)', () => {
@@ -100,7 +90,10 @@ test.describe('Editable cell typing - Open Positions (Story 36.3)', () => {
     await clearSortFilterState(page);
     await page.goto(`/account/${accountId}/open`);
     await waitForOpenPositionRows(page);
-    await filterBySymbol(page, symbols[0]);
+    // No symbol filter here: the server-side filter (X-Sort-Filter-State)
+    // would drop the rows the tests target (they use symbols[1]/symbols[2],
+    // not symbols[0]). Unique Date.now()-suffixed symbols + getRowBySymbol
+    // keep each test's row unambiguous without filtering.
   });
 
   test('typed digits appear in the buy price editor and commit on Enter (AC #1, #2)', async ({
@@ -110,9 +103,8 @@ test.describe('Editable cell typing - Open Positions (Story 36.3)', () => {
     // mutated state left behind by the other tests, whatever order they run
     // in (the Buy price edit persists to the shared test database).
     const symbol = symbols[1];
-    const buyCell = getRowBySymbol(page, symbol).locator(
-      '[data-testid="editable-buy-price"]',
-    );
+    const row = getRowBySymbol(page, symbol);
+    const buyCell = row.locator('[data-testid="editable-buy-price"]');
 
     // AC #1: the editable cell exists by testid and shows the seeded Buy
     // price (seed-open-positions-e2e-data: symbols[1] buy = 25).
@@ -121,7 +113,9 @@ test.describe('Editable cell typing - Open Positions (Story 36.3)', () => {
 
     // Open the editor by clicking the display span.
     await buyCell.click();
-    const input = page.locator('input[data-testid="editable-buy-price-input"]');
+    // Scoped to the row: the editor input is not a DOM descendant of the
+    // display span (edit mode replaces it), but the testid is unique per column.
+    const input = row.locator('input[data-testid="editable-buy-price-input"]');
     await expect(input).toBeVisible();
 
     // Select-all first: the editor opens pre-filled with the current value,
@@ -140,7 +134,7 @@ test.describe('Editable cell typing - Open Positions (Story 36.3)', () => {
     await expect(buyCell).toContainText('$12.34');
   });
 
-  test('invalid input shows an inline error and leaves the displayed value unchanged (AC #5)', async ({
+  test('invalid input shows an inline error and leaves the displayed value unchanged (AC #4)', async ({
     page,
   }) => {
     // Uses symbols[2] (seeded buy = 90) to avoid depending on state mutated
@@ -152,7 +146,9 @@ test.describe('Editable cell typing - Open Positions (Story 36.3)', () => {
     expect(originalText).toBe('$90.00');
 
     await buyCell.click();
-    const input = page.locator('input[data-testid="editable-buy-price-input"]');
+    // Scoped to the row: the editor input is not a DOM descendant of the
+    // display span (edit mode replaces it), but the testid is unique per column.
+    const input = row.locator('input[data-testid="editable-buy-price-input"]');
     await input.pressSequentially('abc', { delay: 20 });
     await input.press('Enter');
 
@@ -161,9 +157,10 @@ test.describe('Editable cell typing - Open Positions (Story 36.3)', () => {
     await expect(row.locator('.validation-error[role="alert"]')).toBeVisible();
     await expect(input).toBeVisible();
 
-    // Escape cancels the edit; the displayed value is the original one,
+    // Escape on the focused editor cancels the edit; the displayed value
+    // is the original one,
     // i.e. nothing invalid was persisted.
-    await page.keyboard.press('Escape');
+    await input.press('Escape');
     await expect(input).toBeHidden();
     await expect(buyCell).toContainText(originalText);
   });
@@ -198,7 +195,8 @@ test.describe('Editable cell typing - Global Universe (Story 36.3)', () => {
     await clearSortFilterState(page);
     await page.goto('/global/universe');
     await waitForUniverseRows(page);
-    await filterBySymbol(page, symbols[0]);
+    // No symbol filter: the seeded symbol is unique (Date.now()-suffixed)
+    // and getRowBySymbol locates it directly, so filtering is unnecessary.
   });
 
   test('typed digits appear in the distribution editor and commit on Enter (AC #1, #2)', async ({
