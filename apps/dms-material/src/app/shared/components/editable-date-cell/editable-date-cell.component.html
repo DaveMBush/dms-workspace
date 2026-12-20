@@ -1,4 +1,4 @@
-@if (editing()) {
+@if (editing$()) {
   <mat-form-field appearance="outline" class="edit-field">
     <input
       matInput
@@ -12,9 +12,7 @@
       (keydown.enter)="saveEdit()"
       placeholder="MM/DD/YYYY"
       aria-label="Edit date"
-      [attr.data-testid]="
-        testIdFieldName() ? testIdFieldName() + '-picker' : null
-      "
+      [attr.data-testid]="pickerTestId$()"
     />
     <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
     <mat-datepicker #picker (closed)="onPickerClosed()"></mat-datepicker>
@@ -22,16 +20,14 @@
 } @else {
   <span
     class="display-value"
-    [attr.data-testid]="testId()"
-    [attr.aria-label]="
-      value() ? (value() | date: dateFormat()) : 'Click to set date'
-    "
+    [attr.data-testid]="testId$()"
+    [attr.aria-label]="ariaLabel$()"
     role="button"
     tabindex="0"
     (click)="startEdit()"
     (keydown.enter)="startEdit()"
     (keydown.space)="startEdit()"
   >
-    {{ value() ? (value() | date: dateFormat()) : '' }}
+    {{ displayText$() }}
   </span>
 }
