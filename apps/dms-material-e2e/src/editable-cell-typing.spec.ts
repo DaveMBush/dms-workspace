@@ -121,9 +121,7 @@ test.describe('Editable cell typing - Open Positions (Story 36.3)', () => {
 
     // Open the editor by clicking the display span.
     await buyCell.click();
-    const input = page.locator(
-      'input[data-testid="editable-buy-price-input"]',
-    );
+    const input = page.locator('input[data-testid="editable-buy-price-input"]');
     await expect(input).toBeVisible();
 
     // Select-all first: the editor opens pre-filled with the current value,
@@ -154,9 +152,7 @@ test.describe('Editable cell typing - Open Positions (Story 36.3)', () => {
     expect(originalText).toBe('$90.00');
 
     await buyCell.click();
-    const input = page.locator(
-      'input[data-testid="editable-buy-price-input"]',
-    );
+    const input = page.locator('input[data-testid="editable-buy-price-input"]');
     await input.pressSequentially('abc', { delay: 20 });
     await input.press('Enter');
 
