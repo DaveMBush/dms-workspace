@@ -10,7 +10,7 @@
       (click)="themeService.toggleTheme()"
       aria-label="Toggle theme"
     >
-      <mat-icon aria-hidden="true" [fontIcon]="darkModeIcon$()"></mat-icon>
+      <mat-icon>{{ darkModeIcon$() }}</mat-icon>
     </button>
   </mat-toolbar>
 </nav>

@@ -109,19 +109,13 @@ test.describe('Theme Switching', () => {
     const themeButton = page.locator('button[aria-label="Toggle theme"]');
 
     // In light mode, should show dark_mode icon
-    await expect(themeButton.locator('mat-icon')).toHaveAttribute(
-      'fontIcon',
-      'dark_mode',
-    );
+    await expect(themeButton.locator('mat-icon')).toContainText('dark_mode');
 
     // Toggle to dark
     await themeButton.click();
 
     // In dark mode, should show light_mode icon
-    await expect(themeButton.locator('mat-icon')).toHaveAttribute(
-      'fontIcon',
-      'light_mode',
-    );
+    await expect(themeButton.locator('mat-icon')).toContainText('light_mode');
   });
 
   test('should handle invalid theme value in localStorage', async ({
