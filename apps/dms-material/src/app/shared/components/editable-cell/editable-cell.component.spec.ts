@@ -3,8 +3,8 @@
 // project's vitest/analogjs setup silently drops `it.skip` tasks during
 // collection ("No test found in suite" under direct runs, hidden by nx's
 // passWithNoTests). Named imports make skipped tests collect and report.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EditableCellComponent } from './editable-cell.component';
 
 describe('EditableCellComponent', () => {

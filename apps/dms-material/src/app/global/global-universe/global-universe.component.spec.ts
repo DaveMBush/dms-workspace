@@ -2519,26 +2519,25 @@ describe('GlobalUniverseComponent - inline cell commits (Epic 37.1 red phase)', 
   let selectUniversesMock: ReturnType<typeof vi.fn>;
   let mockUniverseService: { universes: ReturnType<typeof signal<Universe[]>> };
 
-  const makeUniverse = (id: string): Universe =>
-    ({
-      id,
-      symbol: 'AAPL',
-      name: 'Apple Inc.',
-      distribution: 1.5,
-      distributions_per_year: 4,
-      last_price: 150,
-      most_recent_sell_date: '',
-      most_recent_sell_price: 0,
-      ex_date: '',
-      risk_group_id: 'rg1',
-      expired: false,
-      is_closed_end_fund: false,
-      position: 100,
-      avg_purchase_yield_percent: 0,
-      volatilityLong: null,
-      volatilityShort: null,
-      deletable: true,
-    });
+  const makeUniverse = (id: string): Universe => ({
+    id,
+    symbol: 'AAPL',
+    name: 'Apple Inc.',
+    distribution: 1.5,
+    distributions_per_year: 4,
+    last_price: 150,
+    most_recent_sell_date: '',
+    most_recent_sell_price: 0,
+    ex_date: '',
+    risk_group_id: 'rg1',
+    expired: false,
+    is_closed_end_fund: false,
+    position: 100,
+    avg_purchase_yield_percent: 0,
+    volatilityLong: null,
+    volatilityShort: null,
+    deletable: true,
+  });
 
   beforeEach(async () => {
     localStorage.clear();
