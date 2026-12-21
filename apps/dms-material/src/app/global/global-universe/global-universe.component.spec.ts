@@ -2622,6 +2622,46 @@ describe('GlobalUniverseComponent - inline cell commits (Epic 37.1 red phase)', 
       value: 12,
     });
   });
+
+  // Epic 37.1 red phase: skipped until Story 37.2 adds the testId bindings; see story file.
+  it.skip('renders a data-testid attribute for the distributions_per_year editable cell', async () => {
+    // First pass: render the parent so the nested <dms-base-table> host and its
+    // cdk-virtual-scroll-viewport element are created.
+    fixture.detectChanges();
+
+    // jsdom has no layout engine, so the cdk-virtual-scroll-viewport reports a zero
+    // clientHeight and CDK renders no body rows. Give it a real height (as in
+    // global-universe-column-widths.spec.ts) before change detection so *matRowDef
+    // body cells are created for these assertions.
+    const viewportEl = fixture.nativeElement.querySelector(
+      'cdk-virtual-scroll-viewport',
+    );
+    Object.defineProperty(viewportEl, 'clientHeight', {
+      configurable: true,
+      value: 570,
+    });
+    fixture.detectChanges();
+    // CDK virtual scroll delivers its rendered range on a real animation frame.
+    await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    fixture.detectChanges();
+
+    const cell = fixture.nativeElement.querySelector(
+      '.dms-body-cell[data-column="distributions_per_year"]',
+    );
+    expect(
+      cell,
+      'expected a rendered distributions_per_year body cell',
+    ).toBeTruthy();
+    // Mirrors the `distribution-cell-` testid bound for the distribution cell; Story
+    // 37.2 adds testIdFieldName="distributions-per-year" and
+    // [testId]="'distributions-per-year-cell-' + i" to this cell's editable cell.
+    // The @case ('distributions_per_year') branch binds no testId today, so this
+    // fails red until Story 37.2 lands the bindings.
+    const testIdEl = cell.querySelector(
+      '[data-testid="distributions-per-year-cell-0"]',
+    );
+    expect(testIdEl).toBeTruthy();
+  });
 });
 
 describe('GlobalUniverseComponent - Filter State Restoration', () => {
