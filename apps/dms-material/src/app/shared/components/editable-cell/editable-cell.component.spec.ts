@@ -1,3 +1,9 @@
+/* eslint-disable vitest/no-disabled-tests */
+// Explicit vitest imports are required here: with globals-only access, this
+// project's vitest/analogjs setup silently drops `it.skip` tasks during
+// collection ("No test found in suite" under direct runs, hidden by nx's
+// passWithNoTests). Named imports make skipped tests collect and report.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditableCellComponent } from './editable-cell.component';
 
@@ -248,6 +254,77 @@ describe('EditableCellComponent', () => {
       input.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
       );
+      expect(spy).toHaveBeenCalledWith(250);
+    });
+  });
+
+  // Epic 37 red-phase contract tests (Story 37.1). These pin the "typed text
+  // stays in the editor and commits on Enter / blur" behavior through real DOM
+  // events. They are intentionally `it.skip` in the red phase; Story 37.2
+  // un-skips them once the `[ngModel]` one-way write-back is replaced by the
+  // `afterRenderEffect` + `(input)` pattern from editable-date-cell.
+  describe('typed input survives change detection and commits (Epic 37 red phase)', () => {
+    // Native value setter bypasses any Angular/Material write-back so the DOM
+    // element actually holds the typed text before change detection runs.
+    const nativeValueSetter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    )!.set!;
+
+    function typeIntoEditor(text: string): HTMLInputElement {
+      const input = fixture.nativeElement.querySelector(
+        'input',
+      ) as HTMLInputElement;
+      nativeValueSetter.call(input, text);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return input;
+    }
+
+    function openEditor(): HTMLInputElement {
+      fixture.detectChanges();
+      component.startEdit();
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    }
+
+    it.skip('typed text survives change detection (native value setter)', () => {
+      openEditor();
+      const input = typeIntoEditor('42');
+      fixture.detectChanges();
+      expect(input.value).toBe('42');
+    });
+
+    it.skip('Enter after typing emits valueChange with the parsed number once', () => {
+      const spy = vi.spyOn(component.valueChange, 'emit');
+      openEditor();
+      const input = typeIntoEditor('250');
+      input.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+      );
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(250);
+    });
+
+    it.skip('Escape after typing emits nothing and restores the display value', () => {
+      const spy = vi.spyOn(component.valueChange, 'emit');
+      openEditor();
+      const input = typeIntoEditor('250');
+      input.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+      fixture.detectChanges();
+      expect(spy).not.toHaveBeenCalled();
+      const span = fixture.nativeElement.querySelector(
+        '.display-value',
+      ) as HTMLElement;
+      expect(span.textContent?.trim()).toBe('100');
+    });
+
+    it.skip('blur after typing commits the parsed number', () => {
+      const spy = vi.spyOn(component.valueChange, 'emit');
+      openEditor();
+      const input = typeIntoEditor('250');
+      input.dispatchEvent(new FocusEvent('blur'));
       expect(spy).toHaveBeenCalledWith(250);
     });
   });
