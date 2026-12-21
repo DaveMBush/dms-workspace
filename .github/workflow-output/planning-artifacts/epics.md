@@ -1641,3 +1641,64 @@ I want the component inventory to state which tables support inline editing and 
 **Given** `docs/component-inventory.md` lists inline price/date editing only under Open Positions, its `SoldPositionsComponent` section mentions no editing, and the `EditableCellComponent` input/output table in that file has drifted from the actual signal-based API (`value` is `input.required<number>()`, `format`/`min`/`max`/`step` inputs, `valueChange` is `output<number>()`)
 **When** the docs are updated to (a) state that Sold Positions now supports inline editing of `buy`, `buy_date`, `quantity`, `sell`, and `sell_date`, (b) refresh the `EditableCellComponent`/`EditableDateCellComponent` API tables to match the live component signatures, and (c) keep the existing Global Universe inline-editing list accurate
 **Then** the documentation accurately describes every editable surface and no documented editable field is missing from the code (and vice versa)
+
+## Epic 37: Edit Fields Retry
+
+Users can type a new value into each of the five named inline cells — Global Universe `Distribution` and `Dist/Year`, and Open Positions `Buy`, `Quantity`, and `Sell` — see the characters they type, and have the value commit and persist, which they could not do after Epic 36. At the same time every change Epic 36 made outside those five fields is undone: the shell dark-mode toggle markup, the e2e theme assertions that were rewritten to match it, and any other file Epic 36 touched for its own convenience, all return to their pre-Epic-36 state. Editing surfaces that are not cells stay exactly as they are: the dividend/deposit dialog, the account node-editor rename, and confirmation dialogs keep their current behavior and are not edited.
+
+**ADs covered:** AD-2 (edits persist by mutating the smart-signals `Top` proxy tree through the existing domain-effect pattern — no parallel state, no direct HttpClient), AD-4 (standalone/zoneless/OnPush component contract — the editable-cell fix must preserve it), AD-9 (trade buy/sell/quantity edits feed the derived capital-gains computation, so Open Positions edits must persist through the same trades proxy)
+**FRs covered:** FR-4 (inline editing of open-position price/quantity/date), FR-8 (inline editing of the CEF universe distribution/distributions-per-year), FR-2 (open positions remain recordable/consistent)
+
+Verbatim prose preserved from the input file (`.github/epic-descriptions/epics-2026-12-20.md`):
+
+- "In Epic 36, you attempted to implement editable fields in various tables, but you completed messed this up. Not only are the fields I intended you to fix not fixed but you modified other fields that I had no intention of you changing. You need to revert back to the previous state and then correctly implement the editable fields as originally intended."
+- "An example of edits that are not working include: - Universe - Distribution - Dist/Year - Open Positions - Buy - Quantity - Sell"
+- "There are other ways of editing in the application that don't involve editing a cell directly, those should remain as they are."
+
+### Story 37.1: Red-phase unit tests for the five named inline cells and the Epic 36 revert
+
+As a developer,
+I want skipped unit tests that drive real DOM `input`/`keydown` events into the `dms-editable-cell` editors used by Global Universe `distribution`/`distributions_per_year` and Open Positions `buy`/`quantity`/`sell`, and that assert the Epic 36 shell/theme markup is back to its pre-Epic-36 form,
+So that the retry has an executable contract for both halves of the fix before any code changes, and the existing component tests cannot keep passing while typing stays dead.
+
+**Acceptance Criteria:**
+
+**Given** Epic 36 landed with `editable-cell.component.ts`/`.html` functionally unchanged (Story 36.2's own review recorded this as verdict `needs-human`, finding F1), all five named cells render `dms-editable-cell`, and `apps/dms-material/src/app/shell/shell.html` line 13 uses `<mat-icon aria-hidden="true" [fontIcon]="darkModeIcon$()"></mat-icon>` where Epic 36's commit `f4ba3281` replaced the content-ligature form `<mat-icon>{{ darkModeIcon$() }}</mat-icon>`
+**When** new unit tests are written that (a) mount `dms-editable-cell`, enter edit mode, dispatch a real `input` event on the rendered editor input, assert the input's value reflects the typed text, then dispatch Enter and assert `valueChange` emits the parsed number; (b) assert the same commit path through `GlobalUniverseComponent` for `distribution` and `distributions_per_year` and through `OpenPositionsComponent` for `buy`, `quantity`, and `sell`; and (c) assert the shell's dark-mode icon markup matches the pre-Epic-36 form — and every new test is marked `it.skip()` in code with a note that Story 37.2 removes the skips
+**Then** the full unit suite stays green with the skips in place, no `it.skip` survives without a recognised exemption, and each skipped test names the file and case the implementation story must make pass
+
+### Story 37.2: Revert Epic 36's out-of-scope changes and fix the five inline cells
+
+As a user,
+I want the unrelated fields Epic 36 touched restored to their previous state and the five named cells to actually accept typed input,
+So that inline editing works where I asked for it and nothing else in the app moved.
+
+**Acceptance Criteria:**
+
+**Given** Story 37.1's skipped tests exist and commit `f4ba3281` touched exactly five files (`apps/dms-material/src/app/shell/shell.html`, `apps/dms-material-e2e/src/theme.spec.ts`, `package.json`, `pnpm-lock.yaml`, and the Story 36.2 review-findings doc)
+**When** the skip markers are removed and confirmed red, then (a) `shell.html` and `theme.spec.ts` are reverted to their pre-Epic-36 content and the `@playwright/test` version bump is deliberately kept because root `playwright` is already at the newer version and reverting it recreates the version skew that makes `dms-material-e2e` collect zero tests; (b) the dead typing in `apps/dms-material/src/app/shared/components/editable-cell/` is diagnosed and fixed following the working `editable-date-cell` pattern (`afterRenderEffect` writing to the editor element plus an `(input)` handler, instead of a one-way `[ngModel]` binding inside an OnPush component in a zoneless app), with the diagnosis recorded in the story's Dev Agent Record; and (c) the Universe persistence path is verified end to end rather than assumed, since `GlobalUniverseComponent` emits a `cellEdit` output that has no consumer anywhere in the app
+**Then** every previously-skipped test passes, the five named cells commit typed values through the SmartNgRX proxy (`findTradeById` for Open Positions, the `pendingEdits$` overlay for Global Universe), `git diff` shows no change to `account-panel/div-dep-modal/`, `shared/components/edit/node-editor.component.ts`, or any confirmation dialog, and no field gains edit capability that did not already declare it
+
+### Story 37.3: E2E test that the five named cells accept typed input and commit
+
+As a developer,
+I want an e2e test that types real characters into the Global Universe `Distribution`/`Dist/Year` and Open Positions `Buy`/`Quantity`/`Sell` cells and asserts the committed value replaces the cell text,
+So that a regression to dead typing on exactly these five fields fails CI.
+
+**Acceptance Criteria:**
+
+**Given** Story 37.2 has landed and the five named cells accept typed input
+**When** an e2e test loads Global Universe and types into the `Distribution` and `Dist/Year` cells, then loads an account's Open Positions tab and types into the `Buy`, `Quantity`, and `Sell` cells — asserting after each that the typed characters appear in the focused input before Enter is pressed and that the committed value replaces the cell's display text — with no `.skip`/`.only` markers
+**Then** the e2e run passes in the existing `dms-material-e2e` Playwright app on Chromium and Firefox, and a regression where the editor opens but typed characters do not appear causes the run to fail
+
+### Story 37.4: Correct the inline-editing documentation Epic 36 left inaccurate
+
+As a maintainer,
+I want the component inventory to describe the actual post-retry inline-editing surface,
+So that documented editable fields match the code and the Epic 36 doc claims that never landed are not carried forward as fact.
+
+**Acceptance Criteria:**
+
+**Given** `docs/component-inventory.md` currently states that Sold Positions inline-editor wiring is pending Story 36.2 Task 3, that story's Task 3 was never implemented, and the `EditableCellComponent` API table was rewritten by Story 36.4 to describe a signal API whose editor does not actually work
+**When** the docs are updated to describe the inline-editing surface as it is after Story 37.2 — which cells are live editors, which are read-only text, and what the `EditableCellComponent` editor mechanism actually is — and to stop presenting unlanded work as pending-implementation fact
+**Then** the documentation accurately describes every editable surface, no documented editable field is missing from the code, and no code field is documented as editable that renders read-only
