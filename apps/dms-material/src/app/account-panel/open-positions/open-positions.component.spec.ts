@@ -1,8 +1,14 @@
+/* eslint-disable vitest/no-disabled-tests -- red-phase Story 37.1 container-level commit contract tests for the named inline cells; Story 37.2 removes the .skip() markers. Also exempts this file from the no-skipped-tests sentinel (src/no-skipped-tests.spec.ts) and scripts/check-no-skipped-tests.sh, per the repo's documented red-phase exemption convention. */
+// Epic 37.1 red phase: `it.skip` container-level commit tests for the named
+// inline cells. Tests pin existing behavior and are unskipped in Story 37.2.
+// Named vitest imports are required: with globals-only access, this
+// project's vitest/analogjs setup silently drops `it.skip` tasks.
+
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SortFilterStateService } from '../../shared/services/sort-filter-state.service';
 import { currentAccountSignalStore } from '../../store/current-account/current-account.signal-store';
 import { OpenPosition } from '../../store/trades/open-position.interface';
@@ -565,6 +571,49 @@ describe('OpenPositionsComponent', () => {
 
         expect(mockTrade.quantity).toBe(100); // Unchanged
       });
+    });
+
+    // Epic 37.1 red phase: skipped container-level commit tests (AC #2) pinning
+    // that the named editable cells mutate the Trade proxy found via the
+    // findTradeById path against the mocked openPositionsService.trades()
+    // signal. Expected to pass; unskipped in Story 37.2.
+    // Deliberately NO onSellChange test that closes the trade — that deletes
+    // the open position and belongs to FR-3 behavior, not this epic.
+    // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
+    it.skip('commits buy price typed in the cell into the Trade proxy', () => {
+      const trade = mockOpenPositionsService
+        .trades()
+        .find((t) => t.id === mockPosition.id)!;
+
+      component.onBuyChange(mockPosition, 12.34);
+
+      expect(trade.buy).toBeCloseTo(12.34);
+    });
+
+    // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
+    it.skip('commits quantity typed in the cell into the Trade proxy', () => {
+      const trade = mockOpenPositionsService
+        .trades()
+        .find((t) => t.id === mockPosition.id)!;
+
+      component.onQuantityChange(mockPosition, 25);
+
+      expect(trade.quantity).toBe(25);
+    });
+
+    // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
+    it.skip('commits non-closing sell price typed in the cell into the Trade proxy', () => {
+      const trade = mockOpenPositionsService
+        .trades()
+        .find((t) => t.id === mockPosition.id)!;
+
+      // 175 with no sell_date set does NOT close the trade (isTradeClosed)
+      component.onSellChange(mockPosition, 175);
+
+      expect(trade.sell).toBe(175);
+      expect(
+        mockOpenPositionsService.deleteOpenPosition,
+      ).not.toHaveBeenCalled();
     });
   });
 

@@ -1,9 +1,18 @@
+/* eslint-disable vitest/no-disabled-tests -- red-phase Story 37.1 container-level commit contract tests for the named inline cells; Story 37.2 removes the .skip() markers. Also exempts this file from the no-skipped-tests sentinel (src/no-skipped-tests.spec.ts) and scripts/check-no-skipped-tests.sh, per the repo's documented red-phase exemption convention. */
+// Epic 37.1 red phase: `it.skip` container-level commit tests for the named
+// inline cells. Tests pin existing behavior; they are unskipped (and expected
+// to pass) in Story 37.2.
+// Explicit vitest imports are required here: with globals-only access, this
+// project's vitest/analogjs setup silently drops `it.skip` tasks during
+// collection. Named imports make skipped tests collect and report.
+
 import { signal, Signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Sort } from '@angular/material/sort';
 import { provideSmartNgRX } from '@smarttools/smart-signals';
 import { of, throwError } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GlobalLoadingService } from '../../shared/services/global-loading.service';
 import { NotificationService } from '../../shared/services/notification.service';
 import { SortFilterStateService } from '../../shared/services/sort-filter-state.service';
@@ -2497,6 +2506,160 @@ describe('GlobalUniverseComponent - Sort State Restoration on Init', () => {
     const component = fixture.componentInstance;
 
     expect(component.sortColumns$()).toEqual([]);
+  });
+});
+
+// Epic 37.1 red phase: skipped container-level commit tests for the named
+// inline cells (AC #2). They pin the contract "onCellEdit commits typed
+// values through handleCellEdit into the store proxy, and cellEdit emits";
+// they are expected to pass and are unskipped in Story 37.2.
+describe('GlobalUniverseComponent - inline cell commits (Epic 37.1 red phase)', () => {
+  let component: GlobalUniverseComponent;
+  let fixture: ComponentFixture<GlobalUniverseComponent>;
+  let selectUniversesMock: ReturnType<typeof vi.fn>;
+  let mockUniverseService: { universes: ReturnType<typeof signal<Universe[]>> };
+
+  const makeUniverse = (id: string): Universe => ({
+    id,
+    symbol: 'AAPL',
+    name: 'Apple Inc.',
+    distribution: 1.5,
+    distributions_per_year: 4,
+    last_price: 150,
+    most_recent_sell_date: '',
+    most_recent_sell_price: 0,
+    ex_date: '',
+    risk_group_id: 'rg1',
+    expired: false,
+    is_closed_end_fund: false,
+    position: 100,
+    avg_purchase_yield_percent: 0,
+    volatilityLong: null,
+    volatilityShort: null,
+    deletable: true,
+  });
+
+  beforeEach(async () => {
+    localStorage.clear();
+    // Get reference to the mocked selector used by handleCellEdit
+    const { selectUniverses } =
+      await import('../../store/universe/selectors/select-universes.function');
+    selectUniversesMock =
+      selectUniverses as unknown as typeof selectUniversesMock;
+
+    const universe = makeUniverse('1');
+    mockUniverseService = {
+      universes: signal<Universe[]>([universe]),
+    };
+    // handleCellEdit reads the same store rows the service caches
+    selectUniversesMock.mockReturnValue([universe]);
+
+    await TestBed.configureTestingModule({
+      imports: [GlobalUniverseComponent],
+      providers: [
+        provideSmartNgRX(),
+        {
+          provide: UniverseSyncService,
+          useValue: {
+            syncFromScreener: vi.fn().mockReturnValue(of({})),
+            isSyncing: vi.fn().mockReturnValue(false),
+          },
+        },
+        {
+          provide: NotificationService,
+          useValue: {
+            success: vi.fn(),
+            error: vi.fn(),
+            showPersistent: vi.fn(),
+          },
+        },
+        { provide: UniverseService, useValue: mockUniverseService },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(GlobalUniverseComponent);
+    component = fixture.componentInstance;
+  });
+
+  afterEach(() => {
+    selectUniversesMock.mockReturnValue([]);
+  });
+
+  // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
+  it.skip('commits distribution through handleCellEdit into the store proxy and emits cellEdit', () => {
+    const spy = vi.spyOn(component.cellEdit, 'emit');
+    // Row from the mocked universeService signal, found by id
+    const row = mockUniverseService.universes().find((u) => u.id === '1')!;
+
+    component.onCellEdit(row, 'distribution', 2.5);
+
+    // The store row selected by id has the committed value
+    const stored = (selectUniversesMock.mock.results.at(-1)?.value ??
+      []) as Universe[];
+    expect(stored.find((u) => u.id === '1')?.distribution).toBe(2.5);
+    // cellEdit emits the committed value
+    expect(spy).toHaveBeenCalledWith({
+      row,
+      field: 'distribution',
+      value: 2.5,
+    });
+  });
+
+  // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
+  it.skip('commits distributions_per_year through handleCellEdit into the store proxy and emits cellEdit', () => {
+    const spy = vi.spyOn(component.cellEdit, 'emit');
+    const row = mockUniverseService.universes().find((u) => u.id === '1')!;
+
+    component.onCellEdit(row, 'distributions_per_year', 12);
+
+    const stored = (selectUniversesMock.mock.results.at(-1)?.value ??
+      []) as Universe[];
+    expect(stored.find((u) => u.id === '1')?.distributions_per_year).toBe(12);
+    expect(spy).toHaveBeenCalledWith({
+      row,
+      field: 'distributions_per_year',
+      value: 12,
+    });
+  });
+
+  // Epic 37.1 red phase: skipped until Story 37.2 adds the testId bindings; see story file.
+  it.skip('renders a data-testid attribute for the distributions_per_year editable cell', async () => {
+    // First pass: render the parent so the nested <dms-base-table> host and its
+    // cdk-virtual-scroll-viewport element are created.
+    fixture.detectChanges();
+
+    // jsdom has no layout engine, so the cdk-virtual-scroll-viewport reports a zero
+    // clientHeight and CDK renders no body rows. Give it a real height (as in
+    // global-universe-column-widths.spec.ts) before change detection so *matRowDef
+    // body cells are created for these assertions.
+    const viewportEl = fixture.nativeElement.querySelector(
+      'cdk-virtual-scroll-viewport',
+    );
+    Object.defineProperty(viewportEl, 'clientHeight', {
+      configurable: true,
+      value: 570,
+    });
+    fixture.detectChanges();
+    // CDK virtual scroll delivers its rendered range on a real animation frame.
+    await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    fixture.detectChanges();
+
+    const cell = fixture.nativeElement.querySelector(
+      '.dms-body-cell[data-column="distributions_per_year"]',
+    );
+    expect(
+      cell,
+      'expected a rendered distributions_per_year body cell',
+    ).toBeTruthy();
+    // Mirrors the `distribution-cell-` testid bound for the distribution cell; Story
+    // 37.2 adds testIdFieldName="distributions-per-year" and
+    // [testId]="'distributions-per-year-cell-' + i" to this cell's editable cell.
+    // The @case ('distributions_per_year') branch binds no testId today, so this
+    // fails red until Story 37.2 lands the bindings.
+    const testIdEl = cell.querySelector(
+      '[data-testid="distributions-per-year-cell-0"]',
+    );
+    expect(testIdEl).toBeTruthy();
   });
 });
 
