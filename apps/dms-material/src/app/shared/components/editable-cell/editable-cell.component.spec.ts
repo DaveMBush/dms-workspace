@@ -1,4 +1,3 @@
-/* eslint-disable vitest/no-disabled-tests -- red-phase Story 37.1 contract tests for the named inline cells; Story 37.2 removes the .skip() markers. Also exempts this file from the no-skipped-tests sentinel (src/no-skipped-tests.spec.ts) and scripts/check-no-skipped-tests.sh, per the repo's documented red-phase exemption convention. */
 // Explicit vitest imports are required here: with globals-only access, this
 // project's vitest/analogjs setup silently drops `it.skip` tasks during
 // collection ("No test found in suite" under direct runs, hidden by nx's
@@ -288,7 +287,7 @@ describe('EditableCellComponent', () => {
     }
 
     // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
-    it.skip('typed text survives change detection (native value setter)', () => {
+    it('typed text survives change detection (native value setter)', () => {
       openEditor();
       const input = typeIntoEditor('42');
       fixture.detectChanges();
@@ -296,7 +295,7 @@ describe('EditableCellComponent', () => {
     });
 
     // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
-    it.skip('Enter after typing emits valueChange with the parsed number once', () => {
+    it('Enter after typing emits valueChange with the parsed number once', () => {
       const spy = vi.spyOn(component.valueChange, 'emit');
       openEditor();
       const input = typeIntoEditor('250');
@@ -308,7 +307,7 @@ describe('EditableCellComponent', () => {
     });
 
     // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
-    it.skip('Escape after typing emits nothing and restores the display value', () => {
+    it('Escape after typing emits nothing and restores the display value', () => {
       const spy = vi.spyOn(component.valueChange, 'emit');
       openEditor();
       const input = typeIntoEditor('250');
@@ -324,7 +323,7 @@ describe('EditableCellComponent', () => {
     });
 
     // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
-    it.skip('blur after typing commits the parsed number', () => {
+    it('blur after typing commits the parsed number', () => {
       const spy = vi.spyOn(component.valueChange, 'emit');
       openEditor();
       const input = typeIntoEditor('250');

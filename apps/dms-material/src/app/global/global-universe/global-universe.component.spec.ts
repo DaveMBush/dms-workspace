@@ -1,4 +1,3 @@
-/* eslint-disable vitest/no-disabled-tests -- red-phase Story 37.1 container-level commit contract tests for the named inline cells; Story 37.2 removes the .skip() markers. Also exempts this file from the no-skipped-tests sentinel (src/no-skipped-tests.spec.ts) and scripts/check-no-skipped-tests.sh, per the repo's documented red-phase exemption convention. */
 // Epic 37.1 red phase: `it.skip` container-level commit tests for the named
 // inline cells. Tests pin existing behavior; they are unskipped (and expected
 // to pass) in Story 37.2.
@@ -2586,7 +2585,7 @@ describe('GlobalUniverseComponent - inline cell commits (Epic 37.1 red phase)', 
   });
 
   // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
-  it.skip('commits distribution through handleCellEdit into the store proxy and emits cellEdit', () => {
+  it('commits distribution through handleCellEdit into the store proxy and emits cellEdit', () => {
     const spy = vi.spyOn(component.cellEdit, 'emit');
     // Row from the mocked universeService signal, found by id
     const row = mockUniverseService.universes().find((u) => u.id === '1')!;
@@ -2606,7 +2605,7 @@ describe('GlobalUniverseComponent - inline cell commits (Epic 37.1 red phase)', 
   });
 
   // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
-  it.skip('commits distributions_per_year through handleCellEdit into the store proxy and emits cellEdit', () => {
+  it('commits distributions_per_year through handleCellEdit into the store proxy and emits cellEdit', () => {
     const spy = vi.spyOn(component.cellEdit, 'emit');
     const row = mockUniverseService.universes().find((u) => u.id === '1')!;
 
@@ -2623,7 +2622,7 @@ describe('GlobalUniverseComponent - inline cell commits (Epic 37.1 red phase)', 
   });
 
   // Epic 37.1 red phase: skipped until Story 37.2 adds the testId bindings; see story file.
-  it.skip('renders a data-testid attribute for the distributions_per_year editable cell', async () => {
+  it('renders a data-testid attribute for the distributions_per_year editable cell', async () => {
     // First pass: render the parent so the nested <dms-base-table> host and its
     // cdk-virtual-scroll-viewport element are created.
     fixture.detectChanges();

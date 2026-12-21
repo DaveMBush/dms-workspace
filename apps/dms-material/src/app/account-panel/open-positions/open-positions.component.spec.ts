@@ -1,4 +1,3 @@
-/* eslint-disable vitest/no-disabled-tests -- red-phase Story 37.1 container-level commit contract tests for the named inline cells; Story 37.2 removes the .skip() markers. Also exempts this file from the no-skipped-tests sentinel (src/no-skipped-tests.spec.ts) and scripts/check-no-skipped-tests.sh, per the repo's documented red-phase exemption convention. */
 // Epic 37.1 red phase: `it.skip` container-level commit tests for the named
 // inline cells. Tests pin existing behavior and are unskipped in Story 37.2.
 // Named vitest imports are required: with globals-only access, this
@@ -580,7 +579,7 @@ describe('OpenPositionsComponent', () => {
     // Deliberately NO onSellChange test that closes the trade — that deletes
     // the open position and belongs to FR-3 behavior, not this epic.
     // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
-    it.skip('commits buy price typed in the cell into the Trade proxy', () => {
+    it('commits buy price typed in the cell into the Trade proxy', () => {
       const trade = mockOpenPositionsService
         .trades()
         .find((t) => t.id === mockPosition.id)!;
@@ -591,7 +590,7 @@ describe('OpenPositionsComponent', () => {
     });
 
     // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
-    it.skip('commits quantity typed in the cell into the Trade proxy', () => {
+    it('commits quantity typed in the cell into the Trade proxy', () => {
       const trade = mockOpenPositionsService
         .trades()
         .find((t) => t.id === mockPosition.id)!;
@@ -602,7 +601,7 @@ describe('OpenPositionsComponent', () => {
     });
 
     // Epic 37.1 red phase: skipped until Story 37.2 lands the fix; see story file.
-    it.skip('commits non-closing sell price typed in the cell into the Trade proxy', () => {
+    it('commits non-closing sell price typed in the cell into the Trade proxy', () => {
       const trade = mockOpenPositionsService
         .trades()
         .find((t) => t.id === mockPosition.id)!;
