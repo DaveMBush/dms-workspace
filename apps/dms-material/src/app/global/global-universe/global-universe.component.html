@@ -272,6 +272,8 @@
           [min]="0"
           [max]="52"
           [step]="1"
+          testIdFieldName="distributions-per-year"
+          [testId]="'distributions-per-year-cell-' + i"
           (valueChange)="onCellEdit(row, 'distributions_per_year', $event)"
         />
         } @case ('yield_percent') {
