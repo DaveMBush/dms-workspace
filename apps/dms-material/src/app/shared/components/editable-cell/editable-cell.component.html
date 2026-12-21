@@ -10,8 +10,7 @@
       [attr.data-testid]="
         testIdFieldName$() ? testIdFieldName$() + '-input' : null
       "
-      [ngModel]="rawEditValue$()"
-      (ngModelChange)="onValueChange($event)"
+      (input)="onEditorInput($event)"
       (keydown.enter)="saveEdit()"
       (keydown.escape)="$event.preventDefault(); cancelEdit()"
       (blur)="saveEdit()"

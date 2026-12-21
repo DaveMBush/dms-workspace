@@ -1,5 +1,6 @@
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -9,19 +10,12 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'dms-editable-cell',
-  imports: [
-    FormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    DecimalPipe,
-    CurrencyPipe,
-  ],
+  imports: [MatFormFieldModule, MatInputModule, DecimalPipe, CurrencyPipe],
   templateUrl: './editable-cell.component.html',
   styleUrl: './editable-cell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -89,6 +83,26 @@ export class EditableCellComponent {
 
   @ViewChild('inputRef') inputRef!: ElementRef<HTMLInputElement>;
 
+  constructor() {
+    // Write back to the DOM only when model and DOM disagree (e.g. after
+    // startEdit() seeds the initial value). Never clobbers live typing because
+    // the (input) handler keeps the model equal to the DOM.
+    // eslint-disable-next-line @smarttools/no-anonymous-functions -- needed to capture this
+    afterRenderEffect(() => {
+      if (!this.isEditing$()) {
+        return;
+      }
+      const el = this.inputRef?.nativeElement;
+      if (!el) {
+        return;
+      }
+      const next = this.rawEditValue$();
+      if (el.value !== next) {
+        el.value = next;
+      }
+    });
+  }
+
   startEdit(): void {
     // Clear state from previous edit cycle to ensure clean start
     this.isCanceling$.set(false);
@@ -107,6 +121,10 @@ export class EditableCellComponent {
   onValueChange(newValue: number | string): void {
     // Store raw string value while editing to preserve decimal punctuation
     this.rawEditValue$.set(String(newValue));
+  }
+
+  onEditorInput(event: Event): void {
+    this.rawEditValue$.set((event.target as HTMLInputElement).value);
   }
 
   saveEdit(): void {
