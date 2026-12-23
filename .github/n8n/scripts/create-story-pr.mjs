@@ -200,10 +200,11 @@ if (remoteRef.ok && remoteRef.out) {
     if (!remoteHas.ok) {
       // Remote tip is not in the local object store at all — do not blindly
       // force-push; require explicit human intervention.
-      fail(
-        'origin branch has diverged and its tip is not present locally',
-        { branch, remoteSha, headSha: headSha.out },
-      );
+      fail('origin branch has diverged and its tip is not present locally', {
+        branch,
+        remoteSha,
+        headSha: headSha.out,
+      });
     }
     // Would a force-push lose real content? Three-dot diff: files only the
     // remote changed since the merge-base are the remote's own commits (the
@@ -289,7 +290,8 @@ if (remoteRef.ok && remoteRef.out) {
           remoteSha,
           headSha: headSha.out,
           files: realDiffs,
-          hint: 'merge or rebase manually, or delete origin/' +
+          hint:
+            'merge or rebase manually, or delete origin/' +
             branch +
             ' if it is a stale orphan',
         },
