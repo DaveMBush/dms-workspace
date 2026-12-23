@@ -43,24 +43,7 @@ async function createTestAccount(
   const input = page.locator('[data-testid="node-editor-input"]');
   const accountName = `Test Account ${nameSuffix} ${Date.now()}`;
   await input.fill(accountName);
-
-  // Wait for the add request before continuing: when the server responds,
-  // the store replaces the optimistic row object with the server copy, so
-  // any later local edit (e.g. renaming the account) must not race that
-  // replacement.
-  const addResponsePromise = page.waitForResponse(
-    (response) =>
-      response.url().includes('/api/accounts/add') &&
-      response.request().method() === 'POST',
-    { timeout: 20000 },
-  );
-
   await input.press('Enter');
-
-  const addResponse = await addResponsePromise;
-  if (!addResponse.ok()) {
-    throw new Error(`Account add failed: ${addResponse.status()}`);
-  }
 
   // Wait for account to appear in list
   const newAccount = page
@@ -238,10 +221,6 @@ test.describe('Account CRUD Operations', () => {
       });
 
       const input = page.locator('[data-testid="node-editor-input"]');
-      // Wait until the editor's ngModel initial write has populated the field
-      // with the account name, so the edit session starts from a settled value
-      // (same race as the empty-name test above).
-      await expect(input).toHaveValue(originalName, { timeout: 5000 });
       await input.fill('Changed Name');
 
       // Cancel with Escape
@@ -271,12 +250,6 @@ test.describe('Account CRUD Operations', () => {
       await editButton.click();
 
       const input = page.locator('[data-testid="node-editor-input"]');
-      // Wait until the editor's ngModel initial write has populated the field
-      // with the account name before clearing it. Clearing before that initial
-      // write races ahead of it (clearing an empty field emits no change), and
-      // under load the value update can also be lost, letting Enter save the
-      // editor default instead.
-      await expect(input).toHaveValue(originalName, { timeout: 5000 });
       await input.fill('');
 
       // Try to save

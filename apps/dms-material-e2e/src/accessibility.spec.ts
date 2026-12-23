@@ -1,6 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from 'playwright/test';
-import { waitForFontsReady } from './helpers/fonts-ready.helper';
 import { login } from './helpers/login.helper';
 
 // ─── Accessibility Tests (GREEN Phase - TDD) ────────────────────────────────
@@ -22,11 +21,6 @@ test.describe('Accessibility - axe-core audits', () => {
     test('should have no accessibility violations on dashboard', async ({
       page,
     }) => {
-      // The shell's theme-toggle icon is a Material Icons ligature. axe's
-      // label-content-name-mismatch rule only ignores ligature text once the icon
-      // font is applied, so wait for web fonts before auditing to avoid a false
-      // violation from the remote font load race.
-      await waitForFontsReady(page);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
@@ -50,11 +44,6 @@ test.describe('Accessibility - axe-core audits', () => {
     test('should have no accessibility violations on universe page', async ({
       page,
     }) => {
-      // The shell's theme-toggle icon is a Material Icons ligature. axe's
-      // label-content-name-mismatch rule only ignores ligature text once the icon
-      // font is applied, so wait for web fonts before auditing to avoid a false
-      // violation from the remote font load race.
-      await waitForFontsReady(page);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
@@ -78,11 +67,6 @@ test.describe('Accessibility - axe-core audits', () => {
     test('should have no accessibility violations on screener page', async ({
       page,
     }) => {
-      // The shell's theme-toggle icon is a Material Icons ligature. axe's
-      // label-content-name-mismatch rule only ignores ligature text once the icon
-      // font is applied, so wait for web fonts before auditing to avoid a false
-      // violation from the remote font load race.
-      await waitForFontsReady(page);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
@@ -97,26 +81,11 @@ test.describe('Accessibility - axe-core audits', () => {
     test.beforeEach(async ({ page }) => {
       await login(page);
       await page.goto('/global/summary', { waitUntil: 'domcontentloaded' });
-      // Wait for the summary card before auditing: the year selector's value
-      // is populated asynchronously (default FormControl value does not match
-      // the month-format options until the fetch resolves), and auditing that
-      // mid-render transient produced a false color-contrast violation under
-      // full-suite load.
-      await expect(
-        page.locator('[data-testid="global-summary-container"]'),
-      ).toBeVisible({
-        timeout: 15000,
-      });
     });
 
     test('should have no accessibility violations on global summary page', async ({
       page,
     }) => {
-      // The shell's theme-toggle icon is a Material Icons ligature. axe's
-      // label-content-name-mismatch rule only ignores ligature text once the icon
-      // font is applied, so wait for web fonts before auditing to avoid a false
-      // violation from the remote font load race.
-      await waitForFontsReady(page);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
@@ -136,11 +105,6 @@ test.describe('Accessibility - axe-core audits', () => {
     test('should have no accessibility violations on error logs page', async ({
       page,
     }) => {
-      // The shell's theme-toggle icon is a Material Icons ligature. axe's
-      // label-content-name-mismatch rule only ignores ligature text once the icon
-      // font is applied, so wait for web fonts before auditing to avoid a false
-      // violation from the remote font load race.
-      await waitForFontsReady(page);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
@@ -162,11 +126,6 @@ test.describe('Accessibility - axe-core audits', () => {
     test('should have no accessibility violations on cusip cache page', async ({
       page,
     }) => {
-      // The shell's theme-toggle icon is a Material Icons ligature. axe's
-      // label-content-name-mismatch rule only ignores ligature text once the icon
-      // font is applied, so wait for web fonts before auditing to avoid a false
-      // violation from the remote font load race.
-      await waitForFontsReady(page);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
@@ -468,9 +427,6 @@ test.describe('Accessibility - Visual Requirements', () => {
   // ─── Color Contrast ──────────────────────────────────────────────────
 
   test('should pass color contrast checks on dashboard', async ({ page }) => {
-    // Wait for web fonts before auditing so axe's ligature detector can
-    // recognise the shell's Material Icons text (see audits section above).
-    await waitForFontsReady(page);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2aa'])
       .withRules(['color-contrast'])
@@ -488,9 +444,6 @@ test.describe('Accessibility - Visual Requirements', () => {
       timeout: 15000,
     });
 
-    // Wait for web fonts before auditing so axe's ligature detector can
-    // recognise the shell's Material Icons text (see audits section above).
-    await waitForFontsReady(page);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2aa'])
       .withRules(['color-contrast'])
