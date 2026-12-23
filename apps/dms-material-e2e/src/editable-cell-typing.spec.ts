@@ -225,4 +225,45 @@ test.describe('Editable cell typing - Global Universe (Story 36.3)', () => {
     await expect(input).toBeHidden();
     await expect(distCell).toContainText('2.5000');
   });
+
+  test('typed digits appear in the distributions-per-year editor and commit on Enter (Story 37.3)', async ({
+    page,
+  }) => {
+    const row = getRowBySymbol(page, symbols[0]);
+    const distYearCell = row.locator(
+      '[data-testid^="distributions-per-year-cell-"]',
+    );
+
+    // AC #3: the editable cell exists by the testid binding added in
+    // Story 37.2 and shows the seeded value (seed-universe-e2e-data:
+    // symbols[0] distributions_per_year = 4).
+    await expect(distYearCell).toBeVisible({ timeout: 10000 });
+    await expect(distYearCell).toContainText('4');
+
+    // Open the editor by clicking the display cell.
+    await distYearCell.click();
+    // Scoped to the row: the editor input replaces the display, and the
+    // testid is unique per column (dms-editable-cell renders
+    // `<testIdFieldName>-input` while editing).
+    const input = row.locator(
+      'input[data-testid="distributions-per-year-input"]',
+    );
+    await expect(input).toBeVisible();
+
+    // Select-all first: the editor opens pre-filled with the current value
+    // ("4"), so typing without clearing would append ("412").
+    await input.press('ControlOrMeta+A');
+
+    // Type one character at a time — fill() would bypass the per-keystroke
+    // input path this story exists to verify.
+    await input.pressSequentially('12', { delay: 20 });
+    await expect(input).toHaveValue('12');
+
+    // Commit with Enter: edit mode closes and the cell shows the new value.
+    // Column format="number" renders via String(value), so the committed
+    // text is exactly "12" (no decimals, no currency symbol).
+    await input.press('Enter');
+    await expect(input).toBeHidden();
+    await expect(distYearCell).toContainText('12');
+  });
 });
