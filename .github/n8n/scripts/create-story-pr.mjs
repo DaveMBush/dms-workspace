@@ -205,39 +205,64 @@ if (remoteRef.ok && remoteRef.out) {
         { branch, remoteSha, headSha: headSha.out },
       );
     }
-    // Does the remote tip carry file content the local branch would lose?
-    // Whitespace-only differences (e.g. a rejected prettier pass) do not
-    // count — compare all-whitespace-stripped blobs; workflow-output
-    // artifacts are bookkeeping the pipeline regenerates, so they never
-    // count either.
-    const changedFiles = runAllowFail('git', [
+    // Would a force-push lose real content? Three-dot diff: files only the
+    // remote changed since the merge-base are the remote's own commits (the
+    // reset story rewrites local history but the remote keeps its old
+    // checkpoints), so compare blobs for those against merge-base — a match
+    // means the remote side equals the shared base and nothing is lost.
+    // Files both sides changed (two-dot diff) are compared remote-vs-local.
+    // Whitespace-only differences (e.g. a rejected prettier pass) never
+    // count; workflow-output artifacts are bookkeeping the pipeline
+    // regenerates, so they never count either.
+    const baseSha = runAllowFail('git', ['merge-base', remoteSha, 'HEAD']);
+    if (!baseSha.ok) {
+      fail('cannot compute merge-base of origin branch and local HEAD', {
+        branch,
+        remoteSha,
+        headSha: headSha.out,
+      });
+    }
+    const base = baseSha.out;
+    const bothChanged = runAllowFail('git', [
       'diff',
       '--name-only',
-      remoteSha,
-      'HEAD',
+      `${remoteSha}...HEAD`,
       '--',
       '.',
       ':(exclude).github/workflow-output',
     ]);
-    if (!changedFiles.ok) {
+    const remoteOnly = runAllowFail('git', [
+      'diff',
+      '--name-only',
+      `${base}...${remoteSha}`,
+      '--',
+      '.',
+      ':(exclude).github/workflow-output',
+    ]);
+    if (!bothChanged.ok || !remoteOnly.ok) {
       fail('cannot diff origin branch against local HEAD', {
         branch,
         remoteSha,
         headSha: headSha.out,
-        stderr: changedFiles.err,
+        stderr: bothChanged.err || remoteOnly.err,
       });
     }
+    const strip = (s) => s.replace(/\s+/g, '');
     const realDiffs = [];
-    for (const f of changedFiles.out.split('\n').filter(Boolean)) {
-      const remoteBlob = runAllowFail('git', [
-        'show',
-        `${remoteSha}:${f}`,
-      ]);
-      const localBlob = runAllowFail('git', ['show', `HEAD:${f}`]);
-      const strip = (s) => s.replace(/\s+/g, '');
-      if (!remoteBlob.ok && !localBlob.ok) continue; // deleted on both sides
+    const checkFile = (f, remoteRefSpec, localRefSpec) => {
+      const remoteBlob = runAllowFail('git', ['show', remoteRefSpec]);
+      const localBlob = runAllowFail('git', ['show', localRefSpec]);
+      if (!remoteBlob.ok && !localBlob.ok) return; // deleted on both sides
       if (strip(remoteBlob.out) !== strip(localBlob.out)) realDiffs.push(f);
+    };
+    const localSide = new Set(
+      bothChanged.out.split('\n').filter(Boolean),
+    );
+    for (const f of remoteOnly.out.split('\n').filter(Boolean)) {
+      if (localSide.has(f)) continue; // counted by the two-dot pass below
+      checkFile(f, `${remoteSha}:${f}`, `${base}:${f}`);
     }
+    for (const f of localSide) checkFile(f, `${remoteSha}:${f}`, `HEAD:${f}`);
     if (realDiffs.length === 0) {
       // Remote tip matches local content modulo whitespace and artifacts —
       // the divergence is stale bookkeeping; local history wins and a
