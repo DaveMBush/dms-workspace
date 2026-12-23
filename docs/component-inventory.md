@@ -61,7 +61,7 @@ All components are standalone, use `OnPush` change detection, and use `inject()`
 | ----------- | --------------------- | ------------------------------------- |
 | `accountId` | `InputSignal<string>` | Current account ID (from route param) |
 
-**Features**: Inline price/date editing via `editable-cell`, add position dialog, sort by distribution yield / symbol / buy date
+**Features**: Inline price/date editing via `dms-editable-cell` / `dms-editable-date-cell` (`buy`, `quantity`, `sell` are working inline `dms-editable-cell` typed-input cells: commit on Enter/blur, cancel on Escape, validate min/max and non-numeric input), add position dialog, sort by distribution yield / symbol / buy date
 
 ### `SoldPositionsComponent`
 
@@ -69,7 +69,7 @@ All components are standalone, use `OnPush` change detection, and use `inject()`
 **Route**: `/account/:accountId/sold`
 **Purpose**: Table of closed/sold positions with gain/loss calculation.
 
-**Features**: Columns `buy`, `buy_date`, `quantity`, `sell`, `sell_date` declare `editable: true`; inline editor wiring via `dms-editable-cell` / `dms-editable-date-cell` is pending (Story 36.2 Task 3 — not implemented), so cells currently render as read-only text.
+**Features**: Columns `buy`, `buy_date`, `quantity`, `sell`, `sell_date` declare `editable: true`, but the table has no custom cell template and no inline editor wiring, so these columns render as read-only text.
 
 **Utilities**:
 
@@ -102,7 +102,7 @@ All components are standalone, use `OnPush` change detection, and use `inject()`
 **Features**:
 
 - `BaseTableComponent` with virtual scroll
-- Inline editing columns: `distribution`, `distributions_per_year`, `ex_date` (rendered as `dms-editable-cell` / `dms-editable-date-cell`); `symbol` and `risk_group` render as plain text
+- Inline editing columns: `distribution`, `distributions_per_year`, `ex_date` (rendered as `dms-editable-cell` / `dms-editable-date-cell`); `distribution` and `distributions_per_year` are working inline `dms-editable-cell` typed-input cells: commit on Enter/blur, cancel on Escape, validate min/max and non-numeric input. `symbol` and `risk_group` render as plain text
 - Add symbol dialog: autocomplete search + risk group selection
 - Sync from screener action button
 - Expired symbols filtered out by default
@@ -151,7 +151,7 @@ All components are standalone, use `OnPush` change detection, and use `inject()`
 
 **File**: `apps/dms-material/src/app/shared/components/editable-cell/`
 **Selector**: `dms-editable-cell`
-**Purpose**: Table cell that toggles between display text and a `MatInput` on click. Saves on blur / Enter after parsing and validating against `min`/`max` (NaN/empty input shows a validation error and does not save).
+**Purpose**: Table cell that toggles between display text and a `MatInput` on click. Saves on blur / Enter after parsing and validating against `min`/`max` (NaN/empty input shows a validation error and does not save); Escape cancels the edit without emitting.
 
 | Input             | Type                                                                    | Description                                      |
 | ----------------- | ----------------------------------------------------------------------- | ------------------------------------------------ |
