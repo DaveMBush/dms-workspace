@@ -164,6 +164,78 @@ test.describe('Editable cell typing - Open Positions (Story 36.3)', () => {
     await expect(input).toBeHidden();
     await expect(buyCell).toContainText(originalText);
   });
+
+  test('typed digits appear in the quantity editor and commit on Enter (Story 37.3)', async ({
+    page,
+  }) => {
+    // Uses symbols[1] (seeded quantity = 50) per Story 37.3 Task 2. The
+    // quantity cell is independent of the buy price the test above mutates,
+    // so this test does not depend on run order.
+    const symbol = symbols[1];
+    const row = getRowBySymbol(page, symbol);
+    const quantityCell = row.locator('[data-testid="editable-quantity"]');
+
+    // AC #1/#4: the editable cell exists by testid and shows the seeded
+    // quantity (seed-open-positions-e2e-data: symbols[1] quantity = 50).
+    // format="number" renders via String(value), so the text is exactly "50".
+    await expect(quantityCell).toBeVisible({ timeout: 10000 });
+    await expect(quantityCell).toContainText('50');
+
+    // Open the editor by clicking the display span.
+    await quantityCell.click();
+    // Scoped to the row: dms-editable-cell renders
+    // `<testIdFieldName>-input` while editing; the testid is unique per column.
+    const input = row.locator('input[data-testid="editable-quantity-input"]');
+    await expect(input).toBeVisible();
+
+    // Select-all first: the editor opens pre-filled with the current value
+    // ("50"), so typing without clearing would append ("5025").
+    await input.press('ControlOrMeta+A');
+
+    // Type one character at a time — fill() would bypass the per-keystroke
+    // input path this story exists to verify.
+    await input.pressSequentially('25', { delay: 20 });
+    await expect(input).toHaveValue('25');
+
+    // Commit with Enter: edit mode closes and the cell shows the new value.
+    await input.press('Enter');
+    await expect(input).toBeHidden();
+    await expect(quantityCell).toContainText('25');
+  });
+
+  test('typed digits appear in the sell price editor and commit on Enter without closing the trade (Story 37.3)', async ({
+    page,
+  }) => {
+    // Uses symbols[1] (seeded buy = 25). onSellChange deletes the position
+    // when isTradeClosed(trade) becomes true, and isTradeClosed requires
+    // BOTH a non-empty sell_date AND sell > 0 — the seed leaves sell_date
+    // null and no test sets it, so typing any sell value (here 10, as the
+    // task suggests) keeps the trade open and the row stays rendered.
+    // Deliberately does NOT assert row deletion: closing/deleting trades is
+    // FR-3 behavior outside this epic.
+    const symbol = symbols[1];
+    const row = getRowBySymbol(page, symbol);
+    const sellCell = row.locator('[data-testid="editable-sell-price"]');
+    await expect(sellCell).toBeVisible({ timeout: 10000 });
+    // Seeded sell = 0, rendered through the currency pipe as "$0.00".
+    await expect(sellCell).toContainText('$0.00');
+
+    // Open the editor by clicking the display span.
+    await sellCell.click();
+    const input = row.locator('input[data-testid="editable-sell-price-input"]');
+    await expect(input).toBeVisible();
+
+    // Select-all first: the editor opens pre-filled with "0", so typing
+    // without clearing would append ("010").
+    await input.press('ControlOrMeta+A');
+    await input.pressSequentially('10', { delay: 20 });
+    await expect(input).toHaveValue('10');
+
+    // Commit with Enter: the currency-piped cell shows the committed value.
+    await input.press('Enter');
+    await expect(input).toBeHidden();
+    await expect(sellCell).toContainText('$10.00');
+  });
 });
 
 // ─── Global Universe: numeric editable cell (Distribution) ──────────────────
@@ -224,5 +296,46 @@ test.describe('Editable cell typing - Global Universe (Story 36.3)', () => {
     await input.press('Enter');
     await expect(input).toBeHidden();
     await expect(distCell).toContainText('2.5000');
+  });
+
+  test('typed digits appear in the distributions-per-year editor and commit on Enter (Story 37.3)', async ({
+    page,
+  }) => {
+    const row = getRowBySymbol(page, symbols[0]);
+    const distYearCell = row.locator(
+      '[data-testid^="distributions-per-year-cell-"]',
+    );
+
+    // AC #3: the editable cell exists by the testid binding added in
+    // Story 37.2 and shows the seeded value (seed-universe-e2e-data:
+    // symbols[0] distributions_per_year = 4).
+    await expect(distYearCell).toBeVisible({ timeout: 10000 });
+    await expect(distYearCell).toContainText('4');
+
+    // Open the editor by clicking the display cell.
+    await distYearCell.click();
+    // Scoped to the row: the editor input replaces the display, and the
+    // testid is unique per column (dms-editable-cell renders
+    // `<testIdFieldName>-input` while editing).
+    const input = row.locator(
+      'input[data-testid="distributions-per-year-input"]',
+    );
+    await expect(input).toBeVisible();
+
+    // Select-all first: the editor opens pre-filled with the current value
+    // ("4"), so typing without clearing would append ("412").
+    await input.press('ControlOrMeta+A');
+
+    // Type one character at a time — fill() would bypass the per-keystroke
+    // input path this story exists to verify.
+    await input.pressSequentially('12', { delay: 20 });
+    await expect(input).toHaveValue('12');
+
+    // Commit with Enter: edit mode closes and the cell shows the new value.
+    // Column format="number" renders via String(value), so the committed
+    // text is exactly "12" (no decimals, no currency symbol).
+    await input.press('Enter');
+    await expect(input).toBeHidden();
+    await expect(distYearCell).toContainText('12');
   });
 });
