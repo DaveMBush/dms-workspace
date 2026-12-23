@@ -168,7 +168,7 @@ let pushed = false;
 const headSha = runAllowFail('git', ['rev-parse', 'HEAD']);
 if (!headSha.ok) fail('cannot read HEAD in worktree', { err: headSha.err });
 
-// Does origin/<branch> exist and is it behind local?
+// Does origin/<branch> exist, and does local HEAD contain its tip?
 const remoteRef = runAllowFail('git', [
   'ls-remote',
   '--heads',
@@ -176,6 +176,7 @@ const remoteRef = runAllowFail('git', [
   branch,
 ]);
 let needsPush = true;
+let diverged = false;
 if (remoteRef.ok && remoteRef.out) {
   const [remoteSha] = remoteRef.out.split('\t');
   // If the local HEAD is an ancestor of / equal to the remote tip, nothing new to push.
@@ -186,11 +187,86 @@ if (remoteRef.ok && remoteRef.out) {
     remoteSha,
   ]);
   needsPush = !mergeBase.ok; // not an ancestor => has unpushed commits
+  if (needsPush) {
+    // Local HEAD does not contain the remote tip, so a plain push will be
+    // rejected (non-fast-forward) if the branches diverged. Classify the
+    // divergence before pushing so the pipeline fails loudly instead of
+    // looping forever downstream.
+    const remoteHas = runAllowFail('git', [
+      'cat-file',
+      '-e',
+      `${remoteSha}^{commit}`,
+    ]);
+    if (!remoteHas.ok) {
+      // Remote tip is not in the local object store at all — do not blindly
+      // force-push; require explicit human intervention.
+      fail(
+        'origin branch has diverged and its tip is not present locally',
+        { branch, remoteSha, headSha: headSha.out },
+      );
+    }
+    // Does the remote tip carry file content the local branch would lose?
+    // Whitespace-only differences (e.g. a rejected prettier pass) do not
+    // count — compare all-whitespace-stripped blobs; workflow-output
+    // artifacts are bookkeeping the pipeline regenerates, so they never
+    // count either.
+    const changedFiles = runAllowFail('git', [
+      'diff',
+      '--name-only',
+      remoteSha,
+      'HEAD',
+      '--',
+      '.',
+      ':(exclude).github/workflow-output',
+    ]);
+    if (!changedFiles.ok) {
+      fail('cannot diff origin branch against local HEAD', {
+        branch,
+        remoteSha,
+        headSha: headSha.out,
+        stderr: changedFiles.err,
+      });
+    }
+    const realDiffs = [];
+    for (const f of changedFiles.out.split('\n').filter(Boolean)) {
+      const remoteBlob = runAllowFail('git', [
+        'show',
+        `${remoteSha}:${f}`,
+      ]);
+      const localBlob = runAllowFail('git', ['show', `HEAD:${f}`]);
+      const strip = (s) => s.replace(/\s+/g, '');
+      if (!remoteBlob.ok && !localBlob.ok) continue; // deleted on both sides
+      if (strip(remoteBlob.out) !== strip(localBlob.out)) realDiffs.push(f);
+    }
+    if (realDiffs.length === 0) {
+      // Remote tip matches local content modulo whitespace and artifacts —
+      // the divergence is stale bookkeeping; local history wins and a
+      // force-push is safe.
+      diverged = true;
+    } else {
+      fail(
+        'origin branch has diverged with content changes not present locally; refusing to force-push',
+        {
+          branch,
+          remoteSha,
+          headSha: headSha.out,
+          files: realDiffs,
+          hint: 'merge or rebase manually, or delete origin/' +
+            branch +
+            ' if it is a stale orphan',
+        },
+      );
+    }
+  }
 }
 
 if (needsPush && !dryRun) {
   try {
-    run('git', ['push', '-u', 'origin', branch]);
+    if (diverged) {
+      run('git', ['push', '--force-with-lease', '-u', 'origin', branch]);
+    } else {
+      run('git', ['push', '-u', 'origin', branch]);
+    }
     pushed = true;
   } catch (e) {
     fail('git push failed', { stderr: String(e.stderr || e.message), branch });
