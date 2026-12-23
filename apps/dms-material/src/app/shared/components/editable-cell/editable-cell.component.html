@@ -1,47 +1,47 @@
 @if (isEditing$()) {
-<div class="edit-container">
-  <mat-form-field appearance="outline" class="edit-field">
-    <input
-      #inputRef
-      matInput
-      type="text"
-      inputmode="decimal"
-      aria-label="Edit value"
-      [attr.data-testid]="
-        testIdFieldName$() ? testIdFieldName$() + '-input' : null
-      "
-      (input)="onEditorInput($event)"
-      (keydown.enter)="saveEdit()"
-      (keydown.escape)="$event.preventDefault(); cancelEdit()"
-      (blur)="saveEdit()"
-      [min]="min$()"
-      [max]="max$()"
-      [step]="step$()"
-    />
-  </mat-form-field>
-  @if (validationError$()) {
-  <div class="validation-error" role="alert">
-    {{ validationError$() }}
+  <div class="edit-container">
+    <mat-form-field appearance="outline" class="edit-field">
+      <input
+        #inputRef
+        matInput
+        type="text"
+        inputmode="decimal"
+        aria-label="Edit value"
+        [attr.data-testid]="
+          testIdFieldName$() ? testIdFieldName$() + '-input' : null
+        "
+        (input)="onEditorInput($event)"
+        (keydown.enter)="saveEdit()"
+        (keydown.escape)="$event.preventDefault(); cancelEdit()"
+        (blur)="saveEdit()"
+        [min]="min$()"
+        [max]="max$()"
+        [step]="step$()"
+      />
+    </mat-form-field>
+    @if (validationError$()) {
+      <div class="validation-error" role="alert">
+        {{ validationError$() }}
+      </div>
+    }
   </div>
-  }
-</div>
 } @else {
-<span
-  class="display-value"
-  [attr.data-testid]="testId$()"
-  [attr.aria-label]="ariaLabel$()"
-  (click)="startEdit()"
-  (keydown.enter)="startEdit()"
-  (keydown.space)="startEdit()"
-  role="button"
-  tabindex="0"
->
-  @if (formatType$() === 'currency') {
-  {{ displayValue$() | currency }}
-  } @else if (formatType$() === 'decimal') {
-  {{ displayValue$() | number : decimalFormat$() }}
-  } @else {
-  {{ displayValue$() }}
-  }
-</span>
+  <span
+    class="display-value"
+    [attr.data-testid]="testId$()"
+    [attr.aria-label]="ariaLabel$()"
+    (click)="startEdit()"
+    (keydown.enter)="startEdit()"
+    (keydown.space)="startEdit()"
+    role="button"
+    tabindex="0"
+  >
+    @if (formatType$() === 'currency') {
+      {{ displayValue$() | currency }}
+    } @else if (formatType$() === 'decimal') {
+      {{ displayValue$() | number: decimalFormat$() }}
+    } @else {
+      {{ displayValue$() }}
+    }
+  </span>
 }

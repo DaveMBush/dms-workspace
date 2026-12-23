@@ -12,7 +12,7 @@
         (selectionChange)="onAccountChange($event.value)"
       >
         @for (option of accountOptions$(); track option.value) {
-        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
         }
       </mat-select>
     </mat-form-field>
@@ -48,9 +48,9 @@
       [disabled]="isSyncingUniverse$()"
     >
       @if (isSyncingUniverse$()) {
-      <mat-spinner diameter="24" aria-label="Syncing universe"></mat-spinner>
+        <mat-spinner diameter="24" aria-label="Syncing universe"></mat-spinner>
       } @else {
-      <mat-icon>sync</mat-icon>
+        <mat-icon>sync</mat-icon>
       }
     </button>
     <button
@@ -62,23 +62,23 @@
       [disabled]="isUpdatingFields$()"
     >
       @if (isUpdatingFields$()) {
-      <mat-spinner diameter="24" aria-label="Updating fields"></mat-spinner>
+        <mat-spinner diameter="24" aria-label="Updating fields"></mat-spinner>
       } @else {
-      <mat-icon>refresh</mat-icon>
+        <mat-icon>refresh</mat-icon>
       }
     </button>
   </mat-toolbar>
 
   @if (screenerError$()) {
-  <mat-card class="error-card" data-testid="error-message">
-    <mat-card-content>
-      <mat-icon color="warn">error</mat-icon>
-      <p>{{ screenerError$() }}</p>
-      <button mat-button data-testid="retry-button" (click)="onRefresh()">
-        Retry
-      </button>
-    </mat-card-content>
-  </mat-card>
+    <mat-card class="error-card" data-testid="error-message">
+      <mat-card-content>
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ screenerError$() }}</p>
+        <button mat-button data-testid="retry-button" (click)="onRefresh()">
+          Retry
+        </button>
+      </mat-card-content>
+    </mat-card>
   }
 
   <div class="table-wrapper">
@@ -95,72 +95,83 @@
       <!-- Filter row template - receives column definition -->
       <!-- eslint-disable @angular-eslint/template/cyclomatic-complexity -->
       <ng-template #filterRowTemplate let-column>
-        @switch (column.field) { @case ('symbol') {
-        <mat-form-field
-          appearance="outline"
-          subscriptSizing="dynamic"
-          class="header-filter w-full"
-        >
-          <input
-            matInput
-            #symbolInput
-            [value]="symbolFilter$()"
-            (input)="onSymbolFilterChange(symbolInput.value)"
-            placeholder="Search Symbol"
-          />
-        </mat-form-field>
-        } @case ('risk_group') {
-        <mat-form-field
-          appearance="outline"
-          subscriptSizing="dynamic"
-          class="header-filter w-full"
-        >
-          <mat-select
-            panelWidth=""
-            [value]="riskGroupFilter$()"
-            (selectionChange)="onRiskGroupFilterChange($event.value)"
-            placeholder="Select One"
-          >
-            <mat-option [value]="null">All</mat-option>
-            @for (group of riskGroupOptions$(); track group.value) {
-            <mat-option [value]="group.value">{{ group.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        } @case ('yield_percent') {
-        <mat-form-field
-          appearance="outline"
-          subscriptSizing="dynamic"
-          class="header-filter w-full"
-        >
-          <input
-            matInput
-            #yieldInput
-            type="text"
-            inputmode="decimal"
-            [value]="minYieldFilter$()"
-            (input)="onMinYieldFilterChange(parseYieldValue(yieldInput.value))"
-            placeholder="Min Yield %"
-          />
-        </mat-form-field>
-        } @case ('expired') {
-        <mat-form-field
-          appearance="outline"
-          subscriptSizing="dynamic"
-          class="header-filter w-full"
-        >
-          <mat-select
-            [value]="expiredFilter$()"
-            (selectionChange)="onExpiredFilterChange($event.value)"
-            placeholder="Select One"
-          >
-            <mat-option [value]="null">All</mat-option>
-            @for (option of expiredOptions; track option.value) {
-            <mat-option [value]="option.value">{{ option.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        } }
+        @switch (column.field) {
+          @case ('symbol') {
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              class="header-filter w-full"
+            >
+              <input
+                matInput
+                #symbolInput
+                [value]="symbolFilter$()"
+                (input)="onSymbolFilterChange(symbolInput.value)"
+                placeholder="Search Symbol"
+              />
+            </mat-form-field>
+          }
+          @case ('risk_group') {
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              class="header-filter w-full"
+            >
+              <mat-select
+                panelWidth=""
+                [value]="riskGroupFilter$()"
+                (selectionChange)="onRiskGroupFilterChange($event.value)"
+                placeholder="Select One"
+              >
+                <mat-option [value]="null">All</mat-option>
+                @for (group of riskGroupOptions$(); track group.value) {
+                  <mat-option [value]="group.value">{{
+                    group.label
+                  }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+          @case ('yield_percent') {
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              class="header-filter w-full"
+            >
+              <input
+                matInput
+                #yieldInput
+                type="text"
+                inputmode="decimal"
+                [value]="minYieldFilter$()"
+                (input)="
+                  onMinYieldFilterChange(parseYieldValue(yieldInput.value))
+                "
+                placeholder="Min Yield %"
+              />
+            </mat-form-field>
+          }
+          @case ('expired') {
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              class="header-filter w-full"
+            >
+              <mat-select
+                [value]="expiredFilter$()"
+                (selectionChange)="onExpiredFilterChange($event.value)"
+                placeholder="Select One"
+              >
+                <mat-option [value]="null">All</mat-option>
+                @for (option of expiredOptions; track option.value) {
+                  <mat-option [value]="option.value">{{
+                    option.label
+                  }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+        }
       </ng-template>
       <!-- eslint-enable @angular-eslint/template/cyclomatic-complexity -->
 
@@ -168,153 +179,189 @@
       <!-- eslint-disable @angular-eslint/template/cyclomatic-complexity -->
       <!-- eslint-disable @angular-eslint/template/no-call-expression -->
       <ng-template #cellTemplate let-row let-column="column" let-i="index">
-        @switch (column.field) { @case ('vol') { @if (row.volatilityLong ===
-        'steady') {
-        <mat-icon aria-label="Volatility: steady" matTooltip="Steady"
-          >trending_flat</mat-icon
-        >
-        } @else if (row.volatilityLong === 'increasing') {
-        <mat-icon aria-label="Volatility: increasing" matTooltip="Increasing"
-          >trending_up</mat-icon
-        >
-        } @else if (row.volatilityLong === 'decreasing') {
-        <mat-icon aria-label="Volatility: decreasing" matTooltip="Decreasing"
-          >trending_down</mat-icon
-        >
-        } @else if (row.volatilityLong === 'flat') {
-        <mat-icon aria-label="Volatility: flat" matTooltip="Flat"
-          >drag_handle</mat-icon
-        >
-        } @else if (row.volatilityLong === 'volatile') {
-        <mat-icon aria-label="Volatility: volatile" matTooltip="Volatile"
-          >show_chart</mat-icon
-        >
-        } @else if (row.volatilityLong === 'up-then-down') {
-        <mat-icon
-          aria-label="Volatility: up-then-down"
-          matTooltip="Up then Down"
-          >change_history</mat-icon
-        >
-        } @else if (row.volatilityLong === 'down-then-up') {
-        <mat-icon
-          aria-label="Volatility: down-then-up"
-          matTooltip="Down then Up"
-          >swap_vert</mat-icon
-        >
-        } @else if (row.volatilityLong === 'insufficient-history') {
-        <mat-icon
-          aria-label="Volatility: insufficient history"
-          matTooltip="Insufficient history"
-          >remove</mat-icon
-        >
-        } } @case ('svol') { @if (row.volatilityShort === 'steady') {
-        <mat-icon
-          aria-label="Short-Term Volatility: steady"
-          matTooltip="Steady (Short-Term)"
-          >trending_flat</mat-icon
-        >
-        } @else if (row.volatilityShort === 'increasing') {
-        <mat-icon
-          aria-label="Short-Term Volatility: increasing"
-          matTooltip="Increasing (Short-Term)"
-          >trending_up</mat-icon
-        >
-        } @else if (row.volatilityShort === 'decreasing') {
-        <mat-icon
-          aria-label="Short-Term Volatility: decreasing"
-          matTooltip="Decreasing (Short-Term)"
-          >trending_down</mat-icon
-        >
-        } @else if (row.volatilityShort === 'flat') {
-        <mat-icon
-          aria-label="Short-Term Volatility: flat"
-          matTooltip="Flat (Short-Term)"
-          >drag_handle</mat-icon
-        >
-        } @else if (row.volatilityShort === 'volatile') {
-        <mat-icon
-          aria-label="Short-Term Volatility: volatile"
-          matTooltip="Volatile (Short-Term)"
-          >show_chart</mat-icon
-        >
-        } @else if (row.volatilityShort === 'up-then-down') {
-        <mat-icon
-          aria-label="Short-Term Volatility: up-then-down"
-          matTooltip="Up then Down (Short-Term)"
-          >change_history</mat-icon
-        >
-        } @else if (row.volatilityShort === 'down-then-up') {
-        <mat-icon
-          aria-label="Short-Term Volatility: down-then-up"
-          matTooltip="Down then Up (Short-Term)"
-          >swap_vert</mat-icon
-        >
-        } @else if (row.volatilityShort === 'insufficient-history') {
-        <mat-icon
-          aria-label="Short-Term Volatility: insufficient history"
-          matTooltip="Insufficient history (Short-Term)"
-          >remove</mat-icon
-        >
-        } } @case ('distribution') {
-        <dms-editable-cell
-          [value]="row.distribution"
-          format="decimal"
-          decimalFormat="1.4-4"
-          [min]="0"
-          testIdFieldName="distribution"
-          [testId]="'distribution-cell-' + i"
-          (valueChange)="onCellEdit(row, 'distribution', $event)"
-        />
-        } @case ('distributions_per_year') {
-        <dms-editable-cell
-          [value]="row.distributions_per_year"
-          format="number"
-          [min]="0"
-          [max]="52"
-          [step]="1"
-          testIdFieldName="distributions-per-year"
-          [testId]="'distributions-per-year-cell-' + i"
-          (valueChange)="onCellEdit(row, 'distributions_per_year', $event)"
-        />
-        } @case ('yield_percent') {
-        <span [attr.data-testid]="'yield-cell-' + i">
-          {{ calculateYield(row) | number : '1.2-2' }}%
-        </span>
-        } @case ('avg_purchase_yield_percent') { @if
-        (row.avg_purchase_yield_percent) {
-        {{ row.avg_purchase_yield_percent | number : '1.2-2' }}% } @else { - } }
-        @case ('last_price') {
-        {{ row.last_price | currency }}
-        } @case ('ex_date') {
-        <dms-editable-date-cell
-          [value]="row.ex_date"
-          testIdFieldName="ex-date"
-          [testId]="'ex-date-cell-' + i"
-          (valueChange)="onCellEdit(row, 'ex_date', $event)"
-        />
-        } @case ('most_recent_sell_date') { @if (row.most_recent_sell_date) {
-        {{ row.most_recent_sell_date | date : 'MM/dd/yyyy' }}
-        } @else { - } } @case ('most_recent_sell_price') { @if
-        (row.most_recent_sell_price) {
-        {{ row.most_recent_sell_price | currency }}
-        } @else { - } } @case ('position') {
-        <span class="block text-right">{{ formatPosition(row.position) }}</span>
-        } @case ('expired') {
-        <span class="expired-indicator">{{ row.expired ? '*' : '' }}</span>
-        } @case ('actions') { @if (shouldShowDeleteButton(row)) {
-        <button
-          mat-icon-button
-          color="warn"
-          matTooltip="Delete unused symbol"
-          aria-label="Delete unused symbol"
-          [attr.data-testid]="'delete-symbol-' + i"
-          (click)="deleteUniverse(row)"
-        >
-          <mat-icon>delete</mat-icon>
-        </button>
-        } } @default {
-        {{ row[column.field] }}
-        } }
+        @switch (column.field) {
+          @case ('vol') {
+            @if (row.volatilityLong === 'steady') {
+              <mat-icon aria-label="Volatility: steady" matTooltip="Steady"
+                >trending_flat</mat-icon
+              >
+            } @else if (row.volatilityLong === 'increasing') {
+              <mat-icon
+                aria-label="Volatility: increasing"
+                matTooltip="Increasing"
+                >trending_up</mat-icon
+              >
+            } @else if (row.volatilityLong === 'decreasing') {
+              <mat-icon
+                aria-label="Volatility: decreasing"
+                matTooltip="Decreasing"
+                >trending_down</mat-icon
+              >
+            } @else if (row.volatilityLong === 'flat') {
+              <mat-icon aria-label="Volatility: flat" matTooltip="Flat"
+                >drag_handle</mat-icon
+              >
+            } @else if (row.volatilityLong === 'volatile') {
+              <mat-icon aria-label="Volatility: volatile" matTooltip="Volatile"
+                >show_chart</mat-icon
+              >
+            } @else if (row.volatilityLong === 'up-then-down') {
+              <mat-icon
+                aria-label="Volatility: up-then-down"
+                matTooltip="Up then Down"
+                >change_history</mat-icon
+              >
+            } @else if (row.volatilityLong === 'down-then-up') {
+              <mat-icon
+                aria-label="Volatility: down-then-up"
+                matTooltip="Down then Up"
+                >swap_vert</mat-icon
+              >
+            } @else if (row.volatilityLong === 'insufficient-history') {
+              <mat-icon
+                aria-label="Volatility: insufficient history"
+                matTooltip="Insufficient history"
+                >remove</mat-icon
+              >
+            }
+          }
+          @case ('svol') {
+            @if (row.volatilityShort === 'steady') {
+              <mat-icon
+                aria-label="Short-Term Volatility: steady"
+                matTooltip="Steady (Short-Term)"
+                >trending_flat</mat-icon
+              >
+            } @else if (row.volatilityShort === 'increasing') {
+              <mat-icon
+                aria-label="Short-Term Volatility: increasing"
+                matTooltip="Increasing (Short-Term)"
+                >trending_up</mat-icon
+              >
+            } @else if (row.volatilityShort === 'decreasing') {
+              <mat-icon
+                aria-label="Short-Term Volatility: decreasing"
+                matTooltip="Decreasing (Short-Term)"
+                >trending_down</mat-icon
+              >
+            } @else if (row.volatilityShort === 'flat') {
+              <mat-icon
+                aria-label="Short-Term Volatility: flat"
+                matTooltip="Flat (Short-Term)"
+                >drag_handle</mat-icon
+              >
+            } @else if (row.volatilityShort === 'volatile') {
+              <mat-icon
+                aria-label="Short-Term Volatility: volatile"
+                matTooltip="Volatile (Short-Term)"
+                >show_chart</mat-icon
+              >
+            } @else if (row.volatilityShort === 'up-then-down') {
+              <mat-icon
+                aria-label="Short-Term Volatility: up-then-down"
+                matTooltip="Up then Down (Short-Term)"
+                >change_history</mat-icon
+              >
+            } @else if (row.volatilityShort === 'down-then-up') {
+              <mat-icon
+                aria-label="Short-Term Volatility: down-then-up"
+                matTooltip="Down then Up (Short-Term)"
+                >swap_vert</mat-icon
+              >
+            } @else if (row.volatilityShort === 'insufficient-history') {
+              <mat-icon
+                aria-label="Short-Term Volatility: insufficient history"
+                matTooltip="Insufficient history (Short-Term)"
+                >remove</mat-icon
+              >
+            }
+          }
+          @case ('distribution') {
+            <dms-editable-cell
+              [value]="row.distribution"
+              format="decimal"
+              decimalFormat="1.4-4"
+              [min]="0"
+              testIdFieldName="distribution"
+              [testId]="'distribution-cell-' + i"
+              (valueChange)="onCellEdit(row, 'distribution', $event)"
+            />
+          }
+          @case ('distributions_per_year') {
+            <dms-editable-cell
+              [value]="row.distributions_per_year"
+              format="number"
+              [min]="0"
+              [max]="52"
+              [step]="1"
+              testIdFieldName="distributions-per-year"
+              [testId]="'distributions-per-year-cell-' + i"
+              (valueChange)="onCellEdit(row, 'distributions_per_year', $event)"
+            />
+          }
+          @case ('yield_percent') {
+            <span [attr.data-testid]="'yield-cell-' + i">
+              {{ calculateYield(row) | number: '1.2-2' }}%
+            </span>
+          }
+          @case ('avg_purchase_yield_percent') {
+            @if (row.avg_purchase_yield_percent) {
+              {{ row.avg_purchase_yield_percent | number: '1.2-2' }}%
+            } @else {
+              -
+            }
+          }
+          @case ('last_price') {
+            {{ row.last_price | currency }}
+          }
+          @case ('ex_date') {
+            <dms-editable-date-cell
+              [value]="row.ex_date"
+              testIdFieldName="ex-date"
+              [testId]="'ex-date-cell-' + i"
+              (valueChange)="onCellEdit(row, 'ex_date', $event)"
+            />
+          }
+          @case ('most_recent_sell_date') {
+            @if (row.most_recent_sell_date) {
+              {{ row.most_recent_sell_date | date: 'MM/dd/yyyy' }}
+            } @else {
+              -
+            }
+          }
+          @case ('most_recent_sell_price') {
+            @if (row.most_recent_sell_price) {
+              {{ row.most_recent_sell_price | currency }}
+            } @else {
+              -
+            }
+          }
+          @case ('position') {
+            <span class="block text-right">{{
+              formatPosition(row.position)
+            }}</span>
+          }
+          @case ('expired') {
+            <span class="expired-indicator">{{ row.expired ? '*' : '' }}</span>
+          }
+          @case ('actions') {
+            @if (shouldShowDeleteButton(row)) {
+              <button
+                mat-icon-button
+                color="warn"
+                matTooltip="Delete unused symbol"
+                aria-label="Delete unused symbol"
+                [attr.data-testid]="'delete-symbol-' + i"
+                (click)="deleteUniverse(row)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          }
+          @default {
+            {{ row[column.field] }}
+          }
+        }
       </ng-template>
       <!-- eslint-enable @angular-eslint/template/cyclomatic-complexity -->
       <!-- eslint-enable @angular-eslint/template/no-call-expression -->
