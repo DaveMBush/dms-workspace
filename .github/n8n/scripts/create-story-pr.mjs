@@ -210,10 +210,16 @@ if (remoteRef.ok && remoteRef.out) {
     // reset story rewrites local history but the remote keeps its old
     // checkpoints), so compare blobs for those against merge-base — a match
     // means the remote side equals the shared base and nothing is lost.
-    // Files both sides changed (two-dot diff) are compared remote-vs-local.
+    // Files both sides changed (three-dot diff) are compared remote-vs-local.
     // Whitespace-only differences (e.g. a rejected prettier pass) never
     // count; workflow-output artifacts are bookkeeping the pipeline
-    // regenerates, so they never count either.
+    // regenerates, and .github/n8n is pipeline tooling the local worktree
+    // owns, so neither ever counts.
+    const pathspec = [
+      '.',
+      ':(exclude).github/workflow-output',
+      ':(exclude).github/n8n',
+    ];
     const baseSha = runAllowFail('git', ['merge-base', remoteSha, 'HEAD']);
     if (!baseSha.ok) {
       fail('cannot compute merge-base of origin branch and local HEAD', {
@@ -228,16 +234,14 @@ if (remoteRef.ok && remoteRef.out) {
       '--name-only',
       `${remoteSha}...HEAD`,
       '--',
-      '.',
-      ':(exclude).github/workflow-output',
+      ...pathspec,
     ]);
     const remoteOnly = runAllowFail('git', [
       'diff',
       '--name-only',
       `${base}...${remoteSha}`,
       '--',
-      '.',
-      ':(exclude).github/workflow-output',
+      ...pathspec,
     ]);
     if (!bothChanged.ok || !remoteOnly.ok) {
       fail('cannot diff origin branch against local HEAD', {
@@ -248,21 +252,30 @@ if (remoteRef.ok && remoteRef.out) {
       });
     }
     const strip = (s) => s.replace(/\s+/g, '');
-    const realDiffs = [];
-    const checkFile = (f, remoteRefSpec, localRefSpec) => {
-      const remoteBlob = runAllowFail('git', ['show', remoteRefSpec]);
-      const localBlob = runAllowFail('git', ['show', localRefSpec]);
-      if (!remoteBlob.ok && !localBlob.ok) return; // deleted on both sides
-      if (strip(remoteBlob.out) !== strip(localBlob.out)) realDiffs.push(f);
+    const blobEq = (a, b) => {
+      // Prefer blob comparison — it works for binary files where text
+      // stripping would erase real differences.
+      const ba = runAllowFail('git', ['rev-parse', `--verify`, `${a}^{blob}`]);
+      const bb = runAllowFail('git', ['rev-parse', `--verify`, `${b}^{blob}`]);
+      if (ba.ok && bb.ok) return ba.out === bb.out;
+      // Path may not resolve as a blob (deleted, or nested path); fall back
+      // to whitespace-stripped text comparison.
+      const ta = runAllowFail('git', ['show', a]);
+      const tb = runAllowFail('git', ['show', b]);
+      if (!ta.ok && !tb.ok) return true; // deleted on both sides
+      return strip(ta.out) === strip(tb.out);
     };
-    const localSide = new Set(
-      bothChanged.out.split('\n').filter(Boolean),
-    );
+    const realDiffs = [];
+    const localSide = new Set(bothChanged.out.split('\n').filter(Boolean));
     for (const f of remoteOnly.out.split('\n').filter(Boolean)) {
-      if (localSide.has(f)) continue; // counted by the two-dot pass below
-      checkFile(f, `${remoteSha}:${f}`, `${base}:${f}`);
+      // Only files changed on the remote side since the merge-base and not
+      // also changed locally can be lost by a force-push.
+      if (localSide.has(f)) continue;
+      if (!blobEq(`${remoteSha}:${f}`, `${base}:${f}`)) realDiffs.push(f);
     }
-    for (const f of localSide) checkFile(f, `${remoteSha}:${f}`, `HEAD:${f}`);
+    for (const f of localSide) {
+      if (!blobEq(`${remoteSha}:${f}`, `HEAD:${f}`)) realDiffs.push(f);
+    }
     if (realDiffs.length === 0) {
       // Remote tip matches local content modulo whitespace and artifacts —
       // the divergence is stale bookkeeping; local history wins and a
