@@ -2,6 +2,8 @@
 // project's vitest/analogjs setup silently drops `it.skip` tasks during
 // collection ("No test found in suite" under direct runs, hidden by nx's
 // passWithNoTests). Named imports make skipped tests collect and report.
+/* eslint-disable vitest/no-disabled-tests -- Story 38.1 red-phase it.skip tests pin the named-cell editor contract until Story 38.2 lands the fix; each skip carries its own explanatory comment per sonarjs/no-skipped-tests */
+/* eslint-disable sonarjs/no-identical-functions -- Story 38.1 Epic 38 block intentionally duplicates the Epic 37 editor helpers (native value setter / typeIntoEditor / openEditor) because that block must not be modified; Story 38.2 deletes the Epic 38 copies once the fix lands */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EditableCellComponent } from './editable-cell.component';
@@ -328,6 +330,90 @@ describe('EditableCellComponent', () => {
       openEditor();
       const input = typeIntoEditor('250');
       input.dispatchEvent(new FocusEvent('blur'));
+      expect(spy).toHaveBeenCalledWith(250);
+    });
+  });
+
+  // Epic 38 red-phase contract tests (Story 38.1). These pin the real-event
+  // contract the five named cells (Global Universe distribution/
+  // distributions_per_year, Open Positions buy/quantity/sell) rely on: typed
+  // text survives change detection and commits on Enter/blur, Escape restores
+  // the display value. They duplicate the Epic 37 helper pattern below (that
+  // block's helpers are scoped to its describe and must not be touched) and
+  // are intentionally `it.skip`; Story 38.2 un-skips them while implementing
+  // the fix for the fields the user reports still broken in the running app.
+  describe('Epic 38 red phase: named-cell editor contract', () => {
+    // Local copies of the Epic 37 red-phase helpers (the Epic 37 block is
+    // off-limits, so its scoped helpers cannot be shared).
+    const nativeValueSetter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    )!.set!;
+
+    function typeIntoEditor(text: string): HTMLInputElement {
+      const input = fixture.nativeElement.querySelector(
+        'input',
+      ) as HTMLInputElement;
+      nativeValueSetter.call(input, text);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return input;
+    }
+
+    function openEditor(): HTMLInputElement {
+      fixture.detectChanges();
+      component.startEdit();
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    }
+
+    // Epic 38 red phase (AC #1a): skipped until Story 38.2 lands the fix; see story file.
+    it.skip('typed text set on rendered input survives fixture.detectChanges()', () => {
+      openEditor();
+      const input = typeIntoEditor('42');
+      fixture.detectChanges();
+      expect(input.value).toBe('42');
+    });
+
+    // Epic 38 red phase (AC #1b): skipped until Story 38.2 lands the fix; see story file.
+    it.skip('Enter after typing emits valueChange with parsed number exactly once', () => {
+      const spy = vi.spyOn(component.valueChange, 'emit');
+      openEditor();
+      typeIntoEditor('250');
+      fixture.nativeElement
+        .querySelector('input')!
+        .dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+        );
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(250);
+    });
+
+    // Epic 38 red phase (AC #1c): skipped until Story 38.2 lands the fix; see story file.
+    it.skip('Escape after typing emits nothing and restores display value', () => {
+      const spy = vi.spyOn(component.valueChange, 'emit');
+      openEditor();
+      typeIntoEditor('250');
+      fixture.nativeElement
+        .querySelector('input')!
+        .dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        );
+      fixture.detectChanges();
+      expect(spy).not.toHaveBeenCalled();
+      const span = fixture.nativeElement.querySelector(
+        '.display-value',
+      ) as HTMLElement;
+      expect(span.textContent?.trim()).toBe('100');
+    });
+
+    // Epic 38 red phase (AC #1d): skipped until Story 38.2 lands the fix; see story file.
+    it.skip('blur after typing commits the parsed number', () => {
+      const spy = vi.spyOn(component.valueChange, 'emit');
+      openEditor();
+      typeIntoEditor('250');
+      fixture.nativeElement
+        .querySelector('input')!
+        .dispatchEvent(new FocusEvent('blur'));
       expect(spy).toHaveBeenCalledWith(250);
     });
   });

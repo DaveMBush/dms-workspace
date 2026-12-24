@@ -1702,3 +1702,53 @@ So that documented editable fields match the code and the Epic 36 doc claims tha
 **Given** `docs/component-inventory.md` currently states that Sold Positions inline-editor wiring is pending Story 36.2 Task 3, that story's Task 3 was never implemented, and the `EditableCellComponent` API table was rewritten by Story 36.4 to describe a signal API whose editor does not actually work
 **When** the docs are updated to describe the inline-editing surface as it is after Story 37.2 — which cells are live editors, which are read-only text, and what the `EditableCellComponent` editor mechanism actually is — and to stop presenting unlanded work as pending-implementation fact
 **Then** the documentation accurately describes every editable surface, no documented editable field is missing from the code, and no code field is documented as editable that renders read-only
+
+## Epic 38: Edit Fields Retry #2
+
+After Epics 36 and 37, the user reports that the editable fields are still broken in the same places — Global Universe `Distribution` and `Dist/Year`, and Open Positions `Buy`, `Quantity`, and `Sell` — and points at commit `4a780f13744d0d4b84c9eef18f3b062a7b47f2e8` as a state of the code where editing worked correctly, so the fix should restore behavior matching that commit rather than inventing a new editing mechanism. In addition, the account list on the left side of the application must only be editable through the edit button: clicking an account's name directly must select the account and show its details without ever triggering edit mode. After this Epic, the named fields accept typed input and commit like they did at the referenced commit, and the account list enforces the select-vs-edit split.
+
+**ADs covered:** AD-2 (edits persist by mutating the smart-signals `Top` proxy tree through the existing domain-effect pattern — no parallel state, no direct HttpClient), AD-4 (standalone/zoneless/OnPush component contract — any editable-cell or account-list change must preserve it)
+**FRs covered:** FR-4 (inline editing of open positions), FR-8 (inline editing of the CEF universe distribution/distributions-per-year)
+
+Verbatim prose preserved from the input file (`.github/epic-descriptions/epics-2026-12-23.md`):
+
+- "In Epic 36 and 37, you attempted to fix the implementation of editable fields in various tables. This is still not working correctly. If you look at the commit represented by hash 4a780f13744d0d4b84c9eef18f3b062a7b47f2e8 you will see code that was working correctly. I'm hoping this helps you fix the issue I'm seeing."
+- "An example of edits that are not working include: - Universe - Distribution - Dist/Year - Open Positions - Buy - Quantity - Sell"
+- "Also, the account list on the left side of the application should only be editable using the edit button and not editable when you click the name directly. Clicking the name needs to be able to select the account and display its details without triggering edit mode. Like it does in the commit mentioned above."
+
+### Story 38.1: Red-phase unit tests for the named editable cells and the account-list name-click contract
+
+As a developer,
+I want skipped unit tests that drive real DOM events into the `dms-editable-cell` editors used by Global Universe `distribution`/`distributions_per_year` and Open Positions `buy`/`quantity`/`sell`, and that pin the account-list contract "clicking the account name selects the account and never opens the inline editor; only the edit button opens the editor",
+So that the retry has an executable definition of done — including the account-list interaction rule, which no earlier Epic covered — before any code changes, and the same regressions cannot silently return.
+
+**Acceptance Criteria:**
+
+**Given** the user reports the same five named cells are still broken after Epics 36/37 and adds a new account-list rule ("editable only using the edit button", name click selects without edit mode), and the account list in `apps/dms-material/src/app/accounts/account.html` wraps each item in a `routerLink` anchor with a separate edit button
+**When** new unit tests are written that (a) exercise the real-event typing/commit contract for the shared editor as used by the named cells, and (b) assert the account list opens the editor only via the edit button and that clicking the account name navigates/selects without entering edit mode — with every new test marked `it.skip` in code — then the suite stays green with the skips in place and each skipped test names the story that must make it pass
+
+**Verbatim pointers preserved from the Epic prose:** commit `4a780f13744d0d4b84c9eef18f3b062a7b47f2e8`; the named cells "Universe - Distribution - Dist/Year - Open Positions - Buy - Quantity - Sell"; the account-list rule quoted above.
+
+### Story 38.2: Fix the five named cells to match the referenced commit and enforce the account-list select-vs-edit split
+
+As a user,
+I want the five named inline cells to edit exactly like they did at commit `4a780f13744d0d4b84c9eef18f3b062a7b47f2e8`, and the account list to open edit mode only from the edit button,
+So that inline editing works where I asked for it and clicking an account name never surprises me with an editor.
+
+**Acceptance Criteria:**
+
+**Given** Story 38.1's skipped tests exist and the user's reference commit shows a working editing implementation
+**When** the skip markers are removed and confirmed red, then the named cells (`distribution`, `distributions_per_year`, `buy`, `quantity`, `sell`) are made to edit as they did at the reference commit (the diagnosis must record what differs between the current implementation and that commit, and the fix must not regress the Epic 37 work), and the account list is verified/adjusted so clicking the account name selects and shows details without triggering edit mode, with only the edit button opening the editor
+**Then** every previously-skipped test passes, no field gains edit capability that did not already declare it, and no non-named surface (dividend/deposit dialog, confirmation dialogs, Sold Positions) changes behavior
+
+### Story 38.3: E2E test that the five named cells edit as at the reference commit and the account-name click selects
+
+As a developer,
+I want an e2e test that types into the five named cells and asserts the account-list name click selects the account without opening the inline editor,
+So that both user-visible halves of this Epic are guarded in CI.
+
+**Acceptance Criteria:**
+
+**Given** Story 38.2 has landed
+**When** an e2e test types real characters into the Global Universe `Distribution`/`Dist/Year` and Open Positions `Buy`/`Quantity`/`Sell` cells asserting the committed value replaces the cell text, and clicks an account's name in the account list asserting the account is selected with details displayed and the inline editor is NOT shown (while the edit button does open it), with no `.skip`/`.only` markers
+**Then** the e2e run passes in the existing `dms-material-e2e` Playwright app on Chromium and Firefox

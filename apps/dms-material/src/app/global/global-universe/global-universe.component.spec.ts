@@ -4,6 +4,8 @@
 // Explicit vitest imports are required here: with globals-only access, this
 // project's vitest/analogjs setup silently drops `it.skip` tasks during
 // collection. Named imports make skipped tests collect and report.
+/* eslint-disable vitest/no-disabled-tests -- Story 38.1 red-phase it.skip tests pin the named-cell commit contract until Story 38.2 lands the fix; each skip carries its own explanatory comment per sonarjs/no-skipped-tests */
+/* eslint-disable sonarjs/no-identical-functions -- Story 38.1 Epic 38 block intentionally duplicates the Epic 37.1 container mock setup because that block must not be modified; Story 38.2 deletes the Epic 38 copies once the fix lands */
 
 import { signal, Signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -2742,5 +2744,121 @@ describe('GlobalUniverseComponent - Filter State Restoration', () => {
     expect(component.expiredFilter$()).toBeNull();
     expect(component.minYieldFilter$()).toBeNull();
     expect(component.selectedAccountId$()).toBe('all');
+  });
+});
+
+// Epic 38 red phase (Story 38.1): container-level commit contract tests for
+// the named editable cells, mirroring the Epic 37.1 block's mock setup. They
+// pin "onCellEdit commits typed values through handleCellEdit into the store
+// proxy found by id, and cellEdit emits"; Story 38.2 un-skips them while
+// implementing the fix for the fields the user reports still broken in the
+// running app.
+describe('GlobalUniverseComponent - named cell commits (Epic 38 red phase)', () => {
+  let component: GlobalUniverseComponent;
+  let fixture: ComponentFixture<GlobalUniverseComponent>;
+  let selectUniversesMock: ReturnType<typeof vi.fn>;
+  let mockUniverseService: { universes: ReturnType<typeof signal<Universe[]>> };
+
+  const makeUniverse = (id: string): Universe => ({
+    id,
+    symbol: 'AAPL',
+    name: 'Apple Inc.',
+    distribution: 1.5,
+    distributions_per_year: 4,
+    last_price: 150,
+    most_recent_sell_date: '',
+    most_recent_sell_price: 0,
+    ex_date: '',
+    risk_group_id: 'rg1',
+    expired: false,
+    is_closed_end_fund: false,
+    position: 100,
+    avg_purchase_yield_percent: 0,
+    volatilityLong: null,
+    volatilityShort: null,
+    deletable: true,
+  });
+
+  beforeEach(async () => {
+    localStorage.clear();
+    // Get reference to the mocked selector used by handleCellEdit
+    const { selectUniverses } =
+      await import('../../store/universe/selectors/select-universes.function');
+    selectUniversesMock =
+      selectUniverses as unknown as typeof selectUniversesMock;
+
+    const universe = makeUniverse('1');
+    mockUniverseService = {
+      universes: signal<Universe[]>([universe]),
+    };
+    // handleCellEdit reads the same store rows the service caches
+    selectUniversesMock.mockReturnValue([universe]);
+
+    await TestBed.configureTestingModule({
+      imports: [GlobalUniverseComponent],
+      providers: [
+        provideSmartNgRX(),
+        {
+          provide: UniverseSyncService,
+          useValue: {
+            syncFromScreener: vi.fn().mockReturnValue(of({})),
+            isSyncing: vi.fn().mockReturnValue(false),
+          },
+        },
+        {
+          provide: NotificationService,
+          useValue: {
+            success: vi.fn(),
+            error: vi.fn(),
+            showPersistent: vi.fn(),
+          },
+        },
+        { provide: UniverseService, useValue: mockUniverseService },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(GlobalUniverseComponent);
+    component = fixture.componentInstance;
+  });
+
+  afterEach(() => {
+    selectUniversesMock.mockReturnValue([]);
+  });
+
+  // Epic 38 red phase (AC #2, distribution): skipped until Story 38.2 lands the fix; see story file.
+  it.skip('commits distribution through handleCellEdit into the store proxy and emits cellEdit', () => {
+    const spy = vi.spyOn(component.cellEdit, 'emit');
+    // Row from the mocked universeService signal, found by id
+    const row = mockUniverseService.universes().find((u) => u.id === '1')!;
+
+    component.onCellEdit(row, 'distribution', 2.5);
+
+    // The store row selected by id has the committed value
+    const stored = (selectUniversesMock.mock.results.at(-1)?.value ??
+      []) as Universe[];
+    expect(stored.find((u) => u.id === '1')?.distribution).toBe(2.5);
+    // cellEdit emits the committed value
+    expect(spy).toHaveBeenCalledWith({
+      row,
+      field: 'distribution',
+      value: 2.5,
+    });
+  });
+
+  // Epic 38 red phase (AC #2, distributions_per_year): skipped until Story 38.2 lands the fix; see story file.
+  it.skip('commits distributions_per_year through handleCellEdit into the store proxy and emits cellEdit', () => {
+    const spy = vi.spyOn(component.cellEdit, 'emit');
+    const row = mockUniverseService.universes().find((u) => u.id === '1')!;
+
+    component.onCellEdit(row, 'distributions_per_year', 12);
+
+    const stored = (selectUniversesMock.mock.results.at(-1)?.value ??
+      []) as Universe[];
+    expect(stored.find((u) => u.id === '1')?.distributions_per_year).toBe(12);
+    expect(spy).toHaveBeenCalledWith({
+      row,
+      field: 'distributions_per_year',
+      value: 12,
+    });
   });
 });

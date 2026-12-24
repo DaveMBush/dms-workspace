@@ -1,6 +1,12 @@
+// Explicit vitest imports are required here: with globals-only access, this
+// project's vitest/analogjs setup silently drops `it.skip` tasks during
+// collection ("No test found in suite" under direct runs, hidden by nx's
+// passWithNoTests). Named imports make skipped tests collect and report.
+/* eslint-disable vitest/no-disabled-tests -- Story 38.1 red-phase it.skip tests pin the account-list interaction rule from the user's prose until Story 38.2 confirms no regression; each skip carries its own explanatory comment per sonarjs/no-skipped-tests */
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StatePersistenceService } from '../shared/services/state-persistence.service';
 import { Account as AccountInterface } from '../store/accounts/account.interface';
 import { AccountComponent } from './account';
@@ -444,6 +450,45 @@ describe('AccountComponent', () => {
       expect(mockStatePersistenceService.clearState).toHaveBeenCalledWith(
         'account-tab-' + account.id,
       );
+    });
+  });
+
+  // Epic 38 red-phase contract tests (Story 38.1, AC #3). These pin the
+  // account-list interaction rule from the user's prose: clicking the account
+  // name selects and navigates WITHOUT entering edit mode, and clicking the
+  // edit button opens the editor and prevents navigation. Intentionally
+  // `it.skip` per the story's red-phase convention; Story 38.2 un-skips them
+  // once the fix lands.
+  describe('Epic 38 red phase: account list interaction contract', () => {
+    // Epic 38 red phase (AC #3, first test): GREEN on the current tree today —
+    // the name sits in a plain routerLink anchor, so a name click navigates
+    // without touching editingNode/editAccount; skipped only to pin it so a
+    // regression fails (see story file).
+    it.skip('clicking the account name selects and navigates without entering edit mode', () => {
+      fixture.detectChanges();
+      const nameSpan = fixture.nativeElement.querySelector(
+        '[data-testid="account-name"]',
+      ) as HTMLElement;
+      nameSpan.click();
+
+      expect(component.editingNode).toBe('');
+      expect(mockAccountService.editAccount).not.toHaveBeenCalled();
+    });
+
+    // Epic 38 red phase (AC #3, second test): GREEN on the current tree today —
+    // editAccount calls preventDefault/stopPropagation then the service, so the
+    // anchor navigation is blocked; skipped only to pin it so a regression
+    // fails (see story file).
+    it.skip('clicking the edit button opens the editor and prevents default navigation', () => {
+      fixture.detectChanges();
+      const editButton = fixture.nativeElement.querySelector(
+        '[data-testid="edit-account-button"]',
+      ) as HTMLButtonElement;
+      const account = component.accountsArray$()[0];
+      editButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+      expect(mockAccountService.editAccount).toHaveBeenCalledWith(account);
+      expect(mockRouter.navigate).not.toHaveBeenCalled();
     });
   });
 });
