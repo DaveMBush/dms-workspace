@@ -466,10 +466,9 @@ describe('AccountComponent', () => {
     // regression fails (see story file).
     it.skip('clicking the account name selects and navigates without entering edit mode', () => {
       fixture.detectChanges();
-      const nameSpan =
-        fixture.nativeElement.querySelector(
-          '[data-testid="account-name"]',
-        ) as HTMLElement;
+      const nameSpan = fixture.nativeElement.querySelector(
+        '[data-testid="account-name"]',
+      ) as HTMLElement;
       nameSpan.click();
 
       expect(component.editingNode).toBe('');
@@ -482,10 +481,9 @@ describe('AccountComponent', () => {
     // fails (see story file).
     it.skip('clicking the edit button opens the editor and prevents default navigation', () => {
       fixture.detectChanges();
-      const editButton =
-        fixture.nativeElement.querySelector(
-          '[data-testid="edit-account-button"]',
-        ) as HTMLButtonElement;
+      const editButton = fixture.nativeElement.querySelector(
+        '[data-testid="edit-account-button"]',
+      ) as HTMLButtonElement;
       const account = component.accountsArray$()[0];
       editButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
