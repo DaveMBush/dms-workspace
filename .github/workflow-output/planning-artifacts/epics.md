@@ -1703,52 +1703,56 @@ So that documented editable fields match the code and the Epic 36 doc claims tha
 **When** the docs are updated to describe the inline-editing surface as it is after Story 37.2 — which cells are live editors, which are read-only text, and what the `EditableCellComponent` editor mechanism actually is — and to stop presenting unlanded work as pending-implementation fact
 **Then** the documentation accurately describes every editable surface, no documented editable field is missing from the code, and no code field is documented as editable that renders read-only
 
-## Epic 38: Edit Fields Retry #2
+## Epic 38: Edit Fields Retry 2 — restore editing to the known-good commit and lock in edit-button-only account rename
 
-After Epics 36 and 37, the user reports that the editable fields are still broken in the same places — Global Universe `Distribution` and `Dist/Year`, and Open Positions `Buy`, `Quantity`, and `Sell` — and points at commit `4a780f13744d0d4b84c9eef18f3b062a7b47f2e8` as a state of the code where editing worked correctly, so the fix should restore behavior matching that commit rather than inventing a new editing mechanism. In addition, the account list on the left side of the application must only be editable through the edit button: clicking an account's name directly must select the account and show its details without ever triggering edit mode. After this Epic, the named fields accept typed input and commit like they did at the referenced commit, and the account list enforces the select-vs-edit split.
+Inline editing of the five named table cells (Universe `distribution` / Dist-Year and Open Positions `buy` / `quantity` / `sell`) is still broken after Epics 36 and 37. A prior commit (`4a780f13744d0d4b84c9eef18f3b062a7b47f2e8`) contains code that worked; the current implementation regressed it — most visibly in `EditableCellComponent`, whose editor input was rewired from the working two-way `[ngModel]` binding (with `FormsModule`) to a manual `(input)` handler plus an `afterRenderEffect` DOM write-back introduced by Story 37.2. After this Epic, typed input in each of the five named cells appears in the editor, commits on Enter, and persists; invalid input shows the inline validation error without corrupting the row. Separately, the account list on the left side of the application is verified to behave like the known-good commit: the name is select-only (clicking it navigates to the account's details and never enters edit mode), and renaming happens only through the dedicated edit button.
 
-**ADs covered:** AD-2 (edits persist by mutating the smart-signals `Top` proxy tree through the existing domain-effect pattern — no parallel state, no direct HttpClient), AD-4 (standalone/zoneless/OnPush component contract — any editable-cell or account-list change must preserve it)
-**FRs covered:** FR-4 (inline editing of open positions), FR-8 (inline editing of the CEF universe distribution/distributions-per-year)
+**ADs covered:** AD-2 (edits persist by mutating the smart-signals `Top` proxy tree through the existing domain-effect pattern — no parallel state, no direct HttpClient), AD-4 (standalone/zoneless/OnPush component contract — the editor fix must preserve it)
+**FRs covered:** FR-4 (inline editing of open positions), FR-8 (inline editing of the CEF universe), FR-1 (account management — rename via the edit button only; name-click selects without editing)
 
-Verbatim prose preserved from the input file (`.github/epic-descriptions/epics-2026-12-23.md`):
+### Story 38.1: Red-phase unit tests for typed editing of the shared editable cells against the known-good behavior
 
-- "In Epic 36 and 37, you attempted to fix the implementation of editable fields in various tables. This is still not working correctly. If you look at the commit represented by hash 4a780f13744d0d4b84c9eef18f3b062a7b47f2e8 you will see code that was working correctly. I'm hoping this helps you fix the issue I'm seeing."
-- "An example of edits that are not working include: - Universe - Distribution - Dist/Year - Open Positions - Buy - Quantity - Sell"
+As a developer,
+I want red-phase unit tests that dispatch real `input`/`change` DOM events into the `dms-editable-cell` editor input and assert the typed text appears in the input and the committed value is emitted — plus regression tests asserting that clicking an account name never enters edit mode — so that the dead-editing regression has an executable contract before the fix lands, written against the behavior of the known-good commit rather than the current broken code.
+
+**Acceptance Criteria:**
+
+**Given** the current `EditableCellComponent` editor input renders with a manual `(input)` handler and `afterRenderEffect` DOM write-back (Story 37.2 rewiring) while the known-good commit `4a780f13744d0d4b84c9eef18f3b062a7b47f2e8` used two-way `[ngModel]` + `(ngModelChange)` with `FormsModule`, and the existing `editable-cell.component.spec.ts` passes even though real typing is dead
+**When** new unit tests are written in `apps/dms-material/src/app/shared/components/editable-cell/editable-cell.component.spec.ts` that (a) click the display value to enter edit mode, (b) dispatch real per-keystroke `input` events on the rendered editor input, (c) assert the input's value reflects every typed character, (d) dispatch Enter and assert `valueChange` emits the parsed number, and (e) assert Escape reverts without emitting — and every newly written or rewritten test is marked `.skip()` in code (`it.skip`) so the suite runs green BEFORE the fix exists
+**Then** the skipped tests encode exactly the five named cells' editing contract (Open Positions `buy`/`quantity`/`sell` via `dms-editable-cell`; Universe `distribution`/`distributions_per_year` via `dms-editable-cell`), reference the exact test file and case names, and note in the story that the implementation story (38.2) removes the skips
+**Given** the account list (`apps/dms-material/src/app/accounts/account.html`) renders account names inside a `routerLink` anchor with the inline `dms-node-editor` only mounted when `addingNode === account.id || editingNode === account.id`
+**When** regression unit tests are written asserting that a click on `[data-testid="account-name"]` does not set `editingNode` (never enters edit mode) and that the edit icon button (`[data-testid="edit-account-button"]`) is the only control that enters rename mode
+**Then** those tests are also marked `.skip()` in code with a note that the implementation story removes the skips
+
+**Verbatim prose preserved from the input file (`.github/epic-descriptions/epics-2026-12-23.md`):**
+
+- "If you look at the commit represented by hash 4a780f13744d0d4b84c9eef18f3b062a7b47f2e8 you will see code that was working correctly. I'm hoping this helps you fix the issue I'm seeing."
 - "Also, the account list on the left side of the application should only be editable using the edit button and not editable when you click the name directly. Clicking the name needs to be able to select the account and display its details without triggering edit mode. Like it does in the commit mentioned above."
 
-### Story 38.1: Red-phase unit tests for the named editable cells and the account-list name-click contract
-
-As a developer,
-I want skipped unit tests that drive real DOM events into the `dms-editable-cell` editors used by Global Universe `distribution`/`distributions_per_year` and Open Positions `buy`/`quantity`/`sell`, and that pin the account-list contract "clicking the account name selects the account and never opens the inline editor; only the edit button opens the editor",
-So that the retry has an executable definition of done — including the account-list interaction rule, which no earlier Epic covered — before any code changes, and the same regressions cannot silently return.
-
-**Acceptance Criteria:**
-
-**Given** the user reports the same five named cells are still broken after Epics 36/37 and adds a new account-list rule ("editable only using the edit button", name click selects without edit mode), and the account list in `apps/dms-material/src/app/accounts/account.html` wraps each item in a `routerLink` anchor with a separate edit button
-**When** new unit tests are written that (a) exercise the real-event typing/commit contract for the shared editor as used by the named cells, and (b) assert the account list opens the editor only via the edit button and that clicking the account name navigates/selects without entering edit mode — with every new test marked `it.skip` in code — then the suite stays green with the skips in place and each skipped test names the story that must make it pass
-
-**Verbatim pointers preserved from the Epic prose:** commit `4a780f13744d0d4b84c9eef18f3b062a7b47f2e8`; the named cells "Universe - Distribution - Dist/Year - Open Positions - Buy - Quantity - Sell"; the account-list rule quoted above.
-
-### Story 38.2: Fix the five named cells to match the referenced commit and enforce the account-list select-vs-edit split
+### Story 38.2: Restore the editable-cell editor to the known-good binding and fix any remaining blockers on the five named cells
 
 As a user,
-I want the five named inline cells to edit exactly like they did at commit `4a780f13744d0d4b84c9eef18f3b062a7b47f2e8`, and the account list to open edit mode only from the edit button,
-So that inline editing works where I asked for it and clicking an account name never surprises me with an editor.
+I want typed input to appear in the inline editors of the five named cells and commit on Enter,
+So that I can correct distribution, Dist/Year, buy price, quantity, and sell price without leaving the view.
 
 **Acceptance Criteria:**
 
-**Given** Story 38.1's skipped tests exist and the user's reference commit shows a working editing implementation
-**When** the skip markers are removed and confirmed red, then the named cells (`distribution`, `distributions_per_year`, `buy`, `quantity`, `sell`) are made to edit as they did at the reference commit (the diagnosis must record what differs between the current implementation and that commit, and the fix must not regress the Epic 37 work), and the account list is verified/adjusted so clicking the account name selects and shows details without triggering edit mode, with only the edit button opening the editor
-**Then** every previously-skipped test passes, no field gains edit capability that did not already declare it, and no non-named surface (dividend/deposit dialog, confirmation dialogs, Sold Positions) changes behavior
+1. The `.skip()` markers from Story 38.1's specs are removed, the tests are confirmed red against the current code, and after the fix they pass (typed characters appear; Enter emits the parsed value; Escape reverts without emitting).
+2. `apps/dms-material/src/app/shared/components/editable-cell/editable-cell.component.ts` and `.html` are restored to the known-good editing mechanism from commit `4a780f13744d0d4b84c9eef18f3b062a7b47f2e8` — two-way `[ngModel]="rawEditValue$()"` + `(ngModelChange)="onValueChange($event)"` with `FormsModule` in `imports` — removing the Story 37.2 manual `(input)` + `afterRenderEffect` DOM write-back, unless the dev agent can demonstrate with a failing test why ngModel cannot work in the current zoneless/OnPush setup (then an equivalent mechanism that passes the Story 38.1 tests is used and the rationale recorded in Completion Notes).
+3. Each of the five named cells is verified end to end: Universe `distribution` and `distributions_per_year` (`apps/dms-material/src/app/global/global-universe/global-universe.component.html` + `handle-cell-edit.function.ts`) and Open Positions `buy`, `quantity`, `sell` (`apps/dms-material/src/app/account-panel/open-positions/open-positions.component.html` + `open-positions.component.ts`); a committed edit persists through the smart-signals proxy row (AD-2) with no regression to `onBuyChange`/`onQuantityChange`/`onSellChange`/`onCellEdit` handlers.
+4. The account list keeps the known-good behavior verified: name click selects and navigates without entering edit mode; rename only via the edit button. No production code change is required for this criterion unless the Story 38.1 regression tests go red, in which case the regression is fixed, not the behavior changed.
+5. `dms-editable-date-cell` and all other non-named editing surfaces keep their current behavior; no field gains or loses edit capability.
 
-### Story 38.3: E2E test that the five named cells edit as at the reference commit and the account-name click selects
+### Story 38.3: E2E typed-input commit on the five named cells and account-name select-without-edit
 
-As a developer,
-I want an e2e test that types into the five named cells and asserts the account-list name click selects the account without opening the inline editor,
-So that both user-visible halves of this Epic are guarded in CI.
+As a user,
+I want end-to-end assurance that typing into the five named cells commits real values and that clicking an account name selects the account without entering edit mode,
+So that a regression to dead editing or accidental rename-on-select fails CI.
 
 **Acceptance Criteria:**
 
-**Given** Story 38.2 has landed
-**When** an e2e test types real characters into the Global Universe `Distribution`/`Dist/Year` and Open Positions `Buy`/`Quantity`/`Sell` cells asserting the committed value replaces the cell text, and clicks an account's name in the account list asserting the account is selected with details displayed and the inline editor is NOT shown (while the edit button does open it), with no `.skip`/`.only` markers
-**Then** the e2e run passes in the existing `dms-material-e2e` Playwright app on Chromium and Firefox
+1. A Playwright spec in `apps/dms-material-e2e/src/` uses `pressSequentially` (real per-keystroke events, per the Story 36.3 rationale) to type into Global Universe `Distribution` and `Dist/Year` cells and Open Positions `Buy`, `Quantity`, `Sell` cells; after each commit the cell's display text reflects the new value and it persists across reload.
+2. An account-list test asserts: clicking `[data-testid="account-name"]` navigates to the account and does not mount `dms-node-editor`; clicking `[data-testid="edit-account-button"]` mounts it and Enter saves the rename.
+3. The existing `apps/dms-material-e2e/src/editable-cell-typing.spec.ts` is reconciled with the restored behavior (kept, extended, or replaced — recorded in the story's Completion Notes).
+4. Documentation is corrected where this Epic changes documented behavior: `docs/component-inventory.md` describes the restored `EditableCellComponent` editor mechanism, and the UX documentation's account-rename wording ("click an account name to enter inline rename; no separate edit button") is corrected to edit-button-only rename, matching the code and the user's stated requirement.
+5. No `.skip`/`.only` markers; the spec runs green against the fixed implementation.
