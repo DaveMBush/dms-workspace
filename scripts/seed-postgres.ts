@@ -236,9 +236,9 @@ class DatabaseSeeder {
         universeId: createdUniverse[3].id,
         accountId: accounts[1].id,
         buy: 155.5,
-        sell: null,
+        sell: 160.0,
         buy_date: new Date('2024-03-01'),
-        sell_date: null,
+        sell_date: new Date('2024-04-01'),
         quantity: 200,
       },
     ];
