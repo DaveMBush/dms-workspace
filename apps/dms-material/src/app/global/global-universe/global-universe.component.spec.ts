@@ -4,7 +4,6 @@
 // Explicit vitest imports are required here: with globals-only access, this
 // project's vitest/analogjs setup silently drops `it.skip` tasks during
 // collection. Named imports make skipped tests collect and report.
-/* eslint-disable vitest/no-disabled-tests -- Story 38.1 red-phase it.skip tests pin the named-cell commit contract until Story 38.2 lands the fix; each skip carries its own explanatory comment per sonarjs/no-skipped-tests */
 /* eslint-disable sonarjs/no-identical-functions -- Story 38.1 Epic 38 block intentionally duplicates the Epic 37.1 container mock setup because that block must not be modified; Story 38.2 deletes the Epic 38 copies once the fix lands */
 
 import { signal, Signal } from '@angular/core';
@@ -2826,7 +2825,7 @@ describe('GlobalUniverseComponent - named cell commits (Epic 38 red phase)', () 
   });
 
   // Epic 38 red phase (AC #2, distribution): skipped until Story 38.2 lands the fix; see story file.
-  it.skip('commits distribution through handleCellEdit into the store proxy and emits cellEdit', () => {
+  it('commits distribution through handleCellEdit into the store proxy and emits cellEdit', () => {
     const spy = vi.spyOn(component.cellEdit, 'emit');
     // Row from the mocked universeService signal, found by id
     const row = mockUniverseService.universes().find((u) => u.id === '1')!;
@@ -2846,7 +2845,7 @@ describe('GlobalUniverseComponent - named cell commits (Epic 38 red phase)', () 
   });
 
   // Epic 38 red phase (AC #2, distributions_per_year): skipped until Story 38.2 lands the fix; see story file.
-  it.skip('commits distributions_per_year through handleCellEdit into the store proxy and emits cellEdit', () => {
+  it('commits distributions_per_year through handleCellEdit into the store proxy and emits cellEdit', () => {
     const spy = vi.spyOn(component.cellEdit, 'emit');
     const row = mockUniverseService.universes().find((u) => u.id === '1')!;
 

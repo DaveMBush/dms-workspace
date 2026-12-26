@@ -2,7 +2,6 @@
 // inline cells. Tests pin existing behavior and are unskipped in Story 37.2.
 // Named vitest imports are required: with globals-only access, this
 // project's vitest/analogjs setup silently drops `it.skip` tasks.
-/* eslint-disable vitest/no-disabled-tests -- Story 38.1 red-phase it.skip tests pin the named-cell commit contract until Story 38.2 lands the fix; each skip carries its own explanatory comment per sonarjs/no-skipped-tests */
 
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -1704,7 +1703,7 @@ describe('OpenPositionsComponent - named cell commits (Epic 38 red phase)', () =
   });
 
   // Epic 38 red phase (AC #2, buy): skipped until Story 38.2 lands the fix; see story file.
-  it.skip('commits buy price typed in the cell into the Trade proxy', () => {
+  it('commits buy price typed in the cell into the Trade proxy', () => {
     const trade = mockOpenPositionsService
       .trades()
       .find((t) => t.id === mockPosition.id)!;
@@ -1715,7 +1714,7 @@ describe('OpenPositionsComponent - named cell commits (Epic 38 red phase)', () =
   });
 
   // Epic 38 red phase (AC #2, quantity): skipped until Story 38.2 lands the fix; see story file.
-  it.skip('commits quantity typed in the cell into the Trade proxy', () => {
+  it('commits quantity typed in the cell into the Trade proxy', () => {
     const trade = mockOpenPositionsService
       .trades()
       .find((t) => t.id === mockPosition.id)!;
@@ -1726,7 +1725,7 @@ describe('OpenPositionsComponent - named cell commits (Epic 38 red phase)', () =
   });
 
   // Epic 38 red phase (AC #2, sell): skipped until Story 38.2 lands the fix; see story file.
-  it.skip('commits non-closing sell price typed in the cell into the Trade proxy', () => {
+  it('commits non-closing sell price typed in the cell into the Trade proxy', () => {
     const trade = mockOpenPositionsService
       .trades()
       .find((t) => t.id === mockPosition.id)!;
