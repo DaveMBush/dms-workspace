@@ -109,17 +109,16 @@ test.describe('Account list select-vs-edit (Story 38.3)', () => {
     await name.click();
 
     // AC #2: navigates to the account detail route.
-    await expect(page).toHaveURL(
-      new RegExp(`/account/${testAccountId}`),
-      { timeout: 15000 },
-    );
+    await expect(page).toHaveURL(new RegExp(`/account/${testAccountId}`), {
+      timeout: 15000,
+    });
 
     // AC #2: NO inline editor appears — `dms-node-editor` is not rendered.
     await page.waitForLoadState('networkidle', { timeout: 30000 });
     await expect(page.locator('dms-node-editor')).toHaveCount(0);
-    await expect(
-      page.locator('[data-testid="node-editor-input"]'),
-    ).toHaveCount(0);
+    await expect(page.locator('[data-testid="node-editor-input"]')).toHaveCount(
+      0,
+    );
   });
 
   test('clicking the account name navigates to the detail route and no inline editor is rendered (already on detail route)', async ({
@@ -137,16 +136,15 @@ test.describe('Account list select-vs-edit (Story 38.3)', () => {
     await name.click();
 
     // AC #2: stays on (navigates to) the account detail route.
-    await expect(page).toHaveURL(
-      new RegExp(`/account/${testAccountId}`),
-      { timeout: 15000 },
-    );
+    await expect(page).toHaveURL(new RegExp(`/account/${testAccountId}`), {
+      timeout: 15000,
+    });
     // AC #2: still NO inline editor.
     await page.waitForLoadState('networkidle', { timeout: 30000 });
     await expect(page.locator('dms-node-editor')).toHaveCount(0);
-    await expect(
-      page.locator('[data-testid="node-editor-input"]'),
-    ).toHaveCount(0);
+    await expect(page.locator('[data-testid="node-editor-input"]')).toHaveCount(
+      0,
+    );
   });
 
   // ─── Edit button: opens inline editor, no navigation ────────────────────────
