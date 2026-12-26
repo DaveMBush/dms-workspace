@@ -2,7 +2,6 @@
 // project's vitest/analogjs setup silently drops `it.skip` tasks during
 // collection ("No test found in suite" under direct runs, hidden by nx's
 // passWithNoTests). Named imports make skipped tests collect and report.
-/* eslint-disable vitest/no-disabled-tests -- Story 38.1 red-phase it.skip tests pin the account-list interaction rule from the user's prose until Story 38.2 confirms no regression; each skip carries its own explanatory comment per sonarjs/no-skipped-tests */
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -464,7 +463,7 @@ describe('AccountComponent', () => {
     // the name sits in a plain routerLink anchor, so a name click navigates
     // without touching editingNode/editAccount; skipped only to pin it so a
     // regression fails (see story file).
-    it.skip('clicking the account name selects and navigates without entering edit mode', () => {
+    it('clicking the account name selects and navigates without entering edit mode', () => {
       fixture.detectChanges();
       const nameSpan = fixture.nativeElement.querySelector(
         '[data-testid="account-name"]',
@@ -479,7 +478,7 @@ describe('AccountComponent', () => {
     // editAccount calls preventDefault/stopPropagation then the service, so the
     // anchor navigation is blocked; skipped only to pin it so a regression
     // fails (see story file).
-    it.skip('clicking the edit button opens the editor and prevents default navigation', () => {
+    it('clicking the edit button opens the editor and prevents default navigation', () => {
       fixture.detectChanges();
       const editButton = fixture.nativeElement.querySelector(
         '[data-testid="edit-account-button"]',

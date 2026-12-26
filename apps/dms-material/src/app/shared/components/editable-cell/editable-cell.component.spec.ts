@@ -2,7 +2,6 @@
 // project's vitest/analogjs setup silently drops `it.skip` tasks during
 // collection ("No test found in suite" under direct runs, hidden by nx's
 // passWithNoTests). Named imports make skipped tests collect and report.
-/* eslint-disable vitest/no-disabled-tests -- Story 38.1 red-phase it.skip tests pin the named-cell editor contract until Story 38.2 lands the fix; each skip carries its own explanatory comment per sonarjs/no-skipped-tests */
 /* eslint-disable sonarjs/no-identical-functions -- Story 38.1 Epic 38 block intentionally duplicates the Epic 37 editor helpers (native value setter / typeIntoEditor / openEditor) because that block must not be modified; Story 38.2 deletes the Epic 38 copies once the fix lands */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -367,7 +366,7 @@ describe('EditableCellComponent', () => {
     }
 
     // Epic 38 red phase (AC #1a): skipped until Story 38.2 lands the fix; see story file.
-    it.skip('typed text set on rendered input survives fixture.detectChanges()', () => {
+    it('typed text set on rendered input survives fixture.detectChanges()', () => {
       openEditor();
       const input = typeIntoEditor('42');
       fixture.detectChanges();
@@ -375,7 +374,7 @@ describe('EditableCellComponent', () => {
     });
 
     // Epic 38 red phase (AC #1b): skipped until Story 38.2 lands the fix; see story file.
-    it.skip('Enter after typing emits valueChange with parsed number exactly once', () => {
+    it('Enter after typing emits valueChange with parsed number exactly once', () => {
       const spy = vi.spyOn(component.valueChange, 'emit');
       openEditor();
       typeIntoEditor('250');
@@ -389,7 +388,7 @@ describe('EditableCellComponent', () => {
     });
 
     // Epic 38 red phase (AC #1c): skipped until Story 38.2 lands the fix; see story file.
-    it.skip('Escape after typing emits nothing and restores display value', () => {
+    it('Escape after typing emits nothing and restores display value', () => {
       const spy = vi.spyOn(component.valueChange, 'emit');
       openEditor();
       typeIntoEditor('250');
@@ -407,7 +406,7 @@ describe('EditableCellComponent', () => {
     });
 
     // Epic 38 red phase (AC #1d): skipped until Story 38.2 lands the fix; see story file.
-    it.skip('blur after typing commits the parsed number', () => {
+    it('blur after typing commits the parsed number', () => {
       const spy = vi.spyOn(component.valueChange, 'emit');
       openEditor();
       typeIntoEditor('250');
