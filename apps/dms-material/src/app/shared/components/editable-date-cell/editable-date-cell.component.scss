@@ -29,3 +29,18 @@
 .edit-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
   display: none;
 }
+
+// Hide the Material outline box entirely (flat, borderless editor).
+.edit-field ::ng-deep .mdc-notched-outline {
+  display: none;
+}
+
+.edit-field ::ng-deep .mdc-notched-outline__leading,
+.edit-field ::ng-deep .mdc-notched-outline__notch,
+.edit-field ::ng-deep .mdc-notched-outline__trailing {
+  border: none;
+}
+
+.edit-field ::ng-deep .mat-mdc-outlined-input {
+  border: none;
+}
