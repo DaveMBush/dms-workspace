@@ -44,3 +44,7 @@
 .edit-field ::ng-deep .mat-mdc-outlined-input {
   border: none;
 }
+
+.edit-field ::ng-deep input.mat-mdc-input-element {
+  border: none;
+}
