@@ -46,6 +46,24 @@
   border: none;
 }
 
+// Suppress the global focus ring (styles.scss) locally for this editor.
+// !important is required to beat the global outline rule; killing outline,
+// outline-offset and box-shadow also neutralizes the dark-theme variant,
+// which only overrides outline-color.
+.edit-field ::ng-deep .mat-mdc-form-field-focus-overlay {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.edit-field ::ng-deep input:focus,
+.edit-field ::ng-deep input:focus-visible,
+.edit-field ::ng-deep .mdc-text-field__input:focus,
+.edit-field ::ng-deep .mdc-text-field__input:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}
+
 .edit-container {
   position: relative;
 }
