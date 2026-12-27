@@ -1756,3 +1756,54 @@ So that a regression to dead editing or accidental rename-on-select fails CI.
 3. The existing `apps/dms-material-e2e/src/editable-cell-typing.spec.ts` is reconciled with the restored behavior (kept, extended, or replaced — recorded in the story's Completion Notes).
 4. Documentation is corrected where this Epic changes documented behavior: `docs/component-inventory.md` describes the restored `EditableCellComponent` editor mechanism, and the UX documentation's account-rename wording ("click an account name to enter inline rename; no separate edit button") is corrected to edit-button-only rename, matching the code and the user's stated requirement.
 5. No `.skip`/`.only` markers; the spec runs green against the fixed implementation.
+
+## Epic 39: Editable Cell Styling Cleanup
+
+The inline cell editors in the Universe and Open Positions tables now work correctly (Epics 37/38), but their styling still needs work: the editors render with a Material outline box and a heavy blue focus ring that do not fit the compact table layout, and the cell contents do not fill the cell width. After this Epic, every inline cell editor — numeric (`dms-editable-cell`) and date (`dms-editable-date-cell`, Buy Date / Sell Date) — presents as a flat, borderless editor: it fills the full width of its cell, its input has no visible border, there is no Material outline box, and focusing it produces no blue focus ring or outline. Editing behavior (commit on Enter/blur, Escape cancel, inline validation) is unchanged.
+
+**ADs covered:** AD-4 (standalone/zoneless/OnPush component contract — styling lives in each component's own SCSS; the global stylesheet is not modified), AD-1 (route-domain organization — both editor components are shared `app/shared/components` used by the `global/` and `account-panel/` domains)
+**FRs covered:** FR-4 (inline editing of open positions), FR-8 (inline editing of the CEF universe)
+
+### Story 39.1: Flat, borderless inline cell editor styling
+
+As a user of the Universe and Open Positions tables,
+I want every inline cell editor (numeric and date) to render as a flat, borderless field that fills its cell and shows no focus ring,
+So that editing a value looks consistent with the compact table layout instead of a floating Material form box.
+
+**Acceptance Criteria:**
+
+**Given** the Global Universe table or an account's Open Positions table with an editable cell
+**When** the cell's editor is opened (numeric cell or date cell)
+**Then** the editor fills the full width of its cell
+**And** the input inside the editor has no visible border and no Material outline box (the notched outline is not rendered visibly)
+**And** focusing the editor input produces no blue focus ring or outline, in both light and dark themes
+**And** the save/validation/edit behavior is unchanged: Enter commits, Escape cancels, blur commits, invalid input still shows the inline validation error
+**And** `apps/dms-material/src/styles.scss` is not modified — the focus-ring suppression is scoped to the editable-cell components
+
+### Story 39.2: E2E proof that the inline cell editors are flat and borderless
+
+As a user of the running application,
+I want end-to-end proof that the inline cell editors render flat and borderless — full cell width, no border, no outline box, no focus ring — on both numeric and date cells,
+So that the styling cleanup is verifiable in the browser and does not regress the commit behavior.
+
+**Acceptance Criteria:**
+
+**Given** a logged-in session with seeded Universe and Open Positions data
+**When** a numeric cell editor (`distribution`, `editable-buy-price`) and a date cell editor (`editable-buy-date`) are opened and focused
+**Then** computed styles show the editor input has no border and no visible outline box, the editor spans the full width of its cell, and the focused input has no outline (computed `outline-style: none` / `outline-width: 0px`)
+**And** a typed value still commits on Enter and persists (styling-only change; behavior intact)
+**And** the spec runs green on Chromium and Firefox with no `.skip`/`.only` markers
+
+### Story 39.3: Document the flat borderless editor appearance
+
+As a future maintainer,
+I want `docs/component-inventory.md` to describe the flat, borderless appearance contract of the inline cell editors,
+So that the styling is documented as intentional and future restyling work does not silently restore the Material outline box or focus ring.
+
+**Acceptance Criteria:**
+
+**Given** `docs/component-inventory.md` sections for `EditableCellComponent` and `EditableDateCellComponent`
+**When** the documentation is updated for this Epic
+**Then** both sections state the flat/borderless visual contract (full cell width, no input border, no Material outline box, no focus ring on the editor)
+**And** the docs note that the global focus-visible accessibility rule still applies everywhere except inside these editors, where it is intentionally suppressed locally
+**And** no context document (architecture spine, PRD, UX design) is modified
