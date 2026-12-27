@@ -313,7 +313,7 @@ async function waitForAccountNameToSettle(
     .poll(
       async () => {
         const rows = await page.evaluate(readStaticAccountNames);
-        return rows.some((row) => row !== null && row.name === trimmed);
+        return rows.some((row) => row?.name === trimmed);
       },
       {
         message: `account name should settle to exactly "${accountName}" in a static row`,
