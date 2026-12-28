@@ -1757,53 +1757,64 @@ So that a regression to dead editing or accidental rename-on-select fails CI.
 4. Documentation is corrected where this Epic changes documented behavior: `docs/component-inventory.md` describes the restored `EditableCellComponent` editor mechanism, and the UX documentation's account-rename wording ("click an account name to enter inline rename; no separate edit button") is corrected to edit-button-only rename, matching the code and the user's stated requirement.
 5. No `.skip`/`.only` markers; the spec runs green against the fixed implementation.
 
-## Epic 39: Editable Cell Styling Cleanup
 
-The inline cell editors in the Universe and Open Positions tables now work correctly (Epics 37/38), but their styling still needs work: the editors render with a Material outline box and a heavy blue focus ring that do not fit the compact table layout, and the cell contents do not fill the cell width. After this Epic, every inline cell editor — numeric (`dms-editable-cell`) and date (`dms-editable-date-cell`, Buy Date / Sell Date) — presents as a flat, borderless editor: it fills the full width of its cell, its input has no visible border, there is no Material outline box, and focusing it produces no blue focus ring or outline. Editing behavior (commit on Enter/blur, Escape cancel, inline validation) is unchanged.
+## Epic 40: 100%-Wide Inline Cell Editors with Flat Styling
+
+> Supersedes Epic 39, which was reverted on 2026-12-28 after it shipped styling changes built on an unverified assumption about the cell width. The original epic prose is preserved for reference at `.github/workflow-output/implementation-artifacts/stories/epic-39-superseded/` and in commit `1a8e3ff5`.
+
+The inline cell editors in the Universe and Open Positions tables work correctly (Epics 37/38), but the cell contents did not fill the full width of their cell — the requirement is that each editor renders at 100% of its cell width — and their styling (Material outline box, heavy blue focus ring) does not fit the compact table layout. The previous attempt at this work (Epic 39) was cancelled because its unit tests asserted nothing about width and its e2e spec only checked the flat/borderless appearance, so a wrong "100% wide" implementation could not have been caught. After this Epic, every inline cell editor — numeric (`dms-editable-cell`) and date (`dms-editable-date-cell`, Buy Date / Sell Date) — renders at 100% of its cell width as a flat, borderless field: no visible input border, no Material outline box, no blue focus ring. Editing behavior (commit on Enter/blur, Escape cancel, inline validation) is unchanged.
 
 **ADs covered:** AD-4 (standalone/zoneless/OnPush component contract — styling lives in each component's own SCSS; the global stylesheet is not modified), AD-1 (route-domain organization — both editor components are shared `app/shared/components` used by the `global/` and `account-panel/` domains)
 **FRs covered:** FR-4 (inline editing of open positions), FR-8 (inline editing of the CEF universe)
 
-### Story 39.1: Flat, borderless inline cell editor styling
+### Story 40.1: Unit tests proving the inline cell editors fill 100% of their cell (red phase)
+
+As a maintainer of the Universe and Open Positions tables,
+I want component-level unit tests that fail when an inline cell editor does not fill the full width of its cell,
+so that the 100%-wide requirement is verified against the rendered geometry of the real components — independent of the styling implementation — and the epic's completion can be objectively confirmed.
+
+**Acceptance Criteria:**
+
+**Given** the existing `editable-cell.component.spec.ts` and `editable-date-cell.component.spec.ts` suites
+**When** a numeric cell editor and a date cell editor are mounted and opened
+**Then** each suite measures the editor field's rendered width against its containing cell element (`edit-field`'s parent container / `td` wrapper as actually rendered)
+**And** the assertion is implementation-independent: it compares live geometry (`offsetWidth`/`getBoundingClientRect()` ratio or the equivalent computed-width check), with no hard-coded pixel widths, no assertions on class names, and no assertions on SCSS internals
+**And** the test fails against the current (pre-fix) rendering if the field does not fill the cell, and passes once the fix lands — red/green state recorded in the story's Completion Notes
+**And** the same width assertion covers the date editor (Buy Date / Sell Date) and holds in both light and dark theme contexts
+**And** existing behavior tests (Enter/blur commit, Escape cancel, validation) still pass unmodified
+
+### Story 40.2: 100%-wide, flat styling for numeric and date inline cell editors
 
 As a user of the Universe and Open Positions tables,
-I want every inline cell editor (numeric and date) to render as a flat, borderless field that fills its cell and shows no focus ring,
-So that editing a value looks consistent with the compact table layout instead of a floating Material form box.
+I want every inline cell editor (numeric and date) to render at 100% of its cell width as a flat, borderless field with no focus ring,
+so that editing a value fills the cell, looks consistent with the compact table layout, and satisfies the requirement verified by Story 40.1's tests.
 
 **Acceptance Criteria:**
 
 **Given** the Global Universe table or an account's Open Positions table with an editable cell
 **When** the cell's editor is opened (numeric cell or date cell)
-**Then** the editor fills the full width of its cell
+**Then** the editor field renders at 100% of its cell width — verified by Story 40.1's geometry tests turning green, not by inspecting CSS by eye
 **And** the input inside the editor has no visible border and no Material outline box (the notched outline is not rendered visibly)
 **And** focusing the editor input produces no blue focus ring or outline, in both light and dark themes
 **And** the save/validation/edit behavior is unchanged: Enter commits, Escape cancels, blur commits, invalid input still shows the inline validation error
 **And** `apps/dms-material/src/styles.scss` is not modified — the focus-ring suppression is scoped to the editable-cell components
 
-### Story 39.2: E2E proof that the inline cell editors are flat and borderless
+### Story 40.3: E2E and documentation for the 100%-wide, flat editor appearance
 
 As a user of the running application,
-I want end-to-end proof that the inline cell editors render flat and borderless — full cell width, no border, no outline box, no focus ring — on both numeric and date cells,
-So that the styling cleanup is verifiable in the browser and does not regress the commit behavior.
+I want end-to-end proof that the inline cell editors fill their cell width and render flat and borderless on both numeric and date cells,
+so that the requirement is verified in the browser and documented as intentional.
 
 **Acceptance Criteria:**
 
 **Given** a logged-in session with seeded Universe and Open Positions data
 **When** a numeric cell editor (`distribution`, `editable-buy-price`) and a date cell editor (`editable-buy-date`) are opened and focused
-**Then** computed styles show the editor input has no border and no visible outline box, the editor spans the full width of its cell, and the focused input has no outline (computed `outline-style: none` / `outline-width: 0px`)
+**Then** the editor field's measured width equals its cell's width (within a 1px tolerance) — not merely a flat-outline assertion
+**And** computed styles show the editor input has no border, no visible outline box, and the focused input has no outline (computed `outline-style: none` / `outline-width: 0px`)
 **And** a typed value still commits on Enter and persists (styling-only change; behavior intact)
 **And** the spec runs green on Chromium and Firefox with no `.skip`/`.only` markers
-
-### Story 39.3: Document the flat borderless editor appearance
-
-As a future maintainer,
-I want `docs/component-inventory.md` to describe the flat, borderless appearance contract of the inline cell editors,
-So that the styling is documented as intentional and future restyling work does not silently restore the Material outline box or focus ring.
-
-**Acceptance Criteria:**
-
-**Given** `docs/component-inventory.md` sections for `EditableCellComponent` and `EditableDateCellComponent`
-**When** the documentation is updated for this Epic
-**Then** both sections state the flat/borderless visual contract (full cell width, no input border, no Material outline box, no focus ring on the editor)
-**And** the docs note that the global focus-visible accessibility rule still applies everywhere except inside these editors, where it is intentionally suppressed locally
+**And** `docs/component-inventory.md` describes the 100%-wide, flat, borderless appearance contract for `EditableCellComponent` and `EditableDateCellComponent`, including that the global focus-visible accessibility rule remains the default everywhere except inside these editors, where it is intentionally suppressed locally
 **And** no context document (architecture spine, PRD, UX design) is modified
+
+**When** the documentation is updated for this Epic
+**Then** both component-inventory sections state the full visual contract (100% cell width, no input border, no Material outline box, no focus ring on the editor)
