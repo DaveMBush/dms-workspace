@@ -1,6 +1,7 @@
 import { expect, Page, test } from 'playwright/test';
 import { login } from './helpers/login.helper';
 import { seedOpenPositionsE2eData } from './helpers/seed-open-positions-e2e-data.helper';
+import { settle } from './helpers/settle.helper';
 
 /**
  * Story 39.2 — E2E proof that the inline cell editors are flat and borderless.
@@ -264,5 +265,106 @@ test.describe('Editable cell flat, borderless styling (Story 39.2)', () => {
       styling.outlineStyle === 'none' || styling.outlineWidth === '0px',
     ).toBe(true);
     expect(styling.boxShadow).toBe('none');
+  });
+
+  test('typed numeric value commits on Enter and display updates (AC #2)', async ({
+    page,
+  }) => {
+    // symbols[0] (seeded buy = 100): distinct from every other row used in
+    // this file and in editable-cell-typing.spec.ts (which mutates
+    // symbols[1]/symbols[2]), so no cross-test state conflicts regardless
+    // of file execution order.
+    const row = getRowBySymbol(page, symbols[0]);
+    const buyCell = row.locator('[data-testid="editable-buy-price"]');
+    await expect(buyCell).toBeVisible({ timeout: 10000 });
+
+    // Open the editor exactly like editable-cell-typing.spec.ts does.
+    await buyCell.click();
+    const input = row.locator('input[data-testid="editable-buy-price-input"]');
+    await expect(input).toBeVisible();
+    // Allow startEdit()'s setTimeout(0) programmatic focus to complete
+    // before measuring (settle-helper pattern, never a fixed waitForTimeout
+    // in the spec file itself).
+    await settle(page, 150);
+
+    // Cheap hardening: the same readEditorStyling helper used by the AC #1
+    // test works for any buy-price input — assert the borderless styling
+    // on THIS editor before typing, so the behavior test also pins AC #1
+    // on the numeric path it drives.
+    await input.press('Home');
+    const styling = await readEditorStyling(input);
+    expect(styling.borderLeft).toBe('0px');
+    expect(styling.borderRight).toBe('0px');
+    expect(styling.borderTop).toBe('0px');
+    expect(styling.borderBottom).toBe('0px');
+
+    // Proven commit flow from editable-cell-typing.spec.ts: select-all
+    // first (the editor opens pre-filled), then per-keystroke typing —
+    // fill() would bypass the per-keystroke input path.
+    await input.press('ControlOrMeta+A');
+    await input.pressSequentially('33.33', { delay: 20 });
+
+    // Commit with Enter: edit mode closes and the cell shows the new
+    // value in the currency format the typing spec proves ("$33.33" —
+    // format="currency" renders $ and two decimals, cf. '$25.00' there).
+    await input.press('Enter');
+    await expect(input).toBeHidden();
+    await expect(buyCell).toContainText('$33.33');
+  });
+
+  test('date editor opens borderless, commits typed date on Enter, display updates (AC #3)', async ({
+    page,
+  }) => {
+    // symbols[1] (seeded buyDate = 2025-06-01). The typing spec never
+    // touches buy dates, so this mutation is unique to this test.
+    const row = getRowBySymbol(page, symbols[1]);
+    const dateCell = row.locator('[data-testid="editable-buy-date"]');
+    await expect(dateCell).toBeVisible({ timeout: 10000 });
+
+    // Open the date editor by clicking the display span. The input lives
+    // inside the row (the CDK overlay is only the calendar panel, not the
+    // input), but a page-level locator is the proven pattern from
+    // close-position-immediate-removal-107.spec.ts (editable-sell-date-picker)
+    // and is robust either way.
+    await dateCell.click();
+    const dateInput = page.locator('[data-testid="editable-buy-date-picker"]');
+    await expect(dateInput).toBeVisible({ timeout: 5000 });
+
+    // AC #3: the date editor is borderless per AC #1. readEditorStyling is
+    // editor-agnostic — it resolves the owning .dms-body-cell from the input
+    // and queries .edit-field within it — so the same helper the AC #1 test
+    // uses covers this editor, including the "no outline box" (notched
+    // outline) and wrapper-border checks subtask 3.2 requires. The date
+    // cell's startEdit() does NOT auto-focus the input (it only opens the
+    // picker), so activeElementIsInput is deliberately not asserted here.
+    const dateStyling = await readEditorStyling(dateInput);
+    expect(dateStyling.borderLeft).toBe('0px');
+    expect(dateStyling.borderRight).toBe('0px');
+    expect(dateStyling.borderTop).toBe('0px');
+    expect(dateStyling.borderBottom).toBe('0px');
+    if (dateStyling.notchedOutlineCount > 0) {
+      expect(dateStyling.notchedOutlineDisplay).toBe('none');
+      expect(dateStyling.notchedOutlinePaintedWidth).toBe(0);
+      expect(dateStyling.notchedOutlinePaintedHeight).toBe(0);
+    }
+    expect(dateStyling.wrapperBorderLeftWidth).toBe('0px');
+    expect(dateStyling.wrapperBorderTopWidth).toBe('0px');
+    expect(
+      dateStyling.outlineStyle === 'none' || dateStyling.outlineWidth === '0px',
+    ).toBe(true);
+    expect(dateStyling.boxShadow).toBe('none');
+
+    // Commit flow copied from close-position-immediate-removal-107.spec.ts:
+    // fill() replaces the prefilled date in one shot (sanctioned for the
+    // date input; the per-keystroke rationale in the typing spec is for
+    // numeric editors), then Enter commits.
+    await dateInput.fill('07/04/2026');
+    await page.keyboard.press('Enter');
+    await settle(page, 300);
+
+    // Display updates in MM/DD/YYYY — the component's DatePipe('en-US')
+    // format (editable-date-cell displayText$), same as the open-positions
+    // template's `| date: 'MM/dd/yyyy'`.
+    await expect(dateCell).toContainText('07/04/2026');
   });
 });
