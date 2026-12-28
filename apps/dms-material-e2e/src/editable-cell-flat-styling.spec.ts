@@ -69,9 +69,7 @@ function getRowBySymbol(
  * hosts several editors (buy, buyDate, quantity, sell, sellDate), so a
  * row-scoped querySelector could match a different editor's field/input.
  */
-async function readEditorStyling(
-  input: import('playwright').Locator,
-): Promise<{
+async function readEditorStyling(input: import('playwright').Locator): Promise<{
   editorWidth: number;
   cellContentWidth: number;
   borderLeft: string;
