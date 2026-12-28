@@ -187,7 +187,15 @@ if (remoteRef.ok && remoteRef.out) {
     remoteSha,
   ]);
   needsPush = !mergeBase.ok; // not an ancestor => has unpushed commits
-  if (needsPush) {
+  // Remote tip behind local HEAD => plain fast-forward push. Only enter the
+  // divergence logic when the remote also has commits local history lacks.
+  const ff = runAllowFail('git', [
+    'merge-base',
+    '--is-ancestor',
+    remoteSha,
+    headSha.out,
+  ]);
+  if (needsPush && !ff.ok) {
     // Local HEAD does not contain the remote tip, so a plain push will be
     // rejected (non-fast-forward) if the branches diverged. Classify the
     // divergence before pushing so the pipeline fails loudly instead of
