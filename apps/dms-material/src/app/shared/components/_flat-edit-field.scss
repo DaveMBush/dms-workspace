@@ -7,14 +7,39 @@
 .edit-field ::ng-deep .mat-mdc-form-field-infix {
   padding: 4px 0;
   min-height: 32px;
+  // Material's default infix width is a fixed 180px, which overflows narrow
+  // table cells and defeats the field's width: 100%. Sizing it to the field
+  // makes the whole editor chain resolve to the cell's content width.
+  width: 100%;
 }
 
+// Zero the wrapper's horizontal padding (Material's default 16px per side)
+// so the input fills the full cell content width; any remaining padding
+// would leave a 32px gap against the cell's edges (Epic 40 width proof).
 .edit-field ::ng-deep .mat-mdc-text-field-wrapper {
   padding-bottom: 0;
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .edit-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
   display: none;
+}
+
+// The date editor's calendar picker toggle renders in a .mat-mdc-form-field-
+// icon-suffix (a sibling of the infix inside .mat-mdc-form-field-flex) that
+// consumes ~44px of the field's width, leaving the input 44px short of the
+// cell content width. (Material 22 has no .mat-mdc-form-field-suffix element;
+// the suffix class is -icon-suffix.) Take it out of the flex flow and overlay
+// it on the infix's right edge so the input keeps 100% of the field width
+// (Epic 40 width proof); the toggle stays clickable on top of the input.
+.edit-field ::ng-deep .mat-mdc-form-field-icon-suffix {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
 }
 
 // Hide the MDC notched outline entirely so the field renders flat/borderless.

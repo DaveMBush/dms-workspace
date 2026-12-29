@@ -1,5 +1,17 @@
 @use '../_flat-edit-field';
 
+// The host is a flex item of mat-cell; its default min-width: auto floors it
+// at the editor's min-content width (Material's 180px infix), overflowing the
+// cell. Zeroing it lets width: 100% resolve to the cell's content box. The
+// host must also stretch to the cell's full width: a fit-content host would
+// size the editor by the editor's intrinsic width (the datepicker's calendar
+// toggle suffix is absolutely positioned and no longer inflates it), leaving
+// the field short of the cell content width.
+:host {
+  min-width: 0;
+  width: 100%;
+}
+
 .display-value {
   cursor: pointer;
   display: inline-block;
@@ -14,7 +26,10 @@
 
 .edit-field {
   width: 100%;
-  min-width: 130px;
+  // No min-width floor: the editor must fill exactly the cell content width
+  // (Epic 40 AC). A floor wider than narrow columns (e.g. 68px) makes the
+  // editor overflow the cell and breaks the width equality proof.
+  min-width: 0;
   margin-top: -8px;
   margin-bottom: -8px;
 }
