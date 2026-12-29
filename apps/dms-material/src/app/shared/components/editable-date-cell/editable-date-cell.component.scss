@@ -1,3 +1,5 @@
+@use '../_flat-edit-field';
+
 .display-value {
   cursor: pointer;
   display: inline-block;
@@ -15,17 +17,4 @@
   min-width: 130px;
   margin-top: -8px;
   margin-bottom: -8px;
-}
-
-.edit-field ::ng-deep .mat-mdc-form-field-infix {
-  padding: 4px 0;
-  min-height: 32px;
-}
-
-.edit-field ::ng-deep .mat-mdc-text-field-wrapper {
-  padding-bottom: 0;
-}
-
-.edit-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
-  display: none;
 }
