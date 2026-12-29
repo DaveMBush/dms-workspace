@@ -168,6 +168,8 @@ All components are standalone, use `OnPush` change detection, and use `inject()`
 | ------------- | -------------------------- | --------------------------------------------------------------------- |
 | `valueChange` | `OutputEmitterRef<number>` | Emits the parsed number only when it differs from the current `value` |
 
+**Appearance contract (Epic 40)**: The inline editor renders flat and borderless and fills 100% of its cell's content width (±1px, proven by `apps/dms-material-e2e/src/editable-cell-flat-width.spec.ts`). Concretely: no input border, the Material MDC notched outline box is hidden, and the global focus-visible outline (defined in `apps/dms-material/src/styles.scss`) is intentionally suppressed inside the editor — computed `outline-style: none` / `outline-width: 0px` even while focused. The suppression is a deliberate user design decision for the compact table layout, recorded here as the single documented exception to the global rule; the global rule itself is unchanged and remains the default for every other interactive element. Full-width rendering is achieved by scoping the editor's layout chain to the cell (`min-width: 0` on the host/container, infix `width: 100%`, zeroed wrapper padding) via the shared `_flat-edit-field.scss` partial.
+
 ### `EditableDateCellComponent`
 
 **File**: `apps/dms-material/src/app/shared/components/editable-date-cell/`
@@ -184,6 +186,8 @@ All components are standalone, use `OnPush` change detection, and use `inject()`
 | Output        | Type                                       | Description                                                                                                                           |
 | ------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `valueChange` | `EventEmitter<Date \| null>` (`@Output()`) | Emits the new `Date` only when changed; emits `null` when a previously-set date is cleared; emits nothing when unchanged or cancelled |
+
+**Appearance contract (Epic 40)**: Identical to `EditableCellComponent` above — the editor fills 100% of its cell's content width (±1px), renders flat with no input border and no MDC notched outline box, and locally suppresses the global focus-visible outline while focused (computed `outline-style: none` / `outline-width: 0px`). This is the same deliberate, documented carve-out from the global accessibility rule; the global rule remains the default everywhere else. The date editor carries no `min-width` floor, so it matches narrow and wide columns alike. Verified by `apps/dms-material-e2e/src/editable-cell-flat-width.spec.ts`.
 
 ### `ConfirmDialogComponent`
 

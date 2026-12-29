@@ -1,5 +1,12 @@
 @use '../_flat-edit-field';
 
+// The host is a flex item of mat-cell; its default min-width: auto floors it
+// at the editor's min-content width (Material's 180px infix), overflowing the
+// cell. Zeroing it lets width: 100% resolve to the cell's content box.
+:host {
+  min-width: 0;
+}
+
 .display-value {
   cursor: pointer;
   padding: 4px 8px;
@@ -12,12 +19,17 @@
 
 .edit-field {
   width: 100%;
+  // min-width: 0 lets the flex-item chain (dms-editable-cell > .edit-container
+  // > mat-form-field) shrink below the field's max-content width, so width: 100%
+  // actually resolves to the cell's content box instead of overflowing it.
+  min-width: 0;
   margin-top: -8px;
   margin-bottom: -8px;
 }
 
 .edit-container {
   position: relative;
+  min-width: 0;
 }
 
 .validation-error {
