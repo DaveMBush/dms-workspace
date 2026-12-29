@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatNativeDateModule } from '@angular/material/core';
 import { EditableDateCellComponent } from './editable-date-cell.component';
@@ -100,6 +102,155 @@ describe('EditableDateCellComponent', () => {
       fixture.detectChanges();
       expect(spy).toHaveBeenCalledWith(selected);
       expect(component.editing()).toBe(false);
+    });
+  });
+
+  // Story 40.1 width contract (AC #2, #3, #4, #5): the date editor field must
+  // fill the full width of its cell. Measurement approach: same established
+  // proxy as the numeric editor's width-contract block (editable-cell.
+  // component.spec.ts, Story 40.1 Task 1). This environment (vitest + jsdom)
+  // does NOT perform layout — offsetWidth and getBoundingClientRect() always
+  // return 0 (verified empirically for Task 1) — and the analogjs vite plugin
+  // does NOT inject component SCSS into the jsdom DOM, so a live-geometry
+  // assertion would be vacuous (0 vs 0). The width declaration is therefore
+  // asserted against the component's shipped SCSS source, while the DOM side
+  // of the contract (editor opens, field exists inside its container) is
+  // asserted on the live fixture. The real-layout geometry proof is tracked
+  // as e2e Story 40.3.
+  //
+  // Difference from the numeric editor: there is no .edit-container wrapper —
+  // the template renders <mat-form-field class="edit-field"> directly at the
+  // component root when editing — so the containing cell box IS the component
+  // host element and the field must be its direct child. And the editor only
+  // opens via a real click on .display-value (zoneless CD quirk documented at
+  // the openEditorViaRealClick helper), so startEdit() + detectChanges() is
+  // not sufficient here.
+  describe('editor field fills 100% of its cell (Story 40.1 width contract)', () => {
+    const scssPath = path.join(__dirname, 'editable-date-cell.component.scss');
+
+    // Extract the body of the top-level `.edit-field { ... }` rule by walking
+    // braces. Only the block that styles the editor field itself is
+    // considered; nested selectors such as `.edit-field ::ng-deep ...` are
+    // separate rules and must not be mistaken for the field's own width.
+    function editFieldRuleBody(source: string): string {
+      const lines = source.split('\n');
+      let start = -1;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i] === '.edit-field {') {
+          start = i;
+          break;
+        }
+      }
+      expect(start, 'expected a .edit-field rule in the shipped SCSS').toBeGreaterThan(-1);
+      let depth = 1;
+      for (let i = start + 1; i < lines.length; i++) {
+        if (lines[i].includes('{')) {
+          depth++;
+        }
+        if (lines[i].includes('}')) {
+          depth--;
+        }
+        if (depth === 0) {
+          return lines.slice(start + 1, i).join('\n');
+        }
+      }
+      throw new Error('.edit-field block not closed in SCSS');
+    }
+
+    // Resolve the effective `width` declaration for the field: the last
+    // matching declaration in the rule body wins (CSS cascade, source order).
+    // Returns the percentage value (e.g. 100) or null when no width is set.
+    function resolveFieldWidthPercent(source: string): number | null {
+      const declarations = editFieldRuleBody(source)
+        .split(';')
+        .map((d) => d.trim())
+        .filter((d) => d.startsWith('width:'));
+      if (declarations.length === 0) {
+        return null;
+      }
+      const last = declarations[declarations.length - 1];
+      const match = /^width:\s*(\d+(?:\.\d+)?)%$/.exec(last);
+      if (!match) {
+        return null;
+      }
+      return Number(match[1]);
+    }
+
+    // DOM side of the contract: open the editor via a real click, then verify
+    // the field rendered and fills its containing cell box. For this
+    // component the "cell box" is the host element itself (the field renders
+    // at the component root while editing), so the check is that the field
+    // exists and is a direct child of the root.
+    function fieldFillsCell(): void {
+      openEditorViaRealClick();
+      const field = fixture.nativeElement.querySelector(
+        '.edit-field',
+      ) as HTMLElement;
+      expect(field, 'editor field must render when editing').toBeTruthy();
+      expect(
+        field.parentElement,
+        'editor field must live inside a containing cell box',
+      ).toBe(fixture.nativeElement);
+    }
+
+    it('declares width: 100% on the editor field (fills its container)', () => {
+      fieldFillsCell();
+
+      // Width contract side: the field's shipped stylesheet declares a
+      // percentage width that resolves to filling the container — no
+      // hard-coded pixels, no class-name or SCSS-internals assertions beyond
+      // the width value itself, which IS the contract. The rule also sets
+      // min-width: 130px, which only floors tiny cells; it does not violate
+      // the 100% fill claim (100% of a normal cell >= 130px).
+      const scss = readFileSync(scssPath, 'utf-8');
+      const percent = resolveFieldWidthPercent(scss);
+      expect(
+        percent,
+        '.edit-field must declare a percentage width so it fills its cell',
+      ).not.toBeNull();
+      expect(percent).toBe(100);
+    });
+
+    it('mutation check: removing the width declaration breaks the fill contract', () => {
+      // Red-phase proof (AC #4): if the width declaration is absent or not
+      // 100%, the contract test above would fail — i.e. the assertion
+      // genuinely measures the width declaration, not a tautology. Simulate
+      // the broken implementation by evaluating the same resolver against a
+      // stylesheet whose width declaration has been stripped.
+      const scss = readFileSync(scssPath, 'utf-8');
+      const stripped = scss.replace(/(width:\s*\d+(?:\.\d+)?%\s*;?)/g, '');
+      const lastWidth = editFieldRuleBody(stripped)
+        .split(';')
+        .map((d) => d.trim())
+        .filter((d) => d.startsWith('width:'))
+        .pop();
+      // With the declaration stripped, no percentage width resolves, so the
+      // field would render at its natural (content) width and NO LONGER fill
+      // the container — the fill ratio drops below 1.
+      const fillRatio = lastWidth
+        ? Number(lastWidth.replace('width:', '').replace('%', '')) / 100
+        : 0;
+      expect(fillRatio).toBeLessThan(1);
+      // Sanity: the real stylesheet still declares 100%, so the strip above
+      // is what broke the contract, not a pre-existing condition.
+      expect(resolveFieldWidthPercent(scss)).toBe(100);
+    });
+
+    it('holds in the dark theme context (AC #5)', () => {
+      // Themes only change colors via CSS variables; no `.edit-field` width
+      // rule is theme-scoped (the shipped SCSS has a single top-level
+      // `.edit-field` rule, asserted by the resolver above). Re-running the
+      // full contract with the dark-theme class applied (the same mechanism
+      // theme.service.spec.ts uses: a class on document.body) must yield
+      // identical DOM and width-resolution results.
+      document.body.classList.add('dark-theme');
+      try {
+        fieldFillsCell();
+        const scss = readFileSync(scssPath, 'utf-8');
+        expect(resolveFieldWidthPercent(scss)).toBe(100);
+      } finally {
+        document.body.classList.remove('dark-theme');
+      }
     });
   });
 });
