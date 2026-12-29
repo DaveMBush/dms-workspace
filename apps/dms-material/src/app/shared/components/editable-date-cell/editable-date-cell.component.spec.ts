@@ -141,7 +141,10 @@ describe('EditableDateCellComponent', () => {
           break;
         }
       }
-      expect(start, 'expected a .edit-field rule in the shipped SCSS').toBeGreaterThan(-1);
+      expect(
+        start,
+        'expected a .edit-field rule in the shipped SCSS',
+      ).toBeGreaterThan(-1);
       let depth = 1;
       for (let i = start + 1; i < lines.length; i++) {
         if (lines[i].includes('{')) {
