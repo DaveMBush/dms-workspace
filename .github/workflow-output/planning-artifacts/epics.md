@@ -1818,3 +1818,147 @@ so that the requirement is verified in the browser and documented as intentional
 
 **When** the documentation is updated for this Epic
 **Then** both component-inventory sections state the full visual contract (100% cell width, no input border, no Material outline box, no focus ring on the editor)
+
+## Epic 41: 100%-Wide Inline Cell Editors — host width fix for numeric cells
+
+> Re-created 2026-12-30. The original Epic 41 planning (written 2026-12-29 from `.github/epic-descriptions/epics-2026-12-29.md`) was removed from epics.md and the `stories/epic-41/` directory by an uncommitted pipeline clean; this block and the story files restore it. The fix was never implemented in code.
+
+The 100%-wide requirement of Epic 40 is met only where Material's fixed 180px infix width coincidentally matches the cell width: the numeric editor host (`dms-editable-cell`) lacks a `width: 100%` declaration, so the editor chain sizes to its own min-content width and under-fills (or, in theory, over-fills) cells whose content box differs from 180px. After this Epic, the numeric editor host declares `width: 100%` like the date editor host already does, unit tests parse the shipped SCSS to lock the contract, and an e2e spec measures the host against the cell content box — including a deliberately narrow-column case that Material's 180px infix cannot satisfy, so the original false-positive pass cannot recur.
+
+**ADs covered:** AD-4 (standalone/zoneless/OnPush component contract — the fix lives in `editable-cell.component.scss`; no global stylesheet change)
+**FRs covered:** FR-4 (inline editing of open positions), FR-8 (inline editing of the CEF universe)
+
+### Story 41.1: Red-phase unit tests for the editor host width contract
+
+As a maintainer of the inline cell editors,
+I want unit tests that parse the shipped SCSS of both editor components and assert each declares `width: 100%` on its `:host` rule,
+so that the host-width contract is locked at the source level (jsdom has no layout engine) before the fix lands.
+
+**Acceptance Criteria:**
+
+**Given** `apps/dms-material/src/app/shared/components/editable-cell/editable-cell.component.scss` currently has `:host { min-width: 0; }` with no `width` declaration, and `editable-date-cell.component.scss` already declares `width: 100%` on `:host`
+**When** a new spec file parses both SCSS files from disk (readFileSync plus brace-walking to the top-level `:host` rule) and asserts each host rule contains `width: 100%`
+**Then** every newly written test is marked `.skip()` in code (`it.skip`) so CI stays green — red-phase by skip, per the project's red-phase TDD convention
+**And** the suite includes a mutation-style self-check that the parser finds a declared width when present (so a broken parser cannot produce a false pass)
+**And** the spec makes no assertion about pixel widths or rendered geometry — those proofs belong to the e2e story
+
+### Story 41.2: Host width fix for the numeric editor
+
+As a user of the Universe and Open Positions tables,
+I want the numeric inline editor's host element to fill its cell width at 100%,
+so that the editor never under-fills a numeric cell regardless of the configured column width.
+
+**Acceptance Criteria:**
+
+**Given** Story 41.1's red-phase tests exist (skipped) and `editable-cell.component.scss` `:host` has no `width` declaration
+**When** the skip markers are removed and the host-width tests are confirmed red, then `width: 100%;` is added to the `:host` rule in `apps/dms-material/src/app/shared/components/editable-cell/editable-cell.component.scss`
+**Then** the previously-skipped tests pass, `editable-date-cell.component.scss` is not modified (its `:host` already declares `width: 100%`), and no other component or stylesheet is touched
+**And** the existing editing behavior (commit on Enter/blur, Escape cancel, inline validation) is unchanged
+
+### Story 41.3: E2E proof that the numeric editor host fills the cell width
+
+As a user of the running application,
+I want browser-level measurement proving the numeric editor host fills its cell's content box — including in a narrow-column case that Material's 180px infix would fail,
+so that the 100%-wide requirement is proven with real layout geometry and the Epic 40 false-positive cannot recur.
+
+**Acceptance Criteria:**
+
+**Given** a logged-in session with seeded Universe and Open Positions data
+**When** an editable numeric cell is opened on a numeric column whose configured width differs from Material's 180px infix (including a deliberately narrow column), and the editor input is measured against the cell's content box (cell box minus its left/right padding)
+**Then** the editor host's rendered width equals the cell's content width within a 1px tolerance for both the numeric (`dms-editable-cell`) and date (`dms-editable-date-cell`) editors
+**And** the spec runs green on Chromium and Firefox with no `.skip`/`.only` markers
+**And** `docs/component-inventory.md` is checked for accuracy against the final editor appearance contract; any inaccuracy found is corrected in this story rather than split into a separate docs story
+
+## Epic 42: Editable Cells Shift Left — right-aligned numeric edit fields
+
+The inline editable cells from Epic 40 work, but numeric fields that display right-justified (right-aligned) when not in edit mode switch to left-aligned the moment edit mode opens. After this Epic, a numeric or currency cell keeps its right-aligned appearance while being edited: the editor's text starts from the right edge, matching the display state, and the change is proven in a real browser.
+
+> Source prose (`.github/epic-descriptions/epics-2026-12-30.md`, section "Editable Cells Shift Left"): "The inline editable cells we've been working on in Epic 40 now works more like we expect but the number fields that appear right justified when we aren't in edit mode display left aligned when we enter edit mode."
+
+**ADs covered:** AD-1, AD-4
+**FRs covered:** FR-4
+
+### Story 42.1: Red-phase unit tests for the numeric editor right-alignment contract
+
+As a maintainer of the inline cell editors,
+I want unit tests that parse the shipped SCSS of the numeric editor and assert its edit input is declared right-aligned,
+so that the alignment contract is locked at the source level (jsdom has no layout engine) before the fix lands.
+
+**Acceptance Criteria:**
+
+**Given** `editable-cell.component.scss` currently has no `text-align` declaration on the edit input or `.edit-container`, while `base-table.component.scss` right-aligns the display state via `.dms-body-cell--numeric`
+**When** a new spec file parses both SCSS files from disk (readFileSync plus brace-walking) and asserts that the numeric editor's edit input chain resolves to right alignment
+**Then** every newly written test is marked `.skip()` in code (`it.skip`) so CI stays green — red-phase by skip, per the project's red-phase TDD convention
+**And** the spec makes no assertion about rendered geometry — those proofs belong to the e2e story
+
+### Story 42.2: Right-align the numeric editor input in edit mode
+
+As a user editing a numeric or currency cell,
+I want the editor text to be right-aligned while I edit,
+so that the cell does not visually shift left when I enter edit mode.
+
+**Acceptance Criteria:**
+
+**Given** Story 42.1's red-phase tests exist (skipped) and the numeric editor has no right-alignment declaration
+**When** the skip markers are removed and the alignment tests are confirmed red, then the numeric editor's edit input is declared right-aligned in `editable-cell.component.scss`
+**Then** the previously-skipped tests pass and existing editing behavior (commit on Enter/blur, Escape cancel, inline validation) is unchanged
+**And** the date editor's input is NOT right-aligned — dates remain left-aligned as in Epic 40's shipped appearance
+
+### Story 42.3: E2E proof that numeric edit fields stay right-aligned in edit mode
+
+As a user of the Universe and Open Positions tables,
+I want the running app to keep numeric cells right-aligned while editing,
+so that the display-to-edit transition does not shift the text left.
+
+**Acceptance Criteria:**
+
+**Given** a seeded Universe/Open Positions table with a numeric or currency cell
+**When** the cell is opened into edit mode in a real browser and the editor input's computed text alignment (and caret position) is measured
+**Then** the input renders right-aligned — matching the display state — while the date editor remains left-aligned
+**And** the spec runs green on Chromium and Firefox with no `.skip`/`.only` markers
+
+## Epic 43: Documentation Updates — Screener and Universe page corrections
+
+The Screener and Universe documentation pages state facts that no longer match the application: filter rows are described as being *under* the column headers when they render *above* them, the Universe columns table does not match the on-screen column order and omits two columns, two Fidelity import sentences are incomplete or imprecise, the screener refresh gives no time expectation, and multi-column sort is undocumented. After this Epic, both pages match the application exactly.
+
+> Source prose (`.github/epic-descriptions/epics-2026-12-30.md`, section "Documentation Updates"):
+>
+> - Screener table:
+>   - Under "How to: Filter by risk group", it says "In the filter row under the column headers..." but the filter is ABOVE the column headers, not below them as currently stated.
+>   - Under "How to: Refresh the screener", it should mention that this can take a long time to complete.
+> - Universe table:
+>   - The columns should be listed in the order they appear in the table: Vol, SVol, Symbol, Risk Group, Distribution, Dist/Year, Yield %, Avg Purch Yield %, Last Price, Ex-Date, Mst Rcnt Sll Dt, Mst Rcnt Sell $, Position, Expired, Actions
+>   - The Vol and SVol - Vol/SVol icon states should display the icons along with the current information.
+>   - The "How to: Import Fidelity transactions" section says "This is a bootstrap, a way to get started. Use it to load your existing history once; do not rely on it for day-to-day updates — keep your universe fresh with Update Universe and Update Fields instead." It should not have the part "keep your universe fresh with Update Universe and Update Fields instead" because it is incomplete and confusing.
+>   - The part that says "Export a transactions CSV from Fidelity (your brokerage's standard export format)." should be more specific. Change it to "Export a transactions CSV from the Fidelity Trader+ Desktop application (not the web application). The export formats differ between the desktop and web applications and DMS is only compatible with the desktop export format."
+>   - Under "How to: Filter the list", The filters are ABOVE the column headers, not below them as currently stated.
+>   - Under "How to: Sort the list", we need to add that holding the shift key while clicking on a column header allows for multi-column sorting.
+
+**ADs covered:** AD-8
+**FRs covered:** FR-8
+
+### Story 43.1: Red-phase unit tests for Screener and Universe docs corrections
+
+As a maintainer of the DMS documentation,
+I want unit tests that read the Screener and Universe pages from disk and assert every correction from the 2026-12-30 prose (filter-row wording, refresh time note, Universe column order including Expired/Actions, icon-state icons, both Fidelity sentences, multi-column sort note),
+so that the documentation corrections are locked as an executable contract before the pages are edited.
+
+**Acceptance Criteria:**
+
+**Given** `apps/dms-docs/docs/screener.md` and `apps/dms-docs/docs/universe.md` currently contain the inaccuracies listed in the Epic prose
+**When** a new spec file parses both pages from disk and asserts each required correction
+**Then** every newly written test is marked `.skip()` in code (`it.skip`) so CI stays green — red-phase by skip, per the project's red-phase TDD convention
+**And** the assertions cover: screener filter-row text says the filter row is ABOVE the column headers; screener refresh section mentions it can take a long time; Universe columns table lists all fifteen columns in the on-screen order (Vol, SVol, Symbol, Risk Group, Distribution, Dist/Year, Yield %, Avg Purch Yield %, Last Price, Ex-Date, Mst Rcnt Sll Dt, Mst Rcnt Sell $, Position, Expired, Actions); the Vol/SVol icon-state section documents the icons; the bootstrap sentence omits "keep your universe fresh with Update Universe and Update Fields instead"; step 1 of the import procedure uses the Trader+ Desktop wording; Universe filter section says the filters are ABOVE the column headers; the sort section mentions shift-click multi-column sorting
+
+### Story 43.2: Apply the Screener and Universe documentation corrections
+
+As a user of the DMS documentation,
+I want the Screener and Universe pages to state facts that match the application,
+so that I can find the filter row, understand the import requirements, read the columns in on-screen order, and sort by multiple columns without guessing.
+
+**Acceptance Criteria:**
+
+**Given** Story 43.1's red-phase tests exist (skipped) and the pages contain the inaccuracies listed in the Epic prose
+**When** the skip markers are removed and the assertions are confirmed red, then the pages are edited until every assertion passes
+**Then** `pnpm docs:build` succeeds
+**And** no other documentation page is modified
