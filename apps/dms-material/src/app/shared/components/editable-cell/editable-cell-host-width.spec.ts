@@ -210,7 +210,7 @@ describe('editable cell editor host width contract (SCSS source)', () => {
   // Subtask 1.3 (AC #4) - mutation-style self-check: the extractor must find a
   // declared width when one is present, so a silently broken parser cannot
   // produce a false pass on the real files.
-  it.skip('extractor finds width: 100% in a sample with one', () => {
+  it('extractor finds width: 100% in a sample with one', () => {
     const sample = [
       ':host {',
       '  min-width: 0;',
@@ -227,7 +227,7 @@ describe('editable cell editor host width contract (SCSS source)', () => {
   // AC #2 - the numeric editor's `:host` must declare `width: 100%`.
   // Currently FALSE (`:host` has only `min-width: 0`): this red failure is the
   // expected state for Story 41.1.
-  it.skip('numeric editor :host declares width: 100%', () => {
+  it('numeric editor :host declares width: 100%', () => {
     const body = extractTopLevelHostRule(numericScss);
     expect(
       body,
@@ -240,7 +240,7 @@ describe('editable cell editor host width contract (SCSS source)', () => {
 
   // AC #3 - regression lock: the date editor's `:host` already declares
   // `width: 100%` and must keep doing so.
-  it.skip('date editor :host declares width: 100%', () => {
+  it('date editor :host declares width: 100%', () => {
     const body = extractTopLevelHostRule(dateScss);
     expect(
       body,
