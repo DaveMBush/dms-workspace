@@ -5,6 +5,7 @@
 // cell. Zeroing it lets width: 100% resolve to the cell's content box.
 :host {
   min-width: 0;
+  width: 100%;
 }
 
 .display-value {
