@@ -233,10 +233,9 @@ describe('editable cell editor host width contract (SCSS source)', () => {
       body,
       'expected a top-level :host rule in editable-cell.component.scss',
     ).not.toBeNull();
-    expect(
-      body,
-      'numeric editor :host must declare width: 100%',
-    ).toMatch(/width\s*:\s*100%/);
+    expect(body, 'numeric editor :host must declare width: 100%').toMatch(
+      /width\s*:\s*100%/,
+    );
   });
 
   // AC #3 - regression lock: the date editor's `:host` already declares
@@ -247,9 +246,8 @@ describe('editable cell editor host width contract (SCSS source)', () => {
       body,
       'expected a top-level :host rule in editable-date-cell.component.scss',
     ).not.toBeNull();
-    expect(
-      body,
-      'date editor :host must keep declaring width: 100%',
-    ).toMatch(/width\s*:\s*100%/);
+    expect(body, 'date editor :host must keep declaring width: 100%').toMatch(
+      /width\s*:\s*100%/,
+    );
   });
 });
