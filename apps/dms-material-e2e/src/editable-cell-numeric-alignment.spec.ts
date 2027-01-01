@@ -162,7 +162,9 @@ test.describe('Editable cell numeric alignment - Global Universe (Story 42.3)', 
     // Seeded ex_date = 2026-06-15 for symbols[0].
     const row = getRowBySymbol(page, symbols[0]);
     const cell = row.locator('.dms-body-cell[data-column="ex_date"]');
-    const display = cell.locator('.display-value[data-testid^="ex-date-cell-"]');
+    const display = cell.locator(
+      '.display-value[data-testid^="ex-date-cell-"]',
+    );
     await expect(display).toBeVisible({ timeout: 10000 });
 
     await display.click();
