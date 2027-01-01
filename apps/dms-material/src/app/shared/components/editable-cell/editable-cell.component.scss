@@ -28,6 +28,19 @@
   margin-bottom: -8px;
 }
 
+// Story 42.2 — right-align the edit input to match the numeric display state
+// (base-table's .dms-body-cell--numeric text-align: right). Material's compiled
+// form-field CSS declares text-align only on .mdc-floating-label, never on the
+// infix or input, and no app-level rule resets it either — yet the input still
+// renders left, so the inheritance break is the browser UA default on the
+// <input> element itself. Only an author-level declaration on the input beats
+// that, so target the input directly (mat-mdc-input-element is applied by
+// Material's input template). Scoped under .edit-field, so the shared
+// _flat-edit-field partial and the date editor stay left-aligned.
+.edit-field ::ng-deep input.mat-mdc-input-element {
+  text-align: right;
+}
+
 .edit-container {
   position: relative;
   min-width: 0;
