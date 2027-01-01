@@ -214,7 +214,9 @@ test.describe('Editable cell host fills cell width (Story 41.3)', () => {
       const cellRect = cellEl.getBoundingClientRect();
       const cs = window.getComputedStyle(cellEl);
       return (
-        cellRect.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+        cellRect.width -
+        parseFloat(cs.paddingLeft) -
+        parseFloat(cs.paddingRight)
       );
     });
     expect(contentWidth).toBeLessThan(180);
