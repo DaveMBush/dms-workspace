@@ -157,7 +157,8 @@ function indexMatchingBrace(text: string, open: number): number {
 }
 
 // One selector -> rule body pair. Nested rules inside a block keep their own
-// braces and are surfaced as separate entries by the walker below.
+// braces, but the walker below consumes them into the parent's body, so their
+// declarations remain searchable in the parent's body text.
 interface ScssRule {
   selector: string;
   body: string;
@@ -196,15 +197,16 @@ function extractScssRules(scss: string): ScssRule[] {
 // chain: the host, the form field wrapper, the container, or a ::ng-deep
 // input rule aimed at the edit input.
 function isEditInputChainRule(selector: string): boolean {
-  return /(?:^|,)\s*(?::host|\.edit-field|\.edit-container)\s*(?:,|$)/.test(
+  return /(?:^|,)\s*(?::host|\.edit-field|\.edit-container)(?:\s+::ng-deep\b[^,]*)?(?:,|$)/.test(
     selector,
   );
 }
 
 // True when the rule body declares `text-align: right` (linear scan, no
-// backtracking-prone regex on untrusted text).
+// backtracking-prone regex on untrusted text). `\b` also accepts trailing
+// `!important` and a semicolon-less final declaration.
 function declaresTextAlignRight(body: string): boolean {
-  return /text-align\s*:\s*right\s*[;}]/.test(body);
+  return /text-align\s*:\s*right\b/.test(body);
 }
 
 // Reports whether any edit-input-chain rule in the file right-aligns.
@@ -236,12 +238,16 @@ describe('numeric editor right-alignment contract (SCSS source)', () => {
       '  text-align: right;',
       '}',
       '',
+      '.edit-field ::ng-deep .mat-mdc-form-field-infix {',
+      '  text-align: right;',
+      '}',
+      '',
       '.other { color: red; }',
     ].join('\n');
     expect(editChainRightAligns(sample)).toBe(true);
     // Guard the negative direction too: a sample WITHOUT the declaration
     // must not be reported as right-aligned.
-    const withoutAlign = sample.replace('  text-align: right;\n', '');
+    const withoutAlign = sample.split('  text-align: right;\n').join('');
     expect(editChainRightAligns(withoutAlign)).toBe(false);
   });
 
@@ -268,6 +274,13 @@ describe('numeric editor right-alignment contract (SCSS source)', () => {
   // appearance). Currently true.
   // Skipped per Story 42.1 AC #4; Story 42.2 removes the skips (first task).
   it.skip('date editor edit-input chain does not declare text-align: right', () => {
+    const chainRules = extractScssRules(dateScss).filter((rule) =>
+      isEditInputChainRule(rule.selector),
+    );
+    expect(
+      chainRules.length,
+      'expected :host/.edit-field rules in editable-date-cell.component.scss',
+    ).toBeGreaterThan(0);
     expect(
       editChainRightAligns(dateScss),
       'date editor edit input must keep left alignment (no text-align: right)',
