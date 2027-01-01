@@ -225,7 +225,7 @@ describe('numeric editor right-alignment contract (SCSS source)', () => {
   // a `text-align: right` declaration when one is present, so a silently
   // broken parser cannot produce a false pass on the real files.
   // Skipped per Story 42.1 AC #4; Story 42.2 removes the skips (first task).
-  it.skip('extractor finds text-align: right in a sample that has one', () => {
+  it('extractor finds text-align: right in a sample that has one', () => {
     const sample = [
       '@use "../_flat-edit-field";',
       '',
@@ -255,7 +255,7 @@ describe('numeric editor right-alignment contract (SCSS source)', () => {
   // alignment. Currently FALSE (no text-align declaration anywhere in the
   // file): this red failure is the expected state for Story 42.1.
   // Skipped per Story 42.1 AC #4; Story 42.2 removes the skips (first task).
-  it.skip('numeric editor edit-input chain declares text-align: right', () => {
+  it('numeric editor edit-input chain declares text-align: right', () => {
     const chainRules = extractScssRules(numericScss).filter((rule) =>
       isEditInputChainRule(rule.selector),
     );
@@ -273,7 +273,7 @@ describe('numeric editor right-alignment contract (SCSS source)', () => {
   // right-aligned (dates stay left-aligned per Epic 40's shipped
   // appearance). Currently true.
   // Skipped per Story 42.1 AC #4; Story 42.2 removes the skips (first task).
-  it.skip('date editor edit-input chain does not declare text-align: right', () => {
+  it('date editor edit-input chain does not declare text-align: right', () => {
     const chainRules = extractScssRules(dateScss).filter((rule) =>
       isEditInputChainRule(rule.selector),
     );
