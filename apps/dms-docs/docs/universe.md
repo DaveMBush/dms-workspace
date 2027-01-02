@@ -8,23 +8,23 @@ Open it from the **GLOBAL** section in the left navigation → **Universe**.
 
 ## Columns
 
-| Column            | Meaning                                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------ |
-| Vol               | Volatility of the symbol (tooltip: "Volatility"). See [Vol and SVol](#vol-and-svol).              |
-| SVol              | Short-term volatility of the symbol (tooltip: "Short-Term Volatility").                           |
-| Symbol            | Ticker (1–5 uppercase letters). Click a column header to sort.                                    |
-| Risk Group        | Category the symbol belongs to — e.g. Equities, Income, Tax Free Income.                          |
-| Distribution      | How often it pays out (e.g. monthly, quarterly, annual).                                          |
-| Dist/Year         | Number of distributions per year.                                                                 |
-| Yield %           | Current yield as a percentage.                                                                    |
-| Avg Purch Yield % | Your average purchase yield for the symbol across your positions.                                 |
-| Last Price        | Most recent market price.                                                                         |
-| Ex-Date           | Next/most recent ex-dividend date.                                                                |
-| Mst Rcnt Sll Dt   | Date of the most recent sale (from imported transactions).                                        |
-| Mst Rcnt Sell $   | Price of the most recent sale (from imported transactions).                                       |
-| Position          | Your current position size for this symbol.                                                       |
-| Expired           | Asterisk (\*) marks a symbol that has expired — Update Universe sets this on stale symbols.       |
-| Actions           | Per-row actions for the symbol (tooltip: "Delete unused symbol").                                 |
+| Column            | Meaning                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------- |
+| Vol               | Volatility of the symbol (tooltip: "Volatility"). See [Vol and SVol](#vol-and-svol).        |
+| SVol              | Short-term volatility of the symbol (tooltip: "Short-Term Volatility").                     |
+| Symbol            | Ticker (1–5 uppercase letters). Click a column header to sort.                              |
+| Risk Group        | Category the symbol belongs to — e.g. Equities, Income, Tax Free Income.                    |
+| Distribution      | How often it pays out (e.g. monthly, quarterly, annual).                                    |
+| Dist/Year         | Number of distributions per year.                                                           |
+| Yield %           | Current yield as a percentage.                                                              |
+| Avg Purch Yield % | Your average purchase yield for the symbol across your positions.                           |
+| Last Price        | Most recent market price.                                                                   |
+| Ex-Date           | Next/most recent ex-dividend date.                                                          |
+| Mst Rcnt Sll Dt   | Date of the most recent sale (from imported transactions).                                  |
+| Mst Rcnt Sell $   | Price of the most recent sale (from imported transactions).                                 |
+| Position          | Your current position size for this symbol.                                                 |
+| Expired           | Asterisk (\*) marks a symbol that has expired — Update Universe sets this on stale symbols. |
+| Actions           | Per-row actions for the symbol (tooltip: "Delete unused symbol").                           |
 
 ## Vol and SVol
 
@@ -34,16 +34,16 @@ The **Vol** column shows the volatility of the symbol — how much its price has
 
 Each Vol or SVol cell displays an icon for one of eight states; the icon is shown directly in the cell, and hovering it reveals the state name as a tooltip. The **Vol** column uses these tooltip labels, and the **SVol** column uses the same words suffixed "(Short-Term)":
 
-| State                | Icon            | Vol tooltip          | SVol tooltip                      | What it signals                                                 |
-| -------------------- | --------------- | -------------------- | --------------------------------- | --------------------------------------------------------------- |
-| steady               | `trending_flat` | Steady               | Steady (Short-Term)               | Price movement is steady — neither calming down nor heating up. |
-| increasing           | `trending_up`   | Increasing           | Increasing (Short-Term)           | Volatility is trending upward.                                  |
-| decreasing           | `trending_down` | Decreasing           | Decreasing (Short-Term)           | Volatility is trending downward.                                |
-| flat                 | `drag_handle`   | Flat                 | Flat (Short-Term)                 | Price is flat — very little movement.                           |
-| volatile             | `show_chart`    | Volatile             | Volatile (Short-Term)             | Price is volatile — large, erratic swings.                      |
-| up-then-down         | `change_history`| Up then Down         | Up then Down (Short-Term)         | Price rose, then fell — a reversal from the highs.              |
-| down-then-up         | `swap_vert`     | Down then Up         | Down then Up (Short-Term)         | Price fell, then recovered — a reversal from the lows.          |
-| insufficient-history | `remove`        | Insufficient history | Insufficient history (Short-Term) | Not enough price history yet to compute volatility.             |
+| State                | Icon             | Vol tooltip          | SVol tooltip                      | What it signals                                                 |
+| -------------------- | ---------------- | -------------------- | --------------------------------- | --------------------------------------------------------------- |
+| steady               | `trending_flat`  | Steady               | Steady (Short-Term)               | Price movement is steady — neither calming down nor heating up. |
+| increasing           | `trending_up`    | Increasing           | Increasing (Short-Term)           | Volatility is trending upward.                                  |
+| decreasing           | `trending_down`  | Decreasing           | Decreasing (Short-Term)           | Volatility is trending downward.                                |
+| flat                 | `drag_handle`    | Flat                 | Flat (Short-Term)                 | Price is flat — very little movement.                           |
+| volatile             | `show_chart`     | Volatile             | Volatile (Short-Term)             | Price is volatile — large, erratic swings.                      |
+| up-then-down         | `change_history` | Up then Down         | Up then Down (Short-Term)         | Price rose, then fell — a reversal from the highs.              |
+| down-then-up         | `swap_vert`      | Down then Up         | Down then Up (Short-Term)         | Price fell, then recovered — a reversal from the lows.          |
+| insufficient-history | `remove`         | Insufficient history | Insufficient history (Short-Term) | Not enough price history yet to compute volatility.             |
 
 ## Toolbar actions
 
