@@ -95,7 +95,7 @@ const EXPECTED_COLUMNS = [
 
 describe('screener.md 2026-12-30 corrections (Story 43.1 red-phase)', () => {
   // Red-phase: Story 43.2 removes this skip.
-  it.skip('states the risk-group filter row is ABOVE the column headers', () => {
+  it('states the risk-group filter row is ABOVE the column headers', () => {
     const section = sectionOf(
       readDoc('apps/dms-docs/docs/screener.md'),
       '## How to: Filter by risk group',
@@ -105,7 +105,7 @@ describe('screener.md 2026-12-30 corrections (Story 43.1 red-phase)', () => {
   });
 
   // Red-phase: Story 43.2 removes this skip.
-  it.skip('mentions the refresh can take a long time to complete', () => {
+  it('mentions the refresh can take a long time to complete', () => {
     const section = sectionOf(
       readDoc('apps/dms-docs/docs/screener.md'),
       '## How to: Refresh the screener',
@@ -116,14 +116,14 @@ describe('screener.md 2026-12-30 corrections (Story 43.1 red-phase)', () => {
 
 describe('universe.md 2026-12-30 corrections (Story 43.1 red-phase)', () => {
   // Red-phase: Story 43.2 removes this skip.
-  it.skip('lists all fifteen columns in on-screen order (incl. Expired and Actions)', () => {
+  it('lists all fifteen columns in on-screen order (incl. Expired and Actions)', () => {
     expect(
       columnTableLabels(readDoc('apps/dms-docs/docs/universe.md')),
     ).toEqual(EXPECTED_COLUMNS);
   });
 
   // Red-phase: Story 43.2 removes this skip.
-  it.skip('documents the Vol/SVol icons being displayed, not only tooltip labels', () => {
+  it('documents the Vol/SVol icons being displayed, not only tooltip labels', () => {
     const section = sectionOf(
       readDoc('apps/dms-docs/docs/universe.md'),
       '### Vol/SVol icon states',
@@ -141,7 +141,7 @@ describe('universe.md 2026-12-30 corrections (Story 43.1 red-phase)', () => {
   });
 
   // Red-phase: Story 43.2 removes this skip.
-  it.skip('omits the incomplete "keep your universe fresh" bootstrap sentence', () => {
+  it('omits the incomplete "keep your universe fresh" bootstrap sentence', () => {
     const page = readDoc('apps/dms-docs/docs/universe.md');
     expect(page).not.toContain(
       'keep your universe fresh with Update Universe and Update Fields instead',
@@ -149,7 +149,7 @@ describe('universe.md 2026-12-30 corrections (Story 43.1 red-phase)', () => {
   });
 
   // Red-phase: Story 43.2 removes this skip.
-  it.skip('uses the Trader+ Desktop wording in step 1 of Import Fidelity transactions', () => {
+  it('uses the Trader+ Desktop wording in step 1 of Import Fidelity transactions', () => {
     // Strip bold markers so markdown emphasis does not affect the match.
     const page = readDoc('apps/dms-docs/docs/universe.md').replace(/\*\*/g, '');
     expect(page).toContain(
@@ -158,7 +158,7 @@ describe('universe.md 2026-12-30 corrections (Story 43.1 red-phase)', () => {
   });
 
   // Red-phase: Story 43.2 removes this skip.
-  it.skip('states the filters are ABOVE the column headers', () => {
+  it('states the filters are ABOVE the column headers', () => {
     const section = sectionOf(
       readDoc('apps/dms-docs/docs/universe.md'),
       '## How to: Filter the list',
@@ -168,7 +168,7 @@ describe('universe.md 2026-12-30 corrections (Story 43.1 red-phase)', () => {
   });
 
   // Red-phase: Story 43.2 removes this skip.
-  it.skip('mentions holding Shift while clicking a header for multi-column sorting', () => {
+  it('mentions holding Shift while clicking a header for multi-column sorting', () => {
     const section = sectionOf(
       readDoc('apps/dms-docs/docs/universe.md'),
       '## How to: Sort the list',
