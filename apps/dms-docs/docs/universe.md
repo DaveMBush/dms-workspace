@@ -8,20 +8,23 @@ Open it from the **GLOBAL** section in the left navigation → **Universe**.
 
 ## Columns
 
-| Column                            | Meaning                                                                              |
-| --------------------------------- | ------------------------------------------------------------------------------------ |
-| Symbol                            | Ticker (1–5 uppercase letters). Click a column header to sort.                       |
-| Risk Group                        | Category the symbol belongs to — e.g. Equities, Income, Tax Free Income.             |
-| Distribution                      | How often it pays out (e.g. monthly, quarterly, annual).                             |
-| Dist/Year                         | Number of distributions per year.                                                    |
-| Yield %                           | Current yield as a percentage.                                                       |
-| Avg Purch Yield %                 | Your average purchase yield for the symbol across your positions.                    |
-| Last Price                        | Most recent market price.                                                            |
-| Ex-Date                           | Next/most recent ex-dividend date.                                                   |
-| Mst Rcnt Sll Dt / Mst Rcnt Sell $ | Date and price of the most recent sale (from imported transactions).                 |
-| Vol                               | Volatility of the symbol (tooltip: "Volatility"). See [Vol and SVol](#vol-and-svol). |
-| SVol                              | Short-term volatility of the symbol (tooltip: "Short-Term Volatility").              |
-| Position                          | Your current position size for this symbol.                                          |
+| Column            | Meaning                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| Vol               | Volatility of the symbol (tooltip: "Volatility"). See [Vol and SVol](#vol-and-svol).              |
+| SVol              | Short-term volatility of the symbol (tooltip: "Short-Term Volatility").                           |
+| Symbol            | Ticker (1–5 uppercase letters). Click a column header to sort.                                    |
+| Risk Group        | Category the symbol belongs to — e.g. Equities, Income, Tax Free Income.                          |
+| Distribution      | How often it pays out (e.g. monthly, quarterly, annual).                                          |
+| Dist/Year         | Number of distributions per year.                                                                 |
+| Yield %           | Current yield as a percentage.                                                                    |
+| Avg Purch Yield % | Your average purchase yield for the symbol across your positions.                                 |
+| Last Price        | Most recent market price.                                                                         |
+| Ex-Date           | Next/most recent ex-dividend date.                                                                |
+| Mst Rcnt Sll Dt   | Date of the most recent sale (from imported transactions).                                        |
+| Mst Rcnt Sell $   | Price of the most recent sale (from imported transactions).                                       |
+| Position          | Your current position size for this symbol.                                                       |
+| Expired           | Asterisk (\*) marks a symbol that has expired — Update Universe sets this on stale symbols.       |
+| Actions           | Per-row actions for the symbol (tooltip: "Delete unused symbol").                                 |
 
 ## Vol and SVol
 
@@ -29,18 +32,18 @@ The **Vol** column shows the volatility of the symbol — how much its price has
 
 ### Vol/SVol icon states
 
-Each Vol or SVol cell shows one of eight states. The **Vol** column uses these tooltip labels, and the **SVol** column uses the same words suffixed "(Short-Term)":
+Each Vol or SVol cell displays an icon for one of eight states; the icon is shown directly in the cell, and hovering it reveals the state name as a tooltip. The **Vol** column uses these tooltip labels, and the **SVol** column uses the same words suffixed "(Short-Term)":
 
-| State                | Vol tooltip          | SVol tooltip                      | What it signals                                                 |
-| -------------------- | -------------------- | --------------------------------- | --------------------------------------------------------------- |
-| steady               | Steady               | Steady (Short-Term)               | Price movement is steady — neither calming down nor heating up. |
-| increasing           | Increasing           | Increasing (Short-Term)           | Volatility is trending upward.                                  |
-| decreasing           | Decreasing           | Decreasing (Short-Term)           | Volatility is trending downward.                                |
-| flat                 | Flat                 | Flat (Short-Term)                 | Price is flat — very little movement.                           |
-| volatile             | Volatile             | Volatile (Short-Term)             | Price is volatile — large, erratic swings.                      |
-| up-then-down         | Up then Down         | Up then Down (Short-Term)         | Price rose, then fell — a reversal from the highs.              |
-| down-then-up         | Down then Up         | Down then Up (Short-Term)         | Price fell, then recovered — a reversal from the lows.          |
-| insufficient-history | Insufficient history | Insufficient history (Short-Term) | Not enough price history yet to compute volatility.             |
+| State                | Icon            | Vol tooltip          | SVol tooltip                      | What it signals                                                 |
+| -------------------- | --------------- | -------------------- | --------------------------------- | --------------------------------------------------------------- |
+| steady               | `trending_flat` | Steady               | Steady (Short-Term)               | Price movement is steady — neither calming down nor heating up. |
+| increasing           | `trending_up`   | Increasing           | Increasing (Short-Term)           | Volatility is trending upward.                                  |
+| decreasing           | `trending_down` | Decreasing           | Decreasing (Short-Term)           | Volatility is trending downward.                                |
+| flat                 | `drag_handle`   | Flat                 | Flat (Short-Term)                 | Price is flat — very little movement.                           |
+| volatile             | `show_chart`    | Volatile             | Volatile (Short-Term)             | Price is volatile — large, erratic swings.                      |
+| up-then-down         | `change_history`| Up then Down         | Up then Down (Short-Term)         | Price rose, then fell — a reversal from the highs.              |
+| down-then-up         | `swap_vert`     | Down then Up         | Down then Up (Short-Term)         | Price fell, then recovered — a reversal from the lows.          |
+| insufficient-history | `remove`        | Insufficient history | Insufficient history (Short-Term) | Not enough price history yet to compute volatility.             |
 
 ## Toolbar actions
 
@@ -64,22 +67,22 @@ The toolbar above the table has four icon buttons:
 
 **Three caveats before you import:**
 
-- **This is a bootstrap, a way to get started.** Use it to load your existing history once; do not rely on it for day-to-day updates — keep your universe fresh with Update Universe and Update Fields instead.
+- **This is a bootstrap, a way to get started.** Use it to load your existing history once; do not rely on it for day-to-day updates.
 - **Account names must match.** The account names in DMS must match the account names in the CSV, or the imported data won't show up in the account panels.
 - **Missing names get added.** If an account name from the CSV does not exist in DMS yet, the import will add it for you during the import — so you don't need to pre-create accounts before importing.
 
-1. Export a transactions CSV from Fidelity (your brokerage's standard export format).
+1. Export a transactions CSV from the Fidelity Trader+ Desktop application (not the web application). The export formats differ between the desktop and web applications and DMS is only compatible with the desktop export format.
 2. In DMS, click the **Import Fidelity CSV** toolbar button.
 3. In the dialog, click **Select CSV File** and choose your exported file — its name appears once selected.
 4. Confirm to upload. A progress spinner shows while it processes, then a result panel reports how many transactions were imported plus any errors or warnings (e.g. rows that didn't parse).
 
 ## How to: Filter the list
 
-Use the filter row under the column headers to narrow the table — by symbol text, risk group, expired status, account, and minimum yield. Your filters are remembered between visits.
+Use the filter row above the column headers to narrow the table — by symbol text, risk group, expired status, account, and minimum yield. Your filters are remembered between visits.
 
 ## How to: Sort the list
 
-Click any column header to sort the universe list by that column — click once for ascending order, again for descending. Sorting works alongside filtering: filter to the rows you care about, then sort to order them.
+Click any column header to sort the universe list by that column — click once for ascending order, again for descending. To sort by multiple columns at once, hold Shift while clicking additional column headers for multi-column sorting. Sorting works alongside filtering: filter to the rows you care about, then sort to order them.
 
 ## Tips & Best Practices
 
