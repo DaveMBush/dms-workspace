@@ -151,8 +151,8 @@ importers:
         specifier: 22.3.0
         version: 22.3.0(@angular/compiler@22.3.0)(typescript@6.0.3)
       '@angular/language-service':
-        specifier: 22.3.0
-        version: 22.3.0
+        specifier: 22.3.4
+        version: 22.3.4
       '@axe-core/playwright':
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.66.0)
@@ -788,8 +788,8 @@ packages:
       '@angular/platform-browser': 22.3.0
       rxjs: ^6.5.3 || ^7.4.0
 
-  '@angular/language-service@22.3.0':
-    resolution: {integrity: sha512-ozBNwjuEuPv0Z23Qw6WrdOJj7gBX14OLn1oPZtbaaqGWT4ovoC8FhBStBcf9rjhzSmNWqU12ziOkeZNCJn5l6g==}
+  '@angular/language-service@22.3.4':
+    resolution: {integrity: sha512-kES8gORh5fa1UL+sKzH4T7+BNHMj2+3cv/TqwR6zcbDfku+M+/qwvoPHGptUxRdcmBq6fB7HFZw7CtFnVeFt6A==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
 
   '@angular/material@22.3.0':
@@ -13484,7 +13484,7 @@ snapshots:
       tslib: 2.9.1
       zod: 4.6.6
 
-  '@angular/language-service@22.3.0': {}
+  '@angular/language-service@22.3.4': {}
 
   '@angular/material@22.3.0(d97719cd5a9f50c0f939cfddbe7fcc33)':
     dependencies:
