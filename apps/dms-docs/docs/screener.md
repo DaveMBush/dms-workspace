@@ -15,7 +15,7 @@ Open it from the **GLOBAL** section in the left navigation → **Screener**.
 
 ## How to: Filter by risk group
 
-1. In the filter row under the column headers, open the **Risk Group** dropdown (it starts at "Select One").
+1. In the filter row above the column headers, open the **Risk Group** dropdown (it starts at "Select One").
 2. Choose a category — **Equities**, **Income**, or **Tax Free Income** — and only symbols in that group are shown.
 3. Leave it on "Select One" to see everything across all groups.
 
@@ -23,6 +23,8 @@ Open it from the **GLOBAL** section in the left navigation → **Screener**.
 
 1. Click the **Refresh** button (circular arrow) in the toolbar at the top right of the table.
 2. A loading indicator appears while DMS fetches the latest screened set, then a confirmation shows when it's done.
+
+> **Note:** Refreshing the screener can take a long time to complete — the exact duration depends on the size of the screened set.
 
 ## How the Screener relates to your Universe
 
