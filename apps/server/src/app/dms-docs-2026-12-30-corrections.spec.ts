@@ -1,3 +1,5 @@
+/* eslint-disable vitest/no-disabled-tests -- Story 43.1 red phase: these
+ * it.skip markers are removed by Story 43.2's first task (AC #4). */
 /**
  * Epic 43 / Story 43.1 — RED-PHASE TDD SCAFFOLD (intentionally deferred).
  * // @atdd
@@ -53,12 +55,20 @@ function columnTableLabels(doc: string): string[] {
   const labels: string[] = [];
   for (let i = start + 1; i < lines.length; i++) {
     const line = lines[i];
-    if (/^#{1,6}\s/.test(line)) break; // next section starts
+    if (/^#{1,6}\s/.test(line)) {
+      break; // next section starts
+    }
     const trimmed = line.trim();
-    if (!trimmed.startsWith('|')) continue;
-    if (/^\|[\s:|-]+\|$/.test(trimmed)) continue; // separator row
+    if (!trimmed.startsWith('|')) {
+      continue;
+    }
+    if (/^\|[\s:|-]+\|$/.test(trimmed)) {
+      continue; // separator row
+    }
     const firstCell = trimmed.slice(1).split('|')[0].trim();
-    if (firstCell === '' || firstCell === 'Column') continue; // header row
+    if (firstCell === '' || firstCell === 'Column') {
+      continue; // header row
+    }
     labels.push(firstCell);
   }
   return labels;
@@ -119,9 +129,14 @@ describe('universe.md 2026-12-30 corrections (Story 43.1 red-phase)', () => {
       '### Vol/SVol icon states',
     );
     // The icons themselves must be documented as rendered/displayed — a
-    // tooltip-labels-only write-up does not satisfy the correction.
+    // tooltip-labels-only write-up does not satisfy the correction. Bounded,
+    // same-sentence match in both directions (icon → verb, verb → icon);
+    // tooltip-labels-only prose matches neither direction.
     expect(section).toMatch(
-      /icons?[^.\n]*\b(display|render|show|appear)\w*|\b(display|render|show|appear)\w*[^.\n]*icons?/i,
+      /icons?[^.\n]{0,80}\b(display|render|show|appear)/i,
+    );
+    expect(section).toMatch(
+      /\b(display|render|show|appear)[^.\n]{0,80}icons?/i,
     );
   });
 
